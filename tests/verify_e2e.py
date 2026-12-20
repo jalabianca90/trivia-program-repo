@@ -70,7 +70,7 @@ async def run_all():
     for path, markers in [
         ("/", ['data-view="display"', 'id="display-rail"', 'id="qr-dock"', 'id="display-player-sidebar"']),
         ("/play", ['data-view="play"', 'id="play-brand-name"', 'id="quick-start-btn"', 'id="spectate-btn"', 'id="open-qr-modal-btn"', 'id="play-menu-modal"', 'id="play-modal-player-list"']),
-        ("/admin", ['data-view="admin"', 'id="setting-show-player-sidebar"']),
+        ("/admin", ['data-view="admin"', 'id="setting-show-player-sidebar"', 'id="setting-allow-answer-changes"']),
     ]:
         status, _, raw = http_req(path)
         text = raw.decode("utf-8")
@@ -188,9 +188,46 @@ async def run_all():
         # Inside Custom Game, stats reset for the match
         assert _player_by_id(cg["state"], "seed-alice")["total_score"] == 0
 
-        # Only Alice answers Q1; Guest stays connected without answering; TempOld is offline without answering
+        # Only Alice answers Q1 (then changes answer while allow_answer_changes=True); Guest stays connected without answering; TempOld is offline without answering
+        await ws_p1.send(json.dumps({"type": "submit_answer", "choice_index": 1}))
+        await wait_for_event(ws_p1, lambda m: m.get("type") == "answer_ack" and m.get("choice_index") == 1 and m.get("changed") is False)
         await ws_p1.send(json.dumps({"type": "submit_answer", "choice_index": 0}))
+        await wait_for_event(ws_p1, lambda m: m.get("type") == "answer_ack" and m.get("choice_index") == 0 and m.get("changed") is True)
         await wait_for_event(ws_disp, lambda m: m.get("type") == "answer_submitted" and m.get("player_id") == "seed-alice")
+
+        # Disable allow_answer_changes and verify further changes are rejected
+        http_req(
+            "/api/admin/settings",
+            method="PUT",
+            body={
+                "clock_format": "12h",
+                "theme": "midnight",
+                "show_fun_fact": True,
+                "show_player_guesses": True,
+                "show_qr_code": True,
+                "show_player_sidebar": True,
+                "allow_answer_changes": False,
+                "disabled_categories": [],
+            },
+        )
+        await ws_p1.send(json.dumps({"type": "submit_answer", "choice_index": 2}))
+        await wait_for_event(ws_p1, lambda m: m.get("type") == "error" and "locked in" in m.get("message", "").lower())
+        # Restore allow_answer_changes=True
+        http_req(
+            "/api/admin/settings",
+            method="PUT",
+            body={
+                "clock_format": "12h",
+                "theme": "midnight",
+                "show_fun_fact": True,
+                "show_player_guesses": True,
+                "show_qr_code": True,
+                "show_player_sidebar": True,
+                "allow_answer_changes": True,
+                "disabled_categories": [],
+            },
+        )
+        print("[PASS] allow_answer_changes toggle verified (change allowed when ON, rejected when OFF)")
 
         # Admin skip advances Q1 straight to reveal and scores Q1
         skip_snap = json.loads(http_req("/api/admin/session/skip", method="POST")[2])
@@ -323,6 +360,7 @@ async def run_all():
             "show_player_guesses": True,
             "show_qr_code": True,
             "show_player_sidebar": True,
+            "allow_answer_changes": True,
             "disabled_categories": [],
         },
     )

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Trivia Admin — Control Panel</title>
-  <link rel="stylesheet" href="/static/styles.css?v=0.2.5" />
+  <link rel="stylesheet" href="/static/styles.css?v=0.2.6" />
 </head>
 <body data-view="admin">
   <main class="admin-shell">
@@ -79,6 +79,10 @@
           <div class="switch-row">
             <label for="setting-show-player-sidebar">Show player sidebar on display</label>
             <input type="checkbox" id="setting-show-player-sidebar" checked />
+          </div>
+          <div class="switch-row">
+            <label for="setting-allow-answer-changes">Allow players to change answers</label>
+            <input type="checkbox" id="setting-allow-answer-changes" checked />
           </div>
 
           <button type="button" class="btn btn-primary" id="save-settings-btn">Save Display Settings</button>
@@ -235,6 +239,6 @@
   </div>
 
   <div class="toast hidden" id="toast"></div>
-  <script src="/static/app.js?v=0.2.5"></script>
+  <script src="/static/app.js?v=0.2.6"></script>
 </body>
 </html>

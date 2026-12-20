@@ -4,6 +4,17 @@ All notable changes to the **Persistent Trivia Program** are recorded here in re
 
 ---
 
+## [v0.2.6] — 2026-12-20
+### Added
+- **Toggleable Answer Changes (`allow_answer_changes`):** Players can now change their selected answer during the question phase (updating their submission timestamp / time bonus). Added an `/admin` display settings toggle (`#setting-allow-answer-changes`) to enable or lock first answers. Default is enabled (`true`).
+- Added E2E verification in `tests/verify_e2e.py` covering answer switching when enabled and rejection when disabled.
+
+### Changed
+- **Removed Mode Badges (`/` & `/play`):** Removed the redundant `#mode-badge` from `display.html` and `#play-mode-badge` from `play.html` for a cleaner header/status bar.
+- Bumped asset query strings to `?v=0.2.6` across `/`, `/play`, and `/admin`.
+
+---
+
 ## [v0.2.5] — 2026-12-20
 ### Changed
 - **QR Card Refinement (`/`):** Removed the solid white `.qr-card` background, matched `.question-card`'s dark surface, border, and padding (`clamp(20px, 3vw, 38px) clamp(24px, 3.6vw, 48px)`), and sized the QR image down to a cleaner `max-width: 220px` (compact `padding: 16px` / `max-width: 240px` in `/play`'s Players modal).

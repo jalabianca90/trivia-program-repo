@@ -88,6 +88,7 @@ class AttractSettings(BaseModel):
     show_player_guesses: bool = True
     show_qr_code: bool = True
     show_player_sidebar: bool = True
+    allow_answer_changes: bool = True
     disabled_categories: list[str] = Field(default_factory=list)
 
 

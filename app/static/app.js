@@ -241,7 +241,6 @@
       state = s;
       applyTheme(s.settings?.theme || "midnight");
 
-      const modeBadge = $("mode-badge");
       const phaseBadge = $("phase-badge");
       const catBadge = $("category-badge");
       const progressBadge = $("question-progress-badge");
@@ -266,8 +265,6 @@
       }
 
       const isCustom = s.mode === "custom";
-      modeBadge.textContent = isCustom ? "Custom Game" : "Attract Mode";
-      modeBadge.className = `badge ${isCustom ? "custom" : "accent"}`;
 
       if (s.phase === "question") {
         phaseBadge.textContent = "Answer Now";
@@ -645,11 +642,6 @@
       $("join-screen").classList.add("hidden");
       $("controller-screen").classList.remove("hidden");
 
-      const isCustom = s.mode === "custom";
-      $("play-mode-badge").textContent = isCustom
-        ? `Q${s.question_index}/${s.total_questions}`
-        : "Attract";
-      $("play-mode-badge").className = `badge ${isCustom ? "custom" : "accent"}`;
       $("play-category-badge").textContent = s.question?.category || "Trivia";
 
       const isScoreboard = s.phase === "scoreboard";
@@ -669,7 +661,8 @@
 
       $("play-question-text").textContent = s.question?.prompt || "";
 
-      const lockedIn =
+      const allowChanges = s.settings?.allow_answer_changes !== false;
+      const hasAnswered =
         mode === "playing"
           ? Boolean(me?.locked_in) || localSelectedChoice !== null
           : localSelectedChoice !== null;
@@ -693,19 +686,24 @@
           banner.classList.add("wrong");
           banner.textContent = `Not quite — answer was ${CHOICE_LABELS[correctIdx]}`;
         }
-      } else if (lockedIn && myAnswer !== null) {
+      } else if (hasAnswered && myAnswer !== null) {
         banner.classList.remove("hidden");
-        banner.textContent =
-          mode === "spectating"
-            ? `Your guess: ${CHOICE_LABELS[myAnswer]} (unranked)`
-            : `Locked in: ${CHOICE_LABELS[myAnswer]} — waiting for reveal...`;
+        if (mode === "spectating") {
+          banner.textContent = allowChanges
+            ? `Your guess: ${CHOICE_LABELS[myAnswer]} (unranked — tap to change)`
+            : `Your guess: ${CHOICE_LABELS[myAnswer]} (unranked)`;
+        } else if (allowChanges) {
+          banner.textContent = `Selected: ${CHOICE_LABELS[myAnswer]} — tap another to change (updates time bonus)`;
+        } else {
+          banner.textContent = `Locked in: ${CHOICE_LABELS[myAnswer]} — waiting for reveal...`;
+        }
       }
 
       for (let i = 0; i < 4; i++) {
         const btn = document.querySelector(`.play-choice-btn[data-choice="${i}"]`);
         const txt = $(`play-choice-text-${i}`);
         txt.textContent = s.question?.choices?.[i] ?? "—";
-        btn.disabled = s.phase !== "question" || lockedIn;
+        btn.disabled = s.phase !== "question" || (hasAnswered && !allowChanges);
         btn.classList.remove("selected", "correct", "wrong", "dimmed");
 
         if (isReveal && typeof correctIdx === "number") {
@@ -716,7 +714,7 @@
           } else {
             btn.classList.add("dimmed");
           }
-        } else if (lockedIn) {
+        } else if (hasAnswered) {
           if (i === myAnswer) {
             btn.classList.add("selected");
           } else {
@@ -950,7 +948,11 @@
     document.querySelectorAll(".play-choice-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (mode === "landing" || !state || state.phase !== "question") return;
+        const allowChanges = state.settings?.allow_answer_changes !== false;
         const choiceIdx = parseInt(btn.dataset.choice, 10);
+        if (localSelectedChoice !== null) {
+          if (!allowChanges || localSelectedChoice === choiceIdx) return;
+        }
         localSelectedChoice = choiceIdx;
         if (mode === "playing") {
           socket.send({ type: "submit_answer", choice_index: choiceIdx });
@@ -1178,6 +1180,7 @@
       $("setting-show-guesses").checked = settings.show_player_guesses !== false;
       $("setting-show-qr").checked = settings.show_qr_code !== false;
       $("setting-show-player-sidebar").checked = settings.show_player_sidebar !== false;
+      $("setting-allow-answer-changes").checked = settings.allow_answer_changes !== false;
     }
 
     async function loadAdminData() {
@@ -1282,6 +1285,7 @@
         show_player_guesses: $("setting-show-guesses").checked,
         show_qr_code: $("setting-show-qr").checked,
         show_player_sidebar: $("setting-show-player-sidebar").checked,
+        allow_answer_changes: $("setting-allow-answer-changes").checked,
         disabled_categories: liveState?.settings?.disabled_categories || [],
       };
       try {

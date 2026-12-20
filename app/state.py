@@ -963,7 +963,18 @@ class GameEngine:
             if self.phase != "question":
                 return {"ok": False, "error": "Answers are closed for this phase."}
             if player.answered_round_id == self.round_id:
-                return {"ok": False, "error": "Answer already locked in for this question."}
+                if not self.settings.allow_answer_changes:
+                    return {"ok": False, "error": "Answer already locked in for this question."}
+                if player.current_answer == choice_index:
+                    return {
+                        "ok": True,
+                        "choice_index": choice_index,
+                        "changed": False,
+                        "early_reveal": False,
+                    }
+                changed_answer = True
+            else:
+                changed_answer = False
 
             player.current_answer = choice_index
             player.answered_round_id = self.round_id
@@ -1002,7 +1013,12 @@ class GameEngine:
                     "state": reveal_snapshot,
                 }
             )
-        return {"ok": True, "choice_index": choice_index, "early_reveal": early_reveal_triggered}
+        return {
+            "ok": True,
+            "choice_index": choice_index,
+            "changed": changed_answer,
+            "early_reveal": early_reveal_triggered,
+        }
 
     async def start_custom_game(self, config: CustomGameConfig) -> dict[str, Any]:
         now = time.time()
