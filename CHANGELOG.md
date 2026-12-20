@@ -4,6 +4,15 @@ All notable changes to the **Persistent Trivia Program** are recorded here in re
 
 ---
 
+## [v0.2.2] — 2026-12-20
+### Changed
+- **Main Display Header & Rail Alignment (`/`):** Moved `.display-header` and `.progress-track` inside `.display-main` so the QR/Players rail extends flush to the top of the screen alongside the header.
+- **Clock Positioning (`/`):** Moved the wall clock (`HH:MM`) to the right of the countdown timer inside `.timer-group` (with mode/phase/category badges aligned left).
+- **Reversed Progress Bar (`/`):** Reversed `.progress-fill` (`transform-origin: right center` and `270deg` gradient) so the timer bar shrinks toward the countdown timer and clock.
+- Bumped display asset query string to `?v=0.2.2`.
+
+---
+
 ## [v0.2.1] — 2026-12-20
 ### Changed
 - **Main Display 3-Equal-Column Layout (`/`):** Updated `.display-layout-grid` to `repeat(3, minmax(0, 1fr))` with `.display-main` spanning 2 columns (`grid-column: span 2`) and matching `18px` gaps, so both trivia answer columns and the QR/Players rail are equal width.

@@ -308,16 +308,17 @@ body[data-view="display"] {
 .display-shell {
   height: 100vh;
   display: grid;
-  grid-template-rows: auto auto 1fr auto;
+  grid-template-rows: 1fr auto;
   padding: 24px 36px 20px;
   gap: 18px;
 }
 
 .display-header {
-  display: grid;
-  grid-template-columns: 1fr auto;
+  display: flex;
   align-items: center;
-  gap: 24px;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
 }
 
 .clock-group {
@@ -328,10 +329,11 @@ body[data-view="display"] {
 }
 
 .wall-clock {
-  font-size: clamp(3.1rem, 6.2vw, 5.2rem);
+  font-size: clamp(2.8rem, 4.8vw, 4.4rem);
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1;
+  white-space: nowrap;
 }
 
 .wall-clock-ampm {
@@ -418,17 +420,17 @@ body[data-view="display"] {
 .progress-fill {
   height: 100%;
   width: 100%;
-  background: linear-gradient(90deg, var(--accent-strong), var(--accent));
-  transform-origin: left center;
+  background: linear-gradient(270deg, var(--accent-strong), var(--accent));
+  transform-origin: right center;
   will-change: transform;
 }
 
 .progress-fill.reveal {
-  background: linear-gradient(90deg, #16a34a, var(--success));
+  background: linear-gradient(270deg, #16a34a, var(--success));
 }
 
 .progress-fill.urgent {
-  background: linear-gradient(90deg, #dc2626, var(--warning));
+  background: linear-gradient(270deg, #dc2626, var(--warning));
 }
 
 /* Main stage */
@@ -1079,6 +1081,7 @@ body[data-view="admin"] {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
+  gap: 18px;
   min-height: 0;
   min-width: 0;
 }

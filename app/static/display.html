@@ -4,41 +4,39 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Persistent Trivia — Live Display</title>
-  <link rel="stylesheet" href="/static/styles.css?v=0.2.1" />
+  <link rel="stylesheet" href="/static/styles.css?v=0.2.2" />
 </head>
 <body data-view="display">
   <main class="display-shell">
-    <!-- Top Header: First-class ambient clock + countdown timer -->
-    <header class="display-header">
-      <div class="clock-group">
-        <div class="wall-clock tabular" id="wall-clock">--:--<span class="wall-clock-ampm" id="wall-clock-ampm"></span></div>
-        <div class="meta-badges">
-          <span class="badge accent" id="mode-badge">Attract Mode</span>
-          <span class="badge" id="phase-badge">Question</span>
-          <span class="badge" id="category-badge">Loading...</span>
-        </div>
-      </div>
-
-      <div class="timer-group">
-        <div class="player-stat">
-          <div class="player-stat-value tabular" id="player-count-stat">0</div>
-          <div class="player-stat-label" id="player-count-label">Players In</div>
-        </div>
-        <div class="countdown-box" id="countdown-box">
-          <div class="countdown-number tabular" id="countdown-number">50</div>
-          <div class="countdown-label" id="countdown-label">Seconds Left</div>
-        </div>
-      </div>
-    </header>
-
-    <!-- Full-width shrinking progress bar -->
-    <div class="progress-track" aria-label="Time remaining">
-      <div class="progress-fill" id="progress-fill"></div>
-    </div>
-
-    <!-- Main 2-Column Layout: Question/Choices + Right Rail (QR Top / Players Below) -->
+    <!-- Main 3-Equal-Column Layout: Main (2 cols) + Right Rail (1 col: QR Top / Players Below) -->
     <section class="display-layout-grid" id="display-layout-grid">
       <div class="display-main">
+        <!-- Header moved inside display-main; clock placed to the right of countdown timer -->
+        <header class="display-header">
+          <div class="meta-badges">
+            <span class="badge accent" id="mode-badge">Attract Mode</span>
+            <span class="badge" id="phase-badge">Question</span>
+            <span class="badge" id="category-badge">Loading...</span>
+          </div>
+
+          <div class="timer-group">
+            <div class="player-stat">
+              <div class="player-stat-value tabular" id="player-count-stat">0</div>
+              <div class="player-stat-label" id="player-count-label">Players In</div>
+            </div>
+            <div class="countdown-box" id="countdown-box">
+              <div class="countdown-number tabular" id="countdown-number">50</div>
+              <div class="countdown-label" id="countdown-label">Seconds Left</div>
+            </div>
+            <div class="wall-clock tabular" id="wall-clock">--:--<span class="wall-clock-ampm" id="wall-clock-ampm"></span></div>
+          </div>
+        </header>
+
+        <!-- Progress bar moved inside display-main; shrinks toward the right -->
+        <div class="progress-track" aria-label="Time remaining">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+
         <div id="question-stage" class="display-stage">
           <article class="question-card">
             <div class="question-eyebrow">
@@ -123,6 +121,6 @@
     </footer>
   </main>
 
-  <script src="/static/app.js?v=0.2.1"></script>
+  <script src="/static/app.js?v=0.2.2"></script>
 </body>
 </html>
