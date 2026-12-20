@@ -83,6 +83,28 @@ FALLBACK_QUESTION = Question(
 )
 
 
+BASE_CORRECT_POINTS = 10
+
+
+def compute_time_bonus(elapsed: float, duration: float) -> int:
+    """Award tiered speed bonus based on elapsed fraction of the question countdown.
+
+    0% - 25% elapsed:  +5 pts
+    25% - 50% elapsed: +3 pts
+    50% - 75% elapsed: +1 pt
+    75% - 100% elapsed: +0 pts
+    """
+    safe_duration = max(duration, 1.0)
+    elapsed_ratio = min(1.0, max(0.0, elapsed / safe_duration))
+    if elapsed_ratio <= 0.25:
+        return 5
+    if elapsed_ratio <= 0.50:
+        return 3
+    if elapsed_ratio <= 0.75:
+        return 1
+    return 0
+
+
 def _slugify(text: str) -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
     return slug[:12] or "q"
@@ -517,10 +539,8 @@ class GameEngine:
                 player.answered_count += 1
                 if player.current_answer == correct_idx:
                     elapsed = max(0.0, (player.answered_at or self.phase_ends_at) - self.phase_started_at)
-                    ratio = max(0.0, 1.0 - (elapsed / max(self.phase_duration, 1.0)))
-                    speed_bonus = int(round(ratio * 500))
-                    streak_bonus = min(player.streak, 5) * 100
-                    points = 1000 + speed_bonus + streak_bonus
+                    speed_bonus = compute_time_bonus(elapsed, self.phase_duration)
+                    points = BASE_CORRECT_POINTS + speed_bonus
                     player.score += points
                     player.total_score = player.score
                     player.correct_count += 1

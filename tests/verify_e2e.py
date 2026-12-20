@@ -46,7 +46,18 @@ def _player_by_id(state: dict, pid: str) -> dict:
 
 
 async def run_all():
-    # 1. Health check
+    # 1. Health check & tiered scoring unit check
+    from app.state import compute_time_bonus
+    assert compute_time_bonus(0.0, 50.0) == 5
+    assert compute_time_bonus(12.5, 50.0) == 5
+    assert compute_time_bonus(12.6, 50.0) == 3
+    assert compute_time_bonus(25.0, 50.0) == 3
+    assert compute_time_bonus(25.1, 50.0) == 1
+    assert compute_time_bonus(37.5, 50.0) == 1
+    assert compute_time_bonus(37.6, 50.0) == 0
+    assert compute_time_bonus(50.0, 50.0) == 0
+    print("[PASS] Tiered time bonus math verified (5/3/1/0 across 25% quartiles)")
+
     status, _, raw = http_req("/health")
     assert status == 200 and json.loads(raw) == {"status": "ok"}, f"Bad health: {status} {raw}"
     print("[PASS] /health returned ok")
@@ -102,7 +113,7 @@ async def run_all():
         await ws_p2.recv()
         await ws_p3.recv()
 
-        # Player 1 joins with seeded Attract Mode stats (simulating returning localStorage profile)
+        # Player 1 joins with seeded Attract Mode stats (10-pt scale + 5/3/1/0 speed bonus)
         await ws_p1.send(
             json.dumps(
                 {
@@ -110,22 +121,22 @@ async def run_all():
                     "player_id": "seed-alice",
                     "name": "Alice",
                     "stats": {
-                        "total_score": 2500,
+                        "total_score": 28,
                         "correct_count": 2,
                         "answered_count": 3,
                         "unanswered_count": 1,
                         "unanswered_offline_count": 4,
-                        "time_bonus": 500,
+                        "time_bonus": 8,
                         "streak": 2,
                     },
                 }
             )
         )
         j1 = await wait_for_event(ws_p1, lambda m: m.get("type") == "joined")
-        assert j1["player"]["total_score"] == 2500
+        assert j1["player"]["total_score"] == 28
         assert j1["player"]["correct_count"] == 2
         assert j1["player"]["unanswered_offline_count"] == 4
-        print("[PASS] Attract Mode profile stats hydration verified (Alice seeded with 2500 pts)")
+        print("[PASS] Attract Mode profile stats hydration verified (Alice seeded with 28 pts)")
 
         # Player 2 joins as auto-generated guest (player_id: null)
         await ws_p2.send(json.dumps({"type": "join", "player_id": None, "name": ""}))
@@ -183,6 +194,12 @@ async def run_all():
         old_q1 = _player_by_id(skip_snap, "p3-old")
         assert alice_q1["answered_count"] == 1
         assert alice_q1["unanswered_count"] == 0
+        if alice_q1["correct_count"] == 1:
+            assert alice_q1["last_points_earned"] == 10 + alice_q1["last_time_bonus"]
+            assert alice_q1["last_time_bonus"] in (5, 3, 1, 0)
+            assert alice_q1["total_score"] == alice_q1["last_points_earned"]
+        else:
+            assert alice_q1["total_score"] == 0
         assert guest_q1["answered_count"] == 0 and guest_q1["unanswered_count"] == 1 and guest_q1["unanswered_offline_count"] == 0
         assert old_q1["answered_count"] == 0 and old_q1["unanswered_offline_count"] == 1 and old_q1["unanswered_count"] == 0
         print("[PASS] Expanded stats verified (answered_count, unanswered_count online vs offline)")
@@ -198,7 +215,7 @@ async def run_all():
         attract_snap = json.loads(http_req("/api/admin/session/attract", method="POST")[2])
         assert attract_snap["mode"] == "attract"
         alice_restored = _player_by_id(attract_snap, "seed-alice")
-        assert alice_restored["total_score"] == 2500, f"Expected Alice Attract stats restored, got {alice_restored}"
+        assert alice_restored["total_score"] == 28, f"Expected Alice Attract stats restored, got {alice_restored}"
         assert alice_restored["correct_count"] == 2
         print("[PASS] Returning to Attract Mode restores saved Attract Mode stats")
 

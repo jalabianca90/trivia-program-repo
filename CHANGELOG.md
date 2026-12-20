@@ -4,6 +4,19 @@ All notable changes to the **Persistent Trivia Program** are recorded here in re
 
 ---
 
+## [v0.2.4] — 2026-12-20
+### Changed
+- **Simplified Scoring (`app/state.py`):** Replaced `1000 + linear 0–500 + streak` scoring with **`10` pts** per correct answer plus a tiered time bonus (`compute_time_bonus()`):
+  - First 25% of countdown (`0%–25%` elapsed): **`+5`** pts
+  - Second 25% (`25%–50%` elapsed): **`+3`** pts
+  - Third 25% (`50%–75%` elapsed): **`+1`** pt
+  - Final 25% (`75%–100%` elapsed): **`+0`** pts
+  - Removed streak bonus points completely (`total_score = 10 * correct_count + time_bonus`).
+- **Clean Profile Reset (`app/static/app.js`):** Bumped `localStorage` keys to `trivia_profiles_v2` / `trivia_active_profile_id_v2` and cleared legacy v1/single-player keys so old thousand-point test profiles and scores are wiped cleanly.
+- Bumped asset query strings to `?v=0.2.4` across `/`, `/play`, and `/admin`, and added tier-boundary assertions to `tests/verify_e2e.py`.
+
+---
+
 ## [v0.2.3] — 2026-12-20
 ### Changed
 - **Prominent Full-Bleed QR Card (`/`):** Removed `.qr-card-title` and `.qr-info-url` so the QR image fills `.qr-card` cleanly across the entire right-rail width.

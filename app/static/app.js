@@ -9,8 +9,10 @@
   const CHOICE_LABELS = ["A ●", "B ◆", "C ▲", "D ■"];
   const STORAGE_PLAYER_ID = "trivia_player_id";
   const STORAGE_PLAYER_NAME = "trivia_player_name";
-  const STORAGE_PROFILES = "trivia_profiles_v1";
-  const STORAGE_ACTIVE_PROFILE = "trivia_active_profile_id";
+  const STORAGE_PROFILES_V1 = "trivia_profiles_v1";
+  const STORAGE_ACTIVE_PROFILE_V1 = "trivia_active_profile_id";
+  const STORAGE_PROFILES = "trivia_profiles_v2";
+  const STORAGE_ACTIVE_PROFILE = "trivia_active_profile_id_v2";
   const STORAGE_ADMIN_PIN = "trivia_admin_pin";
 
   let toastTimer = null;
@@ -394,6 +396,16 @@
   // ==================================================================
 
   function loadProfiles() {
+    // Clear legacy pre-v0.2.4 test profiles & thousand-point scores once
+    try {
+      localStorage.removeItem(STORAGE_PLAYER_ID);
+      localStorage.removeItem(STORAGE_PLAYER_NAME);
+      localStorage.removeItem(STORAGE_PROFILES_V1);
+      localStorage.removeItem(STORAGE_ACTIVE_PROFILE_V1);
+    } catch {
+      // ignore storage errors
+    }
+
     let profiles = [];
     try {
       const parsed = JSON.parse(localStorage.getItem(STORAGE_PROFILES) || "[]");
@@ -409,21 +421,6 @@
       }
     } catch {
       profiles = [];
-    }
-
-    // One-time migration from legacy single-player localStorage keys
-    if (profiles.length === 0) {
-      const legacyId = localStorage.getItem(STORAGE_PLAYER_ID);
-      const legacyName = localStorage.getItem(STORAGE_PLAYER_NAME);
-      if (legacyId && legacyName) {
-        profiles.push({
-          id: legacyId,
-          name: legacyName,
-          lastUsed: Date.now(),
-          stats: emptyStats(),
-        });
-        saveProfiles(profiles, legacyId);
-      }
     }
 
     let activeId = localStorage.getItem(STORAGE_ACTIVE_PROFILE) || null;
