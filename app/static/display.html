@@ -4,35 +4,31 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Persistent Trivia — Live Display</title>
-  <link rel="stylesheet" href="/static/styles.css?v=0.2.2" />
+  <link rel="stylesheet" href="/static/styles.css?v=0.2.3" />
 </head>
 <body data-view="display">
   <main class="display-shell">
     <!-- Main 3-Equal-Column Layout: Main (2 cols) + Right Rail (1 col: QR Top / Players Below) -->
     <section class="display-layout-grid" id="display-layout-grid">
       <div class="display-main">
-        <!-- Header moved inside display-main; clock placed to the right of countdown timer -->
+        <!-- Header: Clock aligned left, Countdown aligned right -->
         <header class="display-header">
-          <div class="meta-badges">
-            <span class="badge accent" id="mode-badge">Attract Mode</span>
-            <span class="badge" id="phase-badge">Question</span>
-            <span class="badge" id="category-badge">Loading...</span>
+          <div class="clock-group">
+            <div class="wall-clock tabular" id="wall-clock">--:--<span class="wall-clock-ampm" id="wall-clock-ampm"></span></div>
+            <div class="meta-badges">
+              <span class="badge accent" id="mode-badge">Attract Mode</span>
+              <span class="badge" id="phase-badge">Question</span>
+              <span class="badge" id="category-badge">Loading...</span>
+            </div>
           </div>
 
-          <div class="timer-group">
-            <div class="player-stat">
-              <div class="player-stat-value tabular" id="player-count-stat">0</div>
-              <div class="player-stat-label" id="player-count-label">Players In</div>
-            </div>
-            <div class="countdown-box" id="countdown-box">
-              <div class="countdown-number tabular" id="countdown-number">50</div>
-              <div class="countdown-label" id="countdown-label">Seconds Left</div>
-            </div>
-            <div class="wall-clock tabular" id="wall-clock">--:--<span class="wall-clock-ampm" id="wall-clock-ampm"></span></div>
+          <div class="countdown-box" id="countdown-box">
+            <div class="countdown-number tabular" id="countdown-number">50</div>
+            <div class="countdown-label" id="countdown-label">Seconds Left</div>
           </div>
         </header>
 
-        <!-- Progress bar moved inside display-main; shrinks toward the right -->
+        <!-- Progress bar shrinks toward the right (toward countdown timer) -->
         <div class="progress-track" aria-label="Time remaining">
           <div class="progress-fill" id="progress-fill"></div>
         </div>
@@ -89,12 +85,10 @@
         </div>
       </div>
 
-      <!-- Unified Right-Hand Rail: QR Code on Top, Player List Below -->
+      <!-- Unified Right-Hand Rail: Prominent QR Code on Top, Player List Below -->
       <aside class="display-rail" id="display-rail" aria-label="Join code and active players">
         <div class="qr-card" id="qr-dock">
-          <div class="qr-card-title">Scan to Play</div>
           <img id="qr-image" src="/api/qr" alt="Scan to join trivia" />
-          <div class="qr-info-url" id="qr-join-url">Loading join link...</div>
         </div>
 
         <div class="player-sidebar" id="display-player-sidebar">
@@ -121,6 +115,6 @@
     </footer>
   </main>
 
-  <script src="/static/app.js?v=0.2.2"></script>
+  <script src="/static/app.js?v=0.2.3"></script>
 </body>
 </html>

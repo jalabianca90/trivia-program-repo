@@ -184,6 +184,36 @@
       .join("");
   }
 
+  function renderActivePlayerList(listEl, countEl, players) {
+    if (!listEl) return;
+    const items = [...(players || [])].sort((a, b) => {
+      const diff = (b.total_score ?? b.score ?? 0) - (a.total_score ?? a.score ?? 0);
+      return diff !== 0 ? diff : a.name.localeCompare(b.name);
+    });
+    if (countEl) countEl.textContent = String(items.length);
+    if (items.length === 0) {
+      listEl.innerHTML = `<div class="sidebar-empty">Scan above to join!</div>`;
+      return;
+    }
+    listEl.innerHTML = items
+      .map((p) => {
+        const score = p.total_score ?? p.score ?? 0;
+        const classes = ["sidebar-player-row"];
+        if (p.locked_in) classes.push("locked");
+        if (!p.connected) classes.push("offline");
+        const lockHtml = p.locked_in ? `<span class="lock-pill" title="Locked in">✓</span>` : "";
+        return `
+        <div class="${classes.join(" ")}">
+          <span class="sidebar-player-name">${escapeHtml(p.name)}</span>
+          <span class="sidebar-player-meta tabular">
+            ${lockHtml}
+            <span>${score}</span>
+          </span>
+        </div>`;
+      })
+      .join("");
+  }
+
   // ==================================================================
   // Main Display Controller (/)
   // ==================================================================
@@ -203,38 +233,6 @@
       } catch {
         // leave default /api/qr
       }
-    }
-
-    function renderPlayerSidebar(players) {
-      const listEl = $("display-player-list");
-      const countEl = $("sidebar-player-count");
-      if (!listEl) return;
-      const items = [...(players || [])].sort((a, b) => {
-        const diff = (b.total_score ?? b.score ?? 0) - (a.total_score ?? a.score ?? 0);
-        return diff !== 0 ? diff : a.name.localeCompare(b.name);
-      });
-      if (countEl) countEl.textContent = String(items.length);
-      if (items.length === 0) {
-        listEl.innerHTML = `<div class="sidebar-empty">Scan above to join!</div>`;
-        return;
-      }
-      listEl.innerHTML = items
-        .map((p) => {
-          const score = p.total_score ?? p.score ?? 0;
-          const classes = ["sidebar-player-row"];
-          if (p.locked_in) classes.push("locked");
-          if (!p.connected) classes.push("offline");
-          const lockHtml = p.locked_in ? `<span class="lock-pill" title="Locked in">✓</span>` : "";
-          return `
-          <div class="${classes.join(" ")}">
-            <span class="sidebar-player-name">${escapeHtml(p.name)}</span>
-            <span class="sidebar-player-meta tabular">
-              ${lockHtml}
-              <span>${score}</span>
-            </span>
-          </div>`;
-        })
-        .join("");
     }
 
     function renderState(s) {
@@ -262,7 +260,7 @@
       if (layoutGrid) layoutGrid.classList.toggle("no-rail", !showQr && !showSidebar);
 
       if (showSidebar) {
-        renderPlayerSidebar(s.players);
+        renderActivePlayerList($("display-player-list"), $("sidebar-player-count"), s.players);
       }
 
       const isCustom = s.mode === "custom";
@@ -285,8 +283,8 @@
         ? `Question ${s.question_index} of ${s.total_questions}`
         : "Synced to Wall Clock";
 
-      playerStatVal.textContent = String(s.connected_player_count ?? 0);
-      playerStatLabel.textContent = s.connected_player_count === 1 ? "Player In" : "Players In";
+      if (playerStatVal) playerStatVal.textContent = String(s.connected_player_count ?? 0);
+      if (playerStatLabel) playerStatLabel.textContent = s.connected_player_count === 1 ? "Player In" : "Players In";
       lockedBadge.textContent = `${s.locked_in_count ?? 0} Locked In`;
 
       const qStage = $("question-stage");
@@ -493,6 +491,16 @@
       const prof = getActiveProfile();
       const lbl = $("join-active-profile-label");
       if (lbl) lbl.textContent = prof ? prof.name : "New Guest";
+      const brand = $("play-brand-name");
+      if (brand) {
+        if (mode === "spectating") {
+          brand.textContent = "Spectator";
+        } else if (mode === "playing" && playerName) {
+          brand.textContent = playerName;
+        } else {
+          brand.textContent = prof ? prof.name : "Guest";
+        }
+      }
     }
 
     function renderProfileList() {
@@ -614,24 +622,21 @@
         });
       }
 
+      renderActivePlayerList($("play-modal-player-list"), $("play-modal-player-count"), s.players);
+
       if (mode === "spectating") {
         $("play-score-badge").textContent = "Spectate";
-        $("play-player-name").textContent = "Spectator Mode · unranked";
-        $("spectate-join-btn").classList.remove("hidden");
         $("menu-spectate-toggle-btn").textContent = "Join as Player";
       } else if (me) {
         $("play-score-badge").textContent = `${me.total_score ?? me.score ?? 0} pts`;
-        $("play-player-name").textContent = `Playing as ${me.name}`;
-        $("spectate-join-btn").classList.add("hidden");
         $("menu-spectate-toggle-btn").textContent = "Switch to Spectate";
       } else {
         const prof = getActiveProfile();
         $("play-score-badge").textContent = prof ? `${prof.stats.total_score} pts` : "0 pts";
-        $("play-player-name").textContent = "";
-        $("spectate-join-btn").classList.add("hidden");
         $("menu-spectate-toggle-btn").textContent = "Spectate";
       }
 
+      updateJoinProfilePreview();
       renderMenuStats();
 
       if (mode === "landing") {
@@ -810,16 +815,21 @@
 
     async function openQrModal() {
       $("play-qr-modal").classList.remove("hidden");
+      if (state) {
+        renderActivePlayerList($("play-modal-player-list"), $("play-modal-player-count"), state.players);
+      }
       try {
         const res = await fetch("/api/join-info");
         if (res.ok) {
           const data = await res.json();
           resolvedJoinUrl = data.join_url;
-          $("play-qr-url").textContent = data.join_url;
+          const urlEl = $("play-qr-url");
+          if (urlEl) urlEl.textContent = data.join_url;
           $("play-qr-image").src = `${data.qr_url}?t=${Date.now()}`;
         }
       } catch {
-        $("play-qr-url").textContent = resolvedJoinUrl;
+        const urlEl = $("play-qr-url");
+        if (urlEl) urlEl.textContent = resolvedJoinUrl;
       }
     }
 
@@ -835,9 +845,12 @@
       showToast("Spectating — answers are just for fun!", "info");
     });
 
-    $("spectate-join-btn").addEventListener("click", () => {
-      performJoinProfile(getActiveProfile(), null);
-    });
+    const spectateJoinBtn = $("spectate-join-btn");
+    if (spectateJoinBtn) {
+      spectateJoinBtn.addEventListener("click", () => {
+        performJoinProfile(getActiveProfile(), null);
+      });
+    }
 
     $("join-switch-profile-btn").addEventListener("click", openMenu);
     $("open-menu-btn").addEventListener("click", openMenu);

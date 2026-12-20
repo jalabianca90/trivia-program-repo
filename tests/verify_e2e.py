@@ -54,7 +54,7 @@ async def run_all():
     # 2. All three HTML views + v0.2 markers
     for path, markers in [
         ("/", ['data-view="display"', 'id="display-rail"', 'id="qr-dock"', 'id="display-player-sidebar"']),
-        ("/play", ['data-view="play"', 'id="quick-start-btn"', 'id="spectate-btn"', 'id="open-qr-modal-btn"', 'id="play-menu-modal"']),
+        ("/play", ['data-view="play"', 'id="play-brand-name"', 'id="quick-start-btn"', 'id="spectate-btn"', 'id="open-qr-modal-btn"', 'id="play-menu-modal"', 'id="play-modal-player-list"']),
         ("/admin", ['data-view="admin"', 'id="setting-show-player-sidebar"']),
     ]:
         status, _, raw = http_req(path)

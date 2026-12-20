@@ -4,6 +4,15 @@ All notable changes to the **Persistent Trivia Program** are recorded here in re
 
 ---
 
+## [v0.2.3] — 2026-12-20
+### Changed
+- **Prominent Full-Bleed QR Card (`/`):** Removed `.qr-card-title` and `.qr-info-url` so the QR image fills `.qr-card` cleanly across the entire right-rail width.
+- **Display Header (`/`):** Removed redundant `.player-stat` ("Players In") counter, aligned the wall clock left (with badges), and aligned the countdown timer box right.
+- **Player Topbar & Modal (`/play`):** Replaced `"Persistent Trivia"` brand with the active player name (`#play-brand-name`), removed `.play-subbar`, renamed `+Player` to **`Players`**, and updated the modal to mirror the `/` right rail (prominent QR code on top + live active player list underneath + compact **Copy Join Link**).
+- Extracted shared `renderActivePlayerList()` helper in `app/static/app.js` and bumped asset query strings to `?v=0.2.3`.
+
+---
+
 ## [v0.2.2] — 2026-12-20
 ### Changed
 - **Main Display Header & Rail Alignment (`/`):** Moved `.display-header` and `.progress-track` inside `.display-main` so the QR/Players rail extends flush to the top of the screen alongside the header.

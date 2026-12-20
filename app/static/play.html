@@ -4,17 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Play Trivia</title>
-  <link rel="stylesheet" href="/static/styles.css?v=0.2.1" />
+  <link rel="stylesheet" href="/static/styles.css?v=0.2.3" />
 </head>
 <body data-view="play">
   <main class="play-shell">
     <header class="play-topbar">
       <div class="play-brand-group">
-        <div class="play-brand">Persistent Trivia</div>
+        <div class="play-brand" id="play-brand-name">Guest</div>
         <span class="badge tabular" id="play-score-badge">0 pts</span>
       </div>
       <div class="play-topbar-actions">
-        <button type="button" class="btn btn-sm" id="open-qr-modal-btn" title="Invite another player">+Player</button>
+        <button type="button" class="btn btn-sm" id="open-qr-modal-btn" title="Players and join QR code">Players</button>
         <button type="button" class="btn btn-sm" id="open-menu-btn" aria-label="Open game menu">☰ Menu</button>
         <span class="conn-dot" id="conn-dot" style="margin-right: 0;"></span>
       </div>
@@ -87,11 +87,6 @@
       <div class="card hidden" id="play-scoreboard-card">
         <h3 style="margin: 0 0 10px;">Final Standings</h3>
         <div class="scoreboard-list" id="play-scoreboard-list"></div>
-      </div>
-
-      <div class="play-subbar">
-        <span id="play-player-name" class="play-player-caption"></span>
-        <button type="button" class="btn btn-sm btn-primary hidden" id="spectate-join-btn">Join Game</button>
       </div>
     </section>
   </main>
@@ -204,25 +199,35 @@
     </div>
   </div>
 
-  <!-- +Player QR Code Modal -->
+  <!-- Players & QR Code Modal (matches main display right-rail layout) -->
   <div class="modal-backdrop hidden" id="play-qr-modal">
-    <div class="modal-card qr-modal-card">
+    <div class="modal-card players-modal-card">
       <div class="menu-modal-header">
-        <h2 style="margin: 0;">Invite a Player</h2>
+        <h2 style="margin: 0;">Players</h2>
         <button type="button" class="btn btn-sm" id="close-qr-modal-btn">Close</button>
       </div>
-      <p style="margin: 0 0 14px; color: var(--text-muted); font-size: 0.92rem;">
-        Have a friend scan this code to jump straight into the live game.
-      </p>
-      <img id="play-qr-image" class="qr-modal-img" src="/api/qr" alt="Scan to join game" />
-      <div class="qr-modal-url" id="play-qr-url">Loading join link...</div>
-      <button type="button" class="btn btn-primary btn-block" id="copy-join-url-btn" style="margin-top: 12px;">
+
+      <div class="qr-card players-modal-qr">
+        <img id="play-qr-image" src="/api/qr" alt="Scan to join game" />
+      </div>
+
+      <div class="player-sidebar players-modal-list-wrap">
+        <div class="player-sidebar-header">
+          <span>Active Players</span>
+          <span class="badge tabular" id="play-modal-player-count">0</span>
+        </div>
+        <div class="sidebar-player-list" id="play-modal-player-list">
+          <div class="sidebar-empty">Scan above to join!</div>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-sm btn-block" id="copy-join-url-btn" style="margin-top: 12px;">
         Copy Join Link
       </button>
     </div>
   </div>
 
   <div class="toast hidden" id="toast"></div>
-  <script src="/static/app.js?v=0.2.1"></script>
+  <script src="/static/app.js?v=0.2.3"></script>
 </body>
 </html>
