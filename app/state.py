@@ -28,6 +28,7 @@ from app.models import (
     GameMode,
     GamePhase,
     Player,
+    PlayerStatsSeed,
     PublicPlayer,
     PublicQuestion,
     Question,
@@ -436,6 +437,7 @@ class GameEngine:
         self._attract_deck: list[str] = []
         self._attract_minute: int = -1
         self._custom_deck: list[Question] = []
+        self._saved_attract_stats: dict[str, PlayerStatsSeed] = {}
         self._scored_round_id: str | None = None
         self._last_activity_at: float = time.time()
         self._empty_since: float | None = None
@@ -469,6 +471,38 @@ class GameEngine:
             player.current_answer = None
             player.answered_round_id = None
             player.answered_at = None
+            player.last_points_earned = 0
+            player.last_time_bonus = 0
+
+    def _snapshot_attract_stats(self) -> None:
+        for player in self.players.values():
+            self._saved_attract_stats[player.id] = PlayerStatsSeed(
+                total_score=player.total_score,
+                correct_count=player.correct_count,
+                answered_count=player.answered_count,
+                unanswered_count=player.unanswered_count,
+                unanswered_offline_count=player.unanswered_offline_count,
+                time_bonus=player.time_bonus,
+                streak=player.streak,
+            )
+
+    def _restore_attract_stats(self) -> None:
+        if not self._saved_attract_stats:
+            return
+        for player in self.players.values():
+            seed = self._saved_attract_stats.pop(player.id, None)
+            if seed is not None:
+                player.score = seed.total_score
+                player.total_score = seed.total_score
+                player.correct_count = seed.correct_count
+                player.answered_count = seed.answered_count
+                player.unanswered_count = seed.unanswered_count
+                player.unanswered_offline_count = seed.unanswered_offline_count
+                player.time_bonus = seed.time_bonus
+                player.streak = seed.streak
+                player.last_points_earned = 0
+                player.last_time_bonus = 0
+        self._saved_attract_stats.clear()
 
     def _score_current_round(self) -> None:
         if self._scored_round_id == self.round_id:
@@ -479,14 +513,32 @@ class GameEngine:
 
         correct_idx = self.current_question.correct_index
         for player in self.players.values():
-            if player.answered_round_id == self.round_id and player.current_answer == correct_idx:
-                elapsed = max(0.0, (player.answered_at or self.phase_ends_at) - self.phase_started_at)
-                ratio = max(0.0, 1.0 - (elapsed / max(self.phase_duration, 1.0)))
-                speed_bonus = int(round(ratio * 500))
-                streak_bonus = min(player.streak, 5) * 100
-                player.score += 1000 + speed_bonus + streak_bonus
-                player.streak += 1
+            if player.answered_round_id == self.round_id:
+                player.answered_count += 1
+                if player.current_answer == correct_idx:
+                    elapsed = max(0.0, (player.answered_at or self.phase_ends_at) - self.phase_started_at)
+                    ratio = max(0.0, 1.0 - (elapsed / max(self.phase_duration, 1.0)))
+                    speed_bonus = int(round(ratio * 500))
+                    streak_bonus = min(player.streak, 5) * 100
+                    points = 1000 + speed_bonus + streak_bonus
+                    player.score += points
+                    player.total_score = player.score
+                    player.correct_count += 1
+                    player.time_bonus += speed_bonus
+                    player.last_points_earned = points
+                    player.last_time_bonus = speed_bonus
+                    player.streak += 1
+                else:
+                    player.last_points_earned = 0
+                    player.last_time_bonus = 0
+                    player.streak = 0
             else:
+                player.last_points_earned = 0
+                player.last_time_bonus = 0
+                if player.connected:
+                    player.unanswered_count += 1
+                else:
+                    player.unanswered_offline_count += 1
                 player.streak = 0
 
     def _sync_attract_clock(self, now: float, *, force_new_round: bool = False) -> bool:
@@ -497,10 +549,13 @@ class GameEngine:
         changed = False
 
         if force_new_round or minute_index != self._attract_minute or self.mode != "attract":
+            was_custom = self.mode == "custom"
             prev_id = self.current_question.id if self.current_question else None
             self.mode = "attract"
             self.custom_config = None
             self._custom_deck = []
+            if was_custom:
+                self._restore_attract_stats()
             self._attract_minute = minute_index
             self.round_id = f"attract-{minute_index}"
             self.current_question = self._next_attract_question(exclude_id=prev_id)
@@ -621,6 +676,14 @@ class GameEngine:
                     id=p.id,
                     name=p.name,
                     score=p.score,
+                    total_score=p.total_score,
+                    correct_count=p.correct_count,
+                    answered_count=p.answered_count,
+                    unanswered_count=p.unanswered_count,
+                    unanswered_offline_count=p.unanswered_offline_count,
+                    time_bonus=p.time_bonus,
+                    last_points_earned=p.last_points_earned,
+                    last_time_bonus=p.last_time_bonus,
                     streak=p.streak,
                     connected=p.connected,
                     locked_in=locked,
@@ -638,6 +701,10 @@ class GameEngine:
                         player_id=p.id,
                         name=p.name,
                         score=p.score,
+                        total_score=p.total_score,
+                        correct_count=p.correct_count,
+                        answered_count=p.answered_count,
+                        time_bonus=p.time_bonus,
                         streak=p.streak,
                         connected=p.connected,
                     )
@@ -768,6 +835,7 @@ class GameEngine:
         name: str | None = None,
         player_id: str | None = None,
         ws: WebSocket | None = None,
+        stats_seed: PlayerStatsSeed | None = None,
     ) -> Player:
         now = time.time()
         clean_name = (name or "").strip()[:24]
@@ -784,11 +852,18 @@ class GameEngine:
                 pid = (player_id or "").strip() or uuid.uuid4().hex[:12]
                 if not clean_name:
                     clean_name = self._generate_guest_name()
+                seed = stats_seed if (stats_seed is not None and self.mode == "attract") else None
                 player = Player(
                     id=pid,
                     name=clean_name,
-                    score=0,
-                    streak=0,
+                    score=seed.total_score if seed else 0,
+                    total_score=seed.total_score if seed else 0,
+                    correct_count=seed.correct_count if seed else 0,
+                    answered_count=seed.answered_count if seed else 0,
+                    unanswered_count=seed.unanswered_count if seed else 0,
+                    unanswered_offline_count=seed.unanswered_offline_count if seed else 0,
+                    time_bonus=seed.time_bonus if seed else 0,
+                    streak=seed.streak if seed else 0,
                     connected=True,
                     last_seen=now,
                 )
@@ -923,6 +998,9 @@ class GameEngine:
             random.shuffle(pool)
             deck = pool[: config.question_count]
 
+            if self.mode == "attract":
+                self._snapshot_attract_stats()
+
             self.mode = "custom"
             self.custom_config = config.model_copy(deep=True)
             self._custom_deck = deck
@@ -940,6 +1018,14 @@ class GameEngine:
 
             for player in self.players.values():
                 player.score = 0
+                player.total_score = 0
+                player.correct_count = 0
+                player.answered_count = 0
+                player.unanswered_count = 0
+                player.unanswered_offline_count = 0
+                player.time_bonus = 0
+                player.last_points_earned = 0
+                player.last_time_bonus = 0
                 player.streak = 0
                 player.current_answer = None
                 player.answered_round_id = None

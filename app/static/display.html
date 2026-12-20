@@ -36,61 +36,82 @@
       <div class="progress-fill" id="progress-fill"></div>
     </div>
 
-    <!-- Main Stage: Question & Choices OR Final Scoreboard -->
-    <section class="display-stage">
-      <div id="question-stage" class="display-stage">
-        <article class="question-card">
-          <div class="question-eyebrow">
-            <span class="badge" id="question-progress-badge">Synced to Wall Clock</span>
-            <span class="badge" id="locked-in-badge">0 Locked In</span>
-          </div>
-          <h1 class="question-text" id="question-text">Connecting to trivia server...</h1>
-        </article>
+    <!-- Main 2-Column Layout: Question/Choices + Right Rail (QR Top / Players Below) -->
+    <section class="display-layout-grid" id="display-layout-grid">
+      <div class="display-main">
+        <div id="question-stage" class="display-stage">
+          <article class="question-card">
+            <div class="question-eyebrow">
+              <span class="badge" id="question-progress-badge">Synced to Wall Clock</span>
+              <span class="badge" id="locked-in-badge">0 Locked In</span>
+            </div>
+            <h1 class="question-text" id="question-text">Connecting to trivia server...</h1>
+          </article>
 
-        <div class="choices-grid" id="display-choices">
-          <div class="display-choice choice-0" data-choice="0">
-            <div class="display-choice-main">
-              <span class="choice-tag">A ●</span>
-              <span class="display-choice-text" id="choice-text-0">—</span>
+          <div class="choices-grid" id="display-choices">
+            <div class="display-choice choice-0" data-choice="0">
+              <div class="display-choice-main">
+                <span class="choice-tag">A ●</span>
+                <span class="display-choice-text" id="choice-text-0">—</span>
+              </div>
+              <div class="choice-voters" id="choice-voters-0"></div>
             </div>
-            <div class="choice-voters" id="choice-voters-0"></div>
+            <div class="display-choice choice-1" data-choice="1">
+              <div class="display-choice-main">
+                <span class="choice-tag">B ◆</span>
+                <span class="display-choice-text" id="choice-text-1">—</span>
+              </div>
+              <div class="choice-voters" id="choice-voters-1"></div>
+            </div>
+            <div class="display-choice choice-2" data-choice="2">
+              <div class="display-choice-main">
+                <span class="choice-tag">C ▲</span>
+                <span class="display-choice-text" id="choice-text-2">—</span>
+              </div>
+              <div class="choice-voters" id="choice-voters-2"></div>
+            </div>
+            <div class="display-choice choice-3" data-choice="3">
+              <div class="display-choice-main">
+                <span class="choice-tag">D ■</span>
+                <span class="display-choice-text" id="choice-text-3">—</span>
+              </div>
+              <div class="choice-voters" id="choice-voters-3"></div>
+            </div>
           </div>
-          <div class="display-choice choice-1" data-choice="1">
-            <div class="display-choice-main">
-              <span class="choice-tag">B ◆</span>
-              <span class="display-choice-text" id="choice-text-1">—</span>
-            </div>
-            <div class="choice-voters" id="choice-voters-1"></div>
-          </div>
-          <div class="display-choice choice-2" data-choice="2">
-            <div class="display-choice-main">
-              <span class="choice-tag">C ▲</span>
-              <span class="display-choice-text" id="choice-text-2">—</span>
-            </div>
-            <div class="choice-voters" id="choice-voters-2"></div>
-          </div>
-          <div class="display-choice choice-3" data-choice="3">
-            <div class="display-choice-main">
-              <span class="choice-tag">D ■</span>
-              <span class="display-choice-text" id="choice-text-3">—</span>
-            </div>
-            <div class="choice-voters" id="choice-voters-3"></div>
+
+          <div class="fun-fact-banner hidden" id="fun-fact-banner">
+            <strong>Fun Fact:</strong><span id="fun-fact-text"></span>
           </div>
         </div>
 
-        <div class="fun-fact-banner hidden" id="fun-fact-banner">
-          <strong>Fun Fact:</strong><span id="fun-fact-text"></span>
+        <div id="scoreboard-stage" class="scoreboard-panel hidden">
+          <h1 class="scoreboard-title">Final Scoreboard</h1>
+          <p class="scoreboard-subtitle" id="scoreboard-subtitle">Returning to Attract Mode shortly...</p>
+          <div class="scoreboard-list" id="display-scoreboard-list"></div>
         </div>
       </div>
 
-      <div id="scoreboard-stage" class="scoreboard-panel hidden">
-        <h1 class="scoreboard-title">Final Scoreboard</h1>
-        <p class="scoreboard-subtitle" id="scoreboard-subtitle">Returning to Attract Mode shortly...</p>
-        <div class="scoreboard-list" id="display-scoreboard-list"></div>
-      </div>
+      <!-- Unified Right-Hand Rail: QR Code on Top, Player List Below -->
+      <aside class="display-rail" id="display-rail" aria-label="Join code and active players">
+        <div class="qr-card" id="qr-dock">
+          <div class="qr-card-title">Scan to Play</div>
+          <img id="qr-image" src="/api/qr" alt="Scan to join trivia" />
+          <div class="qr-info-url" id="qr-join-url">Loading join link...</div>
+        </div>
+
+        <div class="player-sidebar" id="display-player-sidebar">
+          <div class="player-sidebar-header">
+            <span>Players</span>
+            <span class="badge tabular" id="sidebar-player-count">0</span>
+          </div>
+          <div class="sidebar-player-list" id="display-player-list">
+            <div class="sidebar-empty">Scan above to join!</div>
+          </div>
+        </div>
+      </aside>
     </section>
 
-    <!-- Bottom Footer + QR Join Dock -->
+    <!-- Minimal Bottom Status Bar -->
     <footer class="display-footer">
       <div class="footer-left">
         <span><span class="conn-dot" id="conn-dot"></span><span id="conn-label">Connecting...</span></span>
@@ -98,14 +119,6 @@
           <a href="/play">Player View</a>
           <a href="/admin">Admin Panel</a>
         </span>
-      </div>
-
-      <div class="qr-dock" id="qr-dock">
-        <img id="qr-image" src="/api/qr" alt="Scan to join trivia" />
-        <div>
-          <div class="qr-info-title">Scan to Play</div>
-          <div class="qr-info-url" id="qr-join-url">Loading join link...</div>
-        </div>
       </div>
     </footer>
   </main>

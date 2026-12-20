@@ -87,6 +87,7 @@ class AttractSettings(BaseModel):
     show_fun_fact: bool = True
     show_player_guesses: bool = True
     show_qr_code: bool = True
+    show_player_sidebar: bool = True
     disabled_categories: list[str] = Field(default_factory=list)
 
 
@@ -99,10 +100,28 @@ class CustomGameConfig(BaseModel):
     idle_timeout_seconds: int = Field(default=180, ge=30, le=900)
 
 
+class PlayerStatsSeed(BaseModel):
+    total_score: int = Field(default=0, ge=0)
+    correct_count: int = Field(default=0, ge=0)
+    answered_count: int = Field(default=0, ge=0)
+    unanswered_count: int = Field(default=0, ge=0)
+    unanswered_offline_count: int = Field(default=0, ge=0)
+    time_bonus: int = Field(default=0, ge=0)
+    streak: int = Field(default=0, ge=0)
+
+
 class Player(BaseModel):
     id: str
     name: str
     score: int = 0
+    total_score: int = 0
+    correct_count: int = 0
+    answered_count: int = 0
+    unanswered_count: int = 0
+    unanswered_offline_count: int = 0
+    time_bonus: int = 0
+    last_points_earned: int = 0
+    last_time_bonus: int = 0
     streak: int = 0
     connected: bool = True
     current_answer: int | None = None
@@ -115,6 +134,14 @@ class PublicPlayer(BaseModel):
     id: str
     name: str
     score: int
+    total_score: int = 0
+    correct_count: int = 0
+    answered_count: int = 0
+    unanswered_count: int = 0
+    unanswered_offline_count: int = 0
+    time_bonus: int = 0
+    last_points_earned: int = 0
+    last_time_bonus: int = 0
     streak: int
     connected: bool
     locked_in: bool
@@ -148,6 +175,10 @@ class ScoreboardEntry(BaseModel):
     player_id: str
     name: str
     score: int
+    total_score: int = 0
+    correct_count: int = 0
+    answered_count: int = 0
+    time_bonus: int = 0
     streak: int
     connected: bool
 

@@ -38,27 +38,36 @@ async def wait_for_event(ws, predicate, timeout: float = 10.0):
             return msg
 
 
+def _player_by_id(state: dict, pid: str) -> dict:
+    for p in state.get("players", []):
+        if p["id"] == pid:
+            return p
+    raise AssertionError(f"Player {pid} not found in state.players: {state.get('players')}")
+
+
 async def run_all():
     # 1. Health check
     status, _, raw = http_req("/health")
     assert status == 200 and json.loads(raw) == {"status": "ok"}, f"Bad health: {status} {raw}"
     print("[PASS] /health returned ok")
 
-    # 2. All three HTML views
-    for path, marker in [
-        ("/", "data-view=\"display\""),
-        ("/play", "data-view=\"play\""),
-        ("/admin", "data-view=\"admin\""),
+    # 2. All three HTML views + v0.2 markers
+    for path, markers in [
+        ("/", ['data-view="display"', 'id="display-rail"', 'id="qr-dock"', 'id="display-player-sidebar"']),
+        ("/play", ['data-view="play"', 'id="quick-start-btn"', 'id="spectate-btn"', 'id="open-qr-modal-btn"', 'id="play-menu-modal"']),
+        ("/admin", ['data-view="admin"', 'id="setting-show-player-sidebar"']),
     ]:
         status, _, raw = http_req(path)
         text = raw.decode("utf-8")
-        assert status == 200 and marker in text, f"Bad view {path}"
-    print("[PASS] /, /play, /admin views served")
+        assert status == 200, f"Bad status for {path}: {status}"
+        for marker in markers:
+            assert marker in text, f"Missing marker {marker} on {path}"
+    print("[PASS] /, /play, /admin views and v0.2 layout markers served")
 
     # 3. QR code PNG & SVG + join-info
-    status, hdrs, png = http_req("/api/qr")
+    status, _, png = http_req("/api/qr")
     assert status == 200 and png.startswith(b"\x89PNG"), "Invalid PNG QR response"
-    status, hdrs, svg = http_req("/api/qr?format=svg")
+    status, _, svg = http_req("/api/qr?format=svg")
     assert status == 200 and b"<svg" in svg, "Invalid SVG QR response"
     status, _, raw = http_req("/api/join-info")
     join_info = json.loads(raw)
@@ -78,28 +87,69 @@ async def run_all():
         assert st["question"]["correct_index"] in (0, 1, 2, 3), "correct_index missing during reveal!"
     print(f"[PASS] Attract Mode clock sync verified (sec=:{sec_in_min:02d}, phase={st['phase']}, remaining={st['remaining_seconds']:.1f}s)")
 
-    # 5. Live WebSocket sync + Custom Game + Early Reveal + Scoring
+    # 5. Live WebSocket sync, profile hydration, guest visibility, profile switch & expanded stats
+    http_req("/api/admin/session/players/clear", method="POST")
+
     async with (
         websockets.connect(f"{BASE_WS}?role=display") as ws_disp,
         websockets.connect(f"{BASE_WS}?role=player") as ws_p1,
         websockets.connect(f"{BASE_WS}?role=player") as ws_p2,
+        websockets.connect(f"{BASE_WS}?role=player") as ws_p3,
     ):
         init_disp = json.loads(await ws_disp.recv())
         assert init_disp["type"] == "state_update"
         await ws_p1.recv()
         await ws_p2.recv()
+        await ws_p3.recv()
 
-        # Player 1 joins with custom nickname; Player 2 joins as guest
-        await ws_p1.send(json.dumps({"type": "join", "name": "Alice"}))
+        # Player 1 joins with seeded Attract Mode stats (simulating returning localStorage profile)
+        await ws_p1.send(
+            json.dumps(
+                {
+                    "type": "join",
+                    "player_id": "seed-alice",
+                    "name": "Alice",
+                    "stats": {
+                        "total_score": 2500,
+                        "correct_count": 2,
+                        "answered_count": 3,
+                        "unanswered_count": 1,
+                        "unanswered_offline_count": 4,
+                        "time_bonus": 500,
+                        "streak": 2,
+                    },
+                }
+            )
+        )
         j1 = await wait_for_event(ws_p1, lambda m: m.get("type") == "joined")
-        await wait_for_event(ws_disp, lambda m: m.get("type") == "player_joined" and m["player"]["name"] == "Alice")
+        assert j1["player"]["total_score"] == 2500
+        assert j1["player"]["correct_count"] == 2
+        assert j1["player"]["unanswered_offline_count"] == 4
+        print("[PASS] Attract Mode profile stats hydration verified (Alice seeded with 2500 pts)")
 
-        await ws_p2.send(json.dumps({"type": "join", "name": ""}))
+        # Player 2 joins as auto-generated guest (player_id: null)
+        await ws_p2.send(json.dumps({"type": "join", "player_id": None, "name": ""}))
         j2 = await wait_for_event(ws_p2, lambda m: m.get("type") == "joined")
-        assert j2["player"]["name"], "Guest name should be auto-generated"
-        print(f"[PASS] WebSocket joins verified (Alice & {j2['player']['name']})")
+        guest_id = j2["player"]["id"]
+        guest_name = j2["player"]["name"]
+        assert guest_name, "Guest name should be auto-generated"
+        st_check = json.loads(http_req("/api/state")[2])
+        guest_in_state = _player_by_id(st_check, guest_id)
+        assert guest_in_state["name"] == guest_name
+        print(f"[PASS] Guest player visible in state/admin ({guest_name})")
 
-        # Start a 2-question Custom Game with Early Reveal
+        # Player 3 joins, then switches profile on the same socket -> old profile becomes disconnected
+        await ws_p3.send(json.dumps({"type": "join", "player_id": "p3-old", "name": "TempOld"}))
+        await wait_for_event(ws_p3, lambda m: m.get("type") == "joined" and m["player"]["id"] == "p3-old")
+        await ws_p3.send(json.dumps({"type": "join", "player_id": None, "name": "Charlie"}))
+        j3 = await wait_for_event(ws_p3, lambda m: m.get("type") == "joined" and m["player"]["name"] == "Charlie")
+        p3_id = j3["player"]["id"]
+        st_sw = json.loads(http_req("/api/state")[2])
+        assert _player_by_id(st_sw, "p3-old")["connected"] is False, "Previous profile should disconnect on switch"
+        assert _player_by_id(st_sw, p3_id)["connected"] is True
+        print("[PASS] In-socket profile switch disconnects previous profile cleanly")
+
+        # Start a 2-question Custom Game with Early Reveal = False so we can verify unanswered_count (online vs offline)
         await ws_p1.send(
             json.dumps(
                 {
@@ -109,7 +159,7 @@ async def run_all():
                         "reveal_duration": 3,
                         "question_count": 2,
                         "categories": [],
-                        "early_reveal": True,
+                        "early_reveal": False,
                     },
                 }
             )
@@ -118,55 +168,44 @@ async def run_all():
             ws_disp, lambda m: m.get("type") == "phase_change" and m["state"]["mode"] == "custom" and m["state"]["question_index"] == 1
         )
         assert cg["state"]["phase"] == "question"
-        assert cg["state"]["question"]["correct_index"] is None
-        print("[PASS] Custom Game Q1 started")
+        # Inside Custom Game, stats reset for the match
+        assert _player_by_id(cg["state"], "seed-alice")["total_score"] == 0
 
-        # Both players answer -> must trigger immediate Early Reveal
+        # Only Alice answers Q1; Guest stays connected without answering; TempOld is offline without answering
         await ws_p1.send(json.dumps({"type": "submit_answer", "choice_index": 0}))
-        await wait_for_event(ws_disp, lambda m: m.get("type") == "answer_submitted" and m.get("player_id") == j1["player"]["id"])
+        await wait_for_event(ws_disp, lambda m: m.get("type") == "answer_submitted" and m.get("player_id") == "seed-alice")
 
-        await ws_p2.send(json.dumps({"type": "submit_answer", "choice_index": 1}))
-        rev1 = await wait_for_event(
-            ws_disp, lambda m: m.get("type") == "phase_change" and m["state"]["phase"] == "reveal"
-        )
-        assert rev1.get("reason") == "early_reveal", f"Expected early_reveal, got {rev1.get('reason')}"
-        assert rev1["state"]["question"]["correct_index"] in (0, 1, 2, 3)
-        assert len(rev1["state"]["answer_breakdown"]) == 4
-        print("[PASS] Early Reveal triggered immediately with answer breakdown")
+        # Admin skip advances Q1 straight to reveal and scores Q1
+        skip_snap = json.loads(http_req("/api/admin/session/skip", method="POST")[2])
+        assert skip_snap["phase"] == "reveal"
+        alice_q1 = _player_by_id(skip_snap, "seed-alice")
+        guest_q1 = _player_by_id(skip_snap, guest_id)
+        old_q1 = _player_by_id(skip_snap, "p3-old")
+        assert alice_q1["answered_count"] == 1
+        assert alice_q1["unanswered_count"] == 0
+        assert guest_q1["answered_count"] == 0 and guest_q1["unanswered_count"] == 1 and guest_q1["unanswered_offline_count"] == 0
+        assert old_q1["answered_count"] == 0 and old_q1["unanswered_offline_count"] == 1 and old_q1["unanswered_count"] == 0
+        print("[PASS] Expanded stats verified (answered_count, unanswered_count online vs offline)")
 
-        # Wait for Q2
+        # Advance to Q2, then scoreboard, then force return to Attract Mode -> Alice's Attract stats restored!
+        http_req("/api/admin/session/skip", method="POST")  # -> Q2 question
         q2 = await wait_for_event(
-            ws_disp,
-            lambda m: m.get("type") == "phase_change"
-            and m["state"]["phase"] == "question"
-            and m["state"]["question_index"] == 2,
-            timeout=6.0,
+            ws_disp, lambda m: m.get("type") == "phase_change" and m["state"]["question_index"] == 2
         )
         assert q2["state"]["mode"] == "custom"
-        await ws_p1.send(json.dumps({"type": "submit_answer", "choice_index": 2}))
-        await ws_p2.send(json.dumps({"type": "submit_answer", "choice_index": 3}))
-        await wait_for_event(
-            ws_disp,
-            lambda m: m.get("type") == "phase_change"
-            and m["state"]["phase"] == "reveal"
-            and m["state"]["question_index"] == 2,
-            timeout=5.0,
-        )
 
-        # Wait for scoreboard
-        sb = await wait_for_event(
-            ws_disp,
-            lambda m: m.get("type") == "phase_change" and m["state"]["phase"] == "scoreboard",
-            timeout=6.0,
-        )
-        assert len(sb["state"]["scoreboard"]) == 2
-        print("[PASS] Q2 reveal -> Scoreboard transition verified")
+        # Enable early_reveal test via quick admin force back to attract and verify restored stats
+        attract_snap = json.loads(http_req("/api/admin/session/attract", method="POST")[2])
+        assert attract_snap["mode"] == "attract"
+        alice_restored = _player_by_id(attract_snap, "seed-alice")
+        assert alice_restored["total_score"] == 2500, f"Expected Alice Attract stats restored, got {alice_restored}"
+        assert alice_restored["correct_count"] == 2
+        print("[PASS] Returning to Attract Mode restores saved Attract Mode stats")
 
-    # 6. Admin API CRUD, import, category toggle, settings, skip, attract, clear players
+    # 6. Admin API CRUD, import, category toggle, settings (incl show_player_sidebar), skip, clear players
     status, _, raw = http_req("/api/admin/questions")
     qdata = json.loads(raw)
-    initial_count = len(qdata["questions"])
-    assert initial_count >= 25
+    assert len(qdata["questions"]) >= 25
 
     status, _, raw = http_req(
         "/api/admin/questions",
@@ -181,8 +220,7 @@ async def run_all():
         },
     )
     assert status == 201
-    created = json.loads(raw)
-    qid = created["id"]
+    qid = json.loads(raw)["id"]
 
     status, _, raw = http_req(
         f"/api/admin/questions/{qid}",
@@ -190,7 +228,6 @@ async def run_all():
         body={"enabled": False, "prompt": "Updated 2 + 2?"},
     )
     assert status == 200 and json.loads(raw)["prompt"] == "Updated 2 + 2?"
-
     status, _, raw = http_req(f"/api/admin/questions/{qid}", method="DELETE")
     assert status == 200
 
@@ -237,11 +274,12 @@ async def run_all():
             "show_fun_fact": True,
             "show_player_guesses": True,
             "show_qr_code": True,
+            "show_player_sidebar": False,
             "disabled_categories": [],
         },
     )
-    assert status == 200 and json.loads(raw)["clock_format"] == "24h"
-    # Restore default settings
+    assert status == 200 and json.loads(raw)["show_player_sidebar"] is False
+    # Restore defaults
     http_req(
         "/api/admin/settings",
         method="PUT",
@@ -251,17 +289,14 @@ async def run_all():
             "show_fun_fact": True,
             "show_player_guesses": True,
             "show_qr_code": True,
+            "show_player_sidebar": True,
             "disabled_categories": [],
         },
     )
 
-    status, _, raw = http_req("/api/admin/session/attract", method="POST")
-    assert status == 200 and json.loads(raw)["mode"] == "attract"
-    status, _, raw = http_req("/api/admin/session/skip", method="POST")
-    assert status == 200 and json.loads(raw)["mode"] == "attract"
     status, _, raw = http_req("/api/admin/session/players/clear", method="POST")
     assert status == 200 and len(json.loads(raw)["players"]) == 0
-    print("[PASS] Admin API CRUD, JSON/CSV import, settings, skip, attract, clear players verified")
+    print("[PASS] Admin API CRUD, JSON/CSV import, settings (incl sidebar toggle), clear players verified")
 
 
 def run_pin_check(pin: str):

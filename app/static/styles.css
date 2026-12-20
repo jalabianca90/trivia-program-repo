@@ -1057,3 +1057,351 @@ body[data-view="admin"] {
     width: 100%;
   }
 }
+
+/* ==========================================================================
+   v0.2 Upgrades: Unified Right Rail (/), Profiles, Menu & QR Modal (/play)
+   ========================================================================== */
+
+.display-layout-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 288px;
+  gap: 24px;
+  min-height: 0;
+  align-items: stretch;
+}
+
+.display-layout-grid.no-rail {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.display-main {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+  min-width: 0;
+}
+
+.display-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+}
+
+.qr-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 16px 14px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  border: 2px solid var(--border-strong);
+  box-shadow: var(--shadow);
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.qr-card-title {
+  font-size: 1.25rem;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+}
+
+.qr-card img {
+  width: 196px;
+  height: 196px;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 6px;
+  display: block;
+}
+
+.qr-card .qr-info-url {
+  max-width: 100%;
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+
+.player-sidebar {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.player-sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  flex-shrink: 0;
+}
+
+.sidebar-player-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.sidebar-empty {
+  color: var(--text-dim);
+  font-size: 0.92rem;
+  text-align: center;
+  padding: 14px 8px;
+}
+
+.sidebar-player-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+}
+
+.sidebar-player-row.locked {
+  border-color: var(--success);
+  background: var(--success-soft);
+}
+
+.sidebar-player-row.offline {
+  opacity: 0.52;
+}
+
+.sidebar-player-name {
+  font-weight: 700;
+  font-size: 0.96rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-player-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: var(--accent);
+}
+
+.lock-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--success);
+  color: #05160b;
+  font-size: 0.72rem;
+  font-weight: 900;
+}
+
+/* Mobile /play v0.2 additions */
+.play-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.play-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.join-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px 18px;
+}
+
+.join-profile-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+}
+
+.join-hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.join-actions {
+  display: grid;
+  gap: 10px;
+}
+
+.controller-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.play-subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 32px;
+}
+
+.play-player-caption {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.menu-modal-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.menu-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.menu-section {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.menu-summary {
+  font-weight: 800;
+  cursor: pointer;
+  color: var(--accent);
+  font-size: 0.96rem;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.stat-tile {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+}
+
+.stat-tile-val {
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: var(--text);
+}
+
+.stat-tile-lbl {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.profile-list {
+  display: grid;
+  gap: 8px;
+  max-height: 180px;
+  overflow-y: auto;
+  margin-bottom: 10px;
+}
+
+.profile-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+}
+
+.profile-item.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.profile-item-meta {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.add-profile-row {
+  display: flex;
+  gap: 8px;
+}
+
+.qr-modal-card {
+  max-width: 360px;
+  text-align: center;
+}
+
+.qr-modal-img {
+  width: 220px;
+  height: 220px;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 8px;
+  margin: 0 auto 10px;
+  display: block;
+}
+
+.qr-modal-url {
+  font-size: 0.85rem;
+  color: var(--accent);
+  word-break: break-all;
+}
+
+@media (max-width: 1024px) {
+  body[data-view="display"] {
+    height: auto;
+    overflow: auto;
+  }
+  .display-shell {
+    height: auto;
+    padding: 16px;
+  }
+  .display-layout-grid {
+    grid-template-columns: 1fr;
+  }
+  .qr-card img {
+    width: 160px;
+    height: 160px;
+  }
+}

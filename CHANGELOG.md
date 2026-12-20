@@ -4,6 +4,16 @@ All notable changes to the **Persistent Trivia Program** are recorded here in re
 
 ---
 
+## [v0.2.0] — 2026-12-20
+### Added
+- **Unified Right-Hand Rail on `/`:** Prominent QR join card positioned on top with a live active Players sidebar below (showing `total_score`, locked-in checkmark badge, and offline dim state). Added `show_player_sidebar` toggle in `/admin`.
+- **On-Device Player Profiles (`/play`):** Versioned `localStorage` profile store (`trivia_profiles_v1` + automatic legacy migration) supporting **Switch Player** and **Add New Player** both pre-join and live in-game (disconnecting the previous profile cleanly).
+- **Streamlined Join & In-Game Navigation (`/play`):** Minimal join screen with **Quick Start** and local-only **Spectate** mode (unranked, never blocks Early Reveal), an In-Game Menu modal housing **My Stats**, **Profiles**, **New Room / Custom Game**, and **Leave**, plus a **`+Player` QR modal** with **Copy Join Link**.
+- **Expanded Scoring & Stats (`app/models.py`, `app/state.py`):** Added `total_score`, `correct_count`, `answered_count`, `unanswered_count` (missed while connected), `unanswered_offline_count` (missed while disconnected), `time_bonus`, `last_points_earned`, and `last_time_bonus`. Added Attract Mode stats mirroring/hydration (`PlayerStatsSeed`) and snapshot/restore across Custom Game rounds.
+- **Expanded E2E Verification (`tests/verify_e2e.py`):** Added regression checks for guest visibility, profile hydration, in-socket profile switching, online vs. offline unanswered tracking, Attract stats restoration, and v0.2 HTML layout markers.
+
+---
+
 ## [v0.1.2] — 2026-12-20
 ### Deployed
 - **Milestone 3 Complete:** Deployed to Google Cloud Run (`https://trivia-program-782176357235.us-central1.run.app/`) with GitHub continuous deployment on `main`.

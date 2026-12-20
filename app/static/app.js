@@ -1,6 +1,6 @@
 /* ==========================================================================
    Persistent Trivia Program — Shared Client Runtime (/, /play, /admin)
-   Dynamic ws/wss derivation, server clock sync, auto-reconnect, UI bindings
+   v0.2: Unified right rail (/), on-device profiles, Spectate, Menu & QR modal
    ========================================================================== */
 
 (() => {
@@ -9,6 +9,8 @@
   const CHOICE_LABELS = ["A ●", "B ◆", "C ▲", "D ■"];
   const STORAGE_PLAYER_ID = "trivia_player_id";
   const STORAGE_PLAYER_NAME = "trivia_player_name";
+  const STORAGE_PROFILES = "trivia_profiles_v1";
+  const STORAGE_ACTIVE_PROFILE = "trivia_active_profile_id";
   const STORAGE_ADMIN_PIN = "trivia_admin_pin";
 
   let toastTimer = null;
@@ -47,6 +49,28 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
+  }
+
+  function emptyStats() {
+    return {
+      total_score: 0,
+      correct_count: 0,
+      answered_count: 0,
+      unanswered_count: 0,
+      unanswered_offline_count: 0,
+      time_bonus: 0,
+      streak: 0,
+    };
+  }
+
+  function normalizeStats(raw) {
+    const base = emptyStats();
+    if (!raw || typeof raw !== "object") return base;
+    for (const key of Object.keys(base)) {
+      const val = Number(raw[key]);
+      base[key] = Number.isFinite(val) && val >= 0 ? Math.floor(val) : 0;
+    }
+    return base;
   }
 
   // ------------------------------------------------------------------
@@ -148,14 +172,15 @@
       return;
     }
     container.innerHTML = entries
-      .map(
-        (entry) => `
+      .map((entry) => {
+        const pts = entry.total_score ?? entry.score ?? 0;
+        return `
         <div class="scoreboard-row rank-${entry.rank}">
           <span class="scoreboard-rank">#${entry.rank}</span>
           <span>${escapeHtml(entry.name)}</span>
-          <span class="scoreboard-score tabular">${entry.score} pts</span>
-        </div>`
-      )
+          <span class="scoreboard-score tabular">${pts} pts</span>
+        </div>`;
+      })
       .join("");
   }
 
@@ -180,6 +205,38 @@
       }
     }
 
+    function renderPlayerSidebar(players) {
+      const listEl = $("display-player-list");
+      const countEl = $("sidebar-player-count");
+      if (!listEl) return;
+      const items = [...(players || [])].sort((a, b) => {
+        const diff = (b.total_score ?? b.score ?? 0) - (a.total_score ?? a.score ?? 0);
+        return diff !== 0 ? diff : a.name.localeCompare(b.name);
+      });
+      if (countEl) countEl.textContent = String(items.length);
+      if (items.length === 0) {
+        listEl.innerHTML = `<div class="sidebar-empty">Scan above to join!</div>`;
+        return;
+      }
+      listEl.innerHTML = items
+        .map((p) => {
+          const score = p.total_score ?? p.score ?? 0;
+          const classes = ["sidebar-player-row"];
+          if (p.locked_in) classes.push("locked");
+          if (!p.connected) classes.push("offline");
+          const lockHtml = p.locked_in ? `<span class="lock-pill" title="Locked in">✓</span>` : "";
+          return `
+          <div class="${classes.join(" ")}">
+            <span class="sidebar-player-name">${escapeHtml(p.name)}</span>
+            <span class="sidebar-player-meta tabular">
+              ${lockHtml}
+              <span>${score}</span>
+            </span>
+          </div>`;
+        })
+        .join("");
+    }
+
     function renderState(s) {
       state = s;
       applyTheme(s.settings?.theme || "midnight");
@@ -191,9 +248,22 @@
       const lockedBadge = $("locked-in-badge");
       const playerStatVal = $("player-count-stat");
       const playerStatLabel = $("player-count-label");
-      const qrDock = $("qr-dock");
 
-      if (qrDock) qrDock.classList.toggle("hidden", s.settings?.show_qr_code === false);
+      const showQr = s.settings?.show_qr_code !== false;
+      const showSidebar = s.settings?.show_player_sidebar !== false;
+      const qrDock = $("qr-dock");
+      const sidebar = $("display-player-sidebar");
+      const rail = $("display-rail");
+      const layoutGrid = $("display-layout-grid");
+
+      if (qrDock) qrDock.classList.toggle("hidden", !showQr);
+      if (sidebar) sidebar.classList.toggle("hidden", !showSidebar);
+      if (rail) rail.classList.toggle("hidden", !showQr && !showSidebar);
+      if (layoutGrid) layoutGrid.classList.toggle("no-rail", !showQr && !showSidebar);
+
+      if (showSidebar) {
+        renderPlayerSidebar(s.players);
+      }
 
       const isCustom = s.mode === "custom";
       modeBadge.textContent = isCustom ? "Custom Game" : "Attract Mode";
@@ -322,40 +392,180 @@
   }
 
   // ==================================================================
-  // Mobile Player Controller (/play)
+  // Mobile Player Controller (/play) — v0.2 Profiles, Spectate & Menu
   // ==================================================================
+
+  function loadProfiles() {
+    let profiles = [];
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_PROFILES) || "[]");
+      if (Array.isArray(parsed)) {
+        profiles = parsed
+          .filter((p) => p && typeof p.id === "string" && typeof p.name === "string")
+          .map((p) => ({
+            id: p.id,
+            name: p.name,
+            lastUsed: Number(p.lastUsed) || 0,
+            stats: normalizeStats(p.stats),
+          }));
+      }
+    } catch {
+      profiles = [];
+    }
+
+    // One-time migration from legacy single-player localStorage keys
+    if (profiles.length === 0) {
+      const legacyId = localStorage.getItem(STORAGE_PLAYER_ID);
+      const legacyName = localStorage.getItem(STORAGE_PLAYER_NAME);
+      if (legacyId && legacyName) {
+        profiles.push({
+          id: legacyId,
+          name: legacyName,
+          lastUsed: Date.now(),
+          stats: emptyStats(),
+        });
+        saveProfiles(profiles, legacyId);
+      }
+    }
+
+    let activeId = localStorage.getItem(STORAGE_ACTIVE_PROFILE) || null;
+    if (activeId && !profiles.some((p) => p.id === activeId)) {
+      activeId = null;
+    }
+    if (!activeId && profiles.length > 0) {
+      profiles.sort((a, b) => b.lastUsed - a.lastUsed);
+      activeId = profiles[0].id;
+    }
+    return { profiles, activeId };
+  }
+
+  function saveProfiles(profiles, activeId) {
+    try {
+      localStorage.setItem(STORAGE_PROFILES, JSON.stringify(profiles));
+      if (activeId) {
+        localStorage.setItem(STORAGE_ACTIVE_PROFILE, activeId);
+      } else {
+        localStorage.removeItem(STORAGE_ACTIVE_PROFILE);
+      }
+    } catch {
+      // ignore storage quota errors
+    }
+  }
 
   function initPlay() {
     let state = null;
-    let playerId = localStorage.getItem(STORAGE_PLAYER_ID) || null;
-    let playerName = localStorage.getItem(STORAGE_PLAYER_NAME) || "";
-    let joined = false;
+    let { profiles, activeId } = loadProfiles();
+    let mode = "landing"; // "landing" | "playing" | "spectating"
+    let playerId = null;
+    let playerName = "";
     let pendingCustomConfig = null;
     let selectedCustomCategories = new Set();
     let lastRoundId = null;
     let localSelectedChoice = null;
+    let resolvedJoinUrl = `${window.location.origin}/play`;
 
-    if (playerName) {
-      $("nickname-input").value = playerName;
+    function getActiveProfile() {
+      if (!activeId) return null;
+      return profiles.find((p) => p.id === activeId) || null;
     }
 
-    function switchTab(mode) {
-      const isQuick = mode === "quick";
-      $("tab-quick").classList.toggle("active", isQuick);
-      $("tab-custom").classList.toggle("active", !isQuick);
-      $("quick-join-panel").classList.toggle("hidden", !isQuick);
-      $("custom-game-panel").classList.toggle("hidden", isQuick);
+    function upsertProfile(id, name, statsObj = null) {
+      let prof = profiles.find((p) => p.id === id);
+      if (prof) {
+        prof.name = name;
+        prof.lastUsed = Date.now();
+        if (statsObj) prof.stats = normalizeStats(statsObj);
+      } else {
+        prof = {
+          id,
+          name,
+          lastUsed: Date.now(),
+          stats: normalizeStats(statsObj),
+        };
+        profiles.push(prof);
+      }
+      activeId = id;
+      saveProfiles(profiles, activeId);
+      return prof;
     }
 
-    $("tab-quick").addEventListener("click", () => switchTab("quick"));
-    $("tab-custom").addEventListener("click", () => switchTab("custom"));
+    function updateJoinProfilePreview() {
+      const prof = getActiveProfile();
+      const lbl = $("join-active-profile-label");
+      if (lbl) lbl.textContent = prof ? prof.name : "New Guest";
+    }
 
-    document.querySelectorAll(".preset-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        $("custom-q-duration").value = btn.dataset.q;
-        $("custom-r-duration").value = btn.dataset.r;
+    function renderProfileList() {
+      const container = $("profile-list");
+      if (!container) return;
+      const sorted = [...profiles].sort((a, b) => b.lastUsed - a.lastUsed);
+      if (sorted.length === 0) {
+        container.innerHTML = `<div style="color: var(--text-muted); font-size: 0.88rem;">No saved profiles yet — Quick Start creates one automatically or add one below.</div>`;
+        return;
+      }
+      container.innerHTML = sorted
+        .map(
+          (p) => `
+          <div class="profile-item ${p.id === activeId ? "active" : ""}">
+            <div style="min-width: 0;">
+              <strong style="display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(p.name)}</strong>
+              <span class="profile-item-meta tabular">${p.stats.total_score} pts · ${p.stats.correct_count}/${p.stats.answered_count} right</span>
+            </div>
+            <button type="button" class="btn btn-sm ${p.id === activeId ? "btn-primary" : ""}" data-switch-profile="${escapeHtml(p.id)}">
+              ${p.id === activeId ? "Active" : "Switch"}
+            </button>
+          </div>`
+        )
+        .join("");
+
+      container.querySelectorAll("[data-switch-profile]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.dataset.switchProfile;
+          const target = profiles.find((p) => p.id === targetId);
+          if (!target) return;
+          target.lastUsed = Date.now();
+          activeId = target.id;
+          saveProfiles(profiles, activeId);
+          updateJoinProfilePreview();
+          renderProfileList();
+          if (mode === "playing") {
+            performJoinProfile(target, null);
+          } else {
+            showToast(`Selected ${target.name}`, "success");
+          }
+          renderMenuStats();
+        });
       });
-    });
+    }
+
+    function syncMyPlayerFromState(s) {
+      if (!playerId || mode !== "playing") return null;
+      return (s?.players || []).find((p) => p.id === playerId) || null;
+    }
+
+    function renderMenuStats() {
+      const modeLbl = $("menu-stats-mode");
+      const me = syncMyPlayerFromState(state);
+      const prof = getActiveProfile();
+      const source = me
+        ? {
+            total_score: me.total_score ?? me.score ?? 0,
+            correct_count: me.correct_count ?? 0,
+            answered_count: me.answered_count ?? 0,
+            unanswered_count: me.unanswered_count ?? 0,
+            unanswered_offline_count: me.unanswered_offline_count ?? 0,
+            time_bonus: me.time_bonus ?? 0,
+          }
+        : prof?.stats || emptyStats();
+
+      if (modeLbl) {
+        modeLbl.textContent = mode === "spectating" ? "Spectating" : state?.mode === "custom" ? "Custom Match" : "Attract";
+      }
+      $("stat-total-score").textContent = String(source.total_score);
+      $("stat-correct-answered").textContent = `${source.correct_count} / ${source.answered_count}`;
+      $("stat-time-bonus").textContent = `+${source.time_bonus}`;
+      $("stat-unanswered").textContent = `${source.unanswered_count} / ${source.unanswered_offline_count}`;
+    }
 
     function renderCategoryChips(categories) {
       const container = $("custom-category-chips");
@@ -380,11 +590,6 @@
       });
     }
 
-    function syncMyPlayerFromState(s) {
-      if (!playerId) return null;
-      return (s.players || []).find((p) => p.id === playerId) || null;
-    }
-
     function renderPlayState(s) {
       state = s;
       applyTheme(s.settings?.theme || "midnight");
@@ -396,12 +601,40 @@
       }
 
       const me = syncMyPlayerFromState(s);
-      if (me) {
-        $("play-score-badge").textContent = `${me.score} pts`;
-        $("play-player-name").textContent = me.name;
+      if (me && s.mode === "attract") {
+        // Mirror Attract Mode stats locally so returning sessions keep progress
+        upsertProfile(me.id, me.name, {
+          total_score: me.total_score ?? me.score ?? 0,
+          correct_count: me.correct_count ?? 0,
+          answered_count: me.answered_count ?? 0,
+          unanswered_count: me.unanswered_count ?? 0,
+          unanswered_offline_count: me.unanswered_offline_count ?? 0,
+          time_bonus: me.time_bonus ?? 0,
+          streak: me.streak ?? 0,
+        });
       }
 
-      if (!joined) {
+      if (mode === "spectating") {
+        $("play-score-badge").textContent = "Spectate";
+        $("play-player-name").textContent = "Spectator Mode · unranked";
+        $("spectate-join-btn").classList.remove("hidden");
+        $("menu-spectate-toggle-btn").textContent = "Join as Player";
+      } else if (me) {
+        $("play-score-badge").textContent = `${me.total_score ?? me.score ?? 0} pts`;
+        $("play-player-name").textContent = `Playing as ${me.name}`;
+        $("spectate-join-btn").classList.add("hidden");
+        $("menu-spectate-toggle-btn").textContent = "Switch to Spectate";
+      } else {
+        const prof = getActiveProfile();
+        $("play-score-badge").textContent = prof ? `${prof.stats.total_score} pts` : "0 pts";
+        $("play-player-name").textContent = "";
+        $("spectate-join-btn").classList.add("hidden");
+        $("menu-spectate-toggle-btn").textContent = "Spectate";
+      }
+
+      renderMenuStats();
+
+      if (mode === "landing") {
         $("join-screen").classList.remove("hidden");
         $("controller-screen").classList.add("hidden");
         return;
@@ -434,8 +667,11 @@
 
       $("play-question-text").textContent = s.question?.prompt || "";
 
-      const lockedIn = Boolean(me?.locked_in) || localSelectedChoice !== null;
-      const myAnswer = me?.current_answer ?? localSelectedChoice;
+      const lockedIn =
+        mode === "playing"
+          ? Boolean(me?.locked_in) || localSelectedChoice !== null
+          : localSelectedChoice !== null;
+      const myAnswer = mode === "playing" ? (me?.current_answer ?? localSelectedChoice) : localSelectedChoice;
       const banner = $("play-locked-banner");
 
       banner.className = "locked-banner hidden";
@@ -445,14 +681,22 @@
           banner.textContent = `Time's up! Correct answer: ${CHOICE_LABELS[correctIdx]}`;
         } else if (myAnswer === correctIdx) {
           banner.classList.add("correct");
-          banner.textContent = `Correct! You picked ${CHOICE_LABELS[myAnswer]}`;
+          if (mode === "playing" && me?.last_points_earned) {
+            const bonusText = me.last_time_bonus ? ` (+${me.last_time_bonus} speed)` : "";
+            banner.textContent = `Correct! +${me.last_points_earned} pts${bonusText}`;
+          } else {
+            banner.textContent = `Correct! You picked ${CHOICE_LABELS[myAnswer]}`;
+          }
         } else {
           banner.classList.add("wrong");
           banner.textContent = `Not quite — answer was ${CHOICE_LABELS[correctIdx]}`;
         }
       } else if (lockedIn && myAnswer !== null) {
         banner.classList.remove("hidden");
-        banner.textContent = `Locked in: ${CHOICE_LABELS[myAnswer]} — waiting for reveal...`;
+        banner.textContent =
+          mode === "spectating"
+            ? `Your guess: ${CHOICE_LABELS[myAnswer]} (unranked)`
+            : `Locked in: ${CHOICE_LABELS[myAnswer]} — waiting for reveal...`;
       }
 
       for (let i = 0; i < 4; i++) {
@@ -490,14 +734,16 @@
 
     const socket = new TriviaSocket({
       role: "player",
-      playerId,
+      playerId: activeId,
       onStatus(online) {
         setConnDot(online);
-        if (online && joined) {
+        if (online && mode === "playing" && playerId) {
+          const prof = getActiveProfile();
           socket.send({
             type: "join",
-            name: playerName,
             player_id: playerId,
+            name: playerName,
+            stats: prof?.stats || emptyStats(),
           });
         }
       },
@@ -506,10 +752,19 @@
           playerId = msg.player.id;
           playerName = msg.player.name;
           socket.playerId = playerId;
-          joined = true;
-          localStorage.setItem(STORAGE_PLAYER_ID, playerId);
-          localStorage.setItem(STORAGE_PLAYER_NAME, playerName);
-          $("play-player-name").textContent = playerName;
+          mode = "playing";
+          upsertProfile(playerId, playerName, {
+            total_score: msg.player.total_score ?? msg.player.score ?? 0,
+            correct_count: msg.player.correct_count ?? 0,
+            answered_count: msg.player.answered_count ?? 0,
+            unanswered_count: msg.player.unanswered_count ?? 0,
+            unanswered_offline_count: msg.player.unanswered_offline_count ?? 0,
+            time_bonus: msg.player.time_bonus ?? 0,
+            streak: msg.player.streak ?? 0,
+          });
+          localSelectedChoice = null;
+          updateJoinProfilePreview();
+          renderProfileList();
           showToast(`Joined as ${playerName}`, "success");
           if (pendingCustomConfig) {
             const cfg = pendingCustomConfig;
@@ -520,7 +775,8 @@
           localSelectedChoice = msg.choice_index;
           if (state) renderPlayState(state);
         } else if (msg.type === "kicked") {
-          joined = false;
+          mode = "landing";
+          playerId = null;
           localSelectedChoice = null;
           showToast(msg.reason || "Removed from session.", "error");
           if (state) renderPlayState(state);
@@ -532,15 +788,135 @@
       },
     });
 
-    function performJoin(customCfg = null) {
-      const name = $("nickname-input").value.trim();
+    function performJoinProfile(profile, customCfg = null) {
       pendingCustomConfig = customCfg;
-      if (!socket.send({ type: "join", name, player_id: playerId })) {
+      const payload = profile
+        ? { type: "join", player_id: profile.id, name: profile.name, stats: profile.stats }
+        : { type: "join", player_id: null, name: "" };
+      if (!socket.send(payload)) {
         showToast("Still connecting to server, please try again.", "error");
       }
     }
 
-    $("quick-join-btn").addEventListener("click", () => performJoin(null));
+    function openMenu() {
+      renderProfileList();
+      renderMenuStats();
+      $("play-menu-modal").classList.remove("hidden");
+    }
+
+    function closeMenu() {
+      $("play-menu-modal").classList.add("hidden");
+    }
+
+    async function openQrModal() {
+      $("play-qr-modal").classList.remove("hidden");
+      try {
+        const res = await fetch("/api/join-info");
+        if (res.ok) {
+          const data = await res.json();
+          resolvedJoinUrl = data.join_url;
+          $("play-qr-url").textContent = data.join_url;
+          $("play-qr-image").src = `${data.qr_url}?t=${Date.now()}`;
+        }
+      } catch {
+        $("play-qr-url").textContent = resolvedJoinUrl;
+      }
+    }
+
+    // Event bindings
+    $("quick-start-btn").addEventListener("click", () => {
+      performJoinProfile(getActiveProfile(), null);
+    });
+
+    $("spectate-btn").addEventListener("click", () => {
+      mode = "spectating";
+      localSelectedChoice = null;
+      if (state) renderPlayState(state);
+      showToast("Spectating — answers are just for fun!", "info");
+    });
+
+    $("spectate-join-btn").addEventListener("click", () => {
+      performJoinProfile(getActiveProfile(), null);
+    });
+
+    $("join-switch-profile-btn").addEventListener("click", openMenu);
+    $("open-menu-btn").addEventListener("click", openMenu);
+    $("close-menu-btn").addEventListener("click", closeMenu);
+    $("play-menu-modal").addEventListener("click", (e) => {
+      if (e.target === $("play-menu-modal")) closeMenu();
+    });
+
+    $("open-qr-modal-btn").addEventListener("click", openQrModal);
+    $("close-qr-modal-btn").addEventListener("click", () => $("play-qr-modal").classList.add("hidden"));
+    $("play-qr-modal").addEventListener("click", (e) => {
+      if (e.target === $("play-qr-modal")) $("play-qr-modal").classList.add("hidden");
+    });
+
+    $("copy-join-url-btn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(resolvedJoinUrl);
+        showToast("Join link copied!", "success");
+      } catch {
+        showToast(resolvedJoinUrl, "info");
+      }
+    });
+
+    $("add-profile-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const rawName = $("new-profile-input").value.trim();
+      $("new-profile-input").value = "";
+      if (mode === "playing" || rawName === "") {
+        // Explicit player_id: null creates a fresh server-validated profile
+        if (!socket.send({ type: "join", player_id: null, name: rawName })) {
+          showToast("Still connecting to server, please try again.", "error");
+        } else {
+          closeMenu();
+        }
+      } else {
+        const newId = `p-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+        upsertProfile(newId, rawName, emptyStats());
+        updateJoinProfilePreview();
+        renderProfileList();
+        renderMenuStats();
+        showToast(`Created profile ${rawName}`, "success");
+      }
+    });
+
+    $("menu-spectate-toggle-btn").addEventListener("click", () => {
+      if (mode === "playing") {
+        socket.send({ type: "leave" });
+        playerId = null;
+        socket.playerId = null;
+        mode = "spectating";
+        localSelectedChoice = null;
+        closeMenu();
+        if (state) renderPlayState(state);
+        showToast("Switched to Spectate mode.", "info");
+      } else {
+        closeMenu();
+        performJoinProfile(getActiveProfile(), null);
+      }
+    });
+
+    $("leave-game-btn").addEventListener("click", () => {
+      if (mode === "playing") {
+        socket.send({ type: "leave" });
+      }
+      mode = "landing";
+      playerId = null;
+      socket.playerId = null;
+      localSelectedChoice = null;
+      closeMenu();
+      updateJoinProfilePreview();
+      if (state) renderPlayState(state);
+    });
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        $("custom-q-duration").value = btn.dataset.q;
+        $("custom-r-duration").value = btn.dataset.r;
+      });
+    });
 
     $("start-custom-btn").addEventListener("click", () => {
       const qDur = Math.max(10, Math.min(60, parseInt($("custom-q-duration").value, 10) || 30));
@@ -553,38 +929,24 @@
         categories: Array.from(selectedCustomCategories),
         early_reveal: $("custom-early-reveal").checked,
       };
-      if (joined) {
+      closeMenu();
+      if (mode === "playing") {
         socket.send({ type: "start_custom_game", config: cfg });
       } else {
-        performJoin(cfg);
+        performJoinProfile(getActiveProfile(), cfg);
       }
     });
 
     document.querySelectorAll(".play-choice-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        if (!joined || !state || state.phase !== "question") return;
+        if (mode === "landing" || !state || state.phase !== "question") return;
         const choiceIdx = parseInt(btn.dataset.choice, 10);
         localSelectedChoice = choiceIdx;
-        socket.send({ type: "submit_answer", choice_index: choiceIdx });
+        if (mode === "playing") {
+          socket.send({ type: "submit_answer", choice_index: choiceIdx });
+        }
         renderPlayState(state);
       });
-    });
-
-    $("open-custom-from-play-btn").addEventListener("click", () => {
-      joined = false;
-      switchTab("custom");
-      $("join-screen").classList.remove("hidden");
-      $("controller-screen").classList.add("hidden");
-    });
-
-    $("leave-game-btn").addEventListener("click", () => {
-      socket.send({ type: "leave" });
-      joined = false;
-      localSelectedChoice = null;
-      localStorage.removeItem(STORAGE_PLAYER_ID);
-      playerId = null;
-      socket.playerId = null;
-      if (state) renderPlayState(state);
     });
 
     function tickPlayTimer() {
@@ -604,6 +966,7 @@
       requestAnimationFrame(tickPlayTimer);
     }
 
+    updateJoinProfilePreview();
     socket.connect();
     requestAnimationFrame(tickPlayTimer);
   }
@@ -652,18 +1015,25 @@
         pList.innerHTML = `<div style="color: var(--text-muted); font-size: 0.9rem;">No players connected.</div>`;
       } else {
         pList.innerHTML = players
-          .map(
-            (p) => `
+          .map((p) => {
+            const total = p.total_score ?? p.score ?? 0;
+            const correct = p.correct_count ?? 0;
+            const answered = p.answered_count ?? 0;
+            const bonus = p.time_bonus ?? 0;
+            const missOn = p.unanswered_count ?? 0;
+            const missOff = p.unanswered_offline_count ?? 0;
+            return `
           <div class="player-item">
-            <div>
+            <div style="min-width: 0;">
               <strong>${escapeHtml(p.name)}</strong>
-              <span style="color: var(--text-muted); font-size: 0.85rem; margin-left: 8px;">
-                ${p.score} pts ${p.locked_in ? "· locked" : ""} ${p.connected ? "" : "· offline"}
+              <span style="color: var(--text-muted); font-size: 0.82rem; display: block;">
+                ${total} pts · ${correct}/${answered} right · +${bonus} spd · miss ${missOn}/${missOff}
+                ${p.locked_in ? " · locked" : ""}${p.connected ? "" : " · offline"}
               </span>
             </div>
             <button type="button" class="btn btn-sm btn-danger" data-kick="${escapeHtml(p.id)}">Kick</button>
-          </div>`
-          )
+          </div>`;
+          })
           .join("");
         pList.querySelectorAll("[data-kick]").forEach((btn) => {
           btn.addEventListener("click", async () => {
@@ -797,6 +1167,7 @@
       $("setting-show-fun-fact").checked = settings.show_fun_fact !== false;
       $("setting-show-guesses").checked = settings.show_player_guesses !== false;
       $("setting-show-qr").checked = settings.show_qr_code !== false;
+      $("setting-show-player-sidebar").checked = settings.show_player_sidebar !== false;
     }
 
     async function loadAdminData() {
@@ -900,6 +1271,7 @@
         show_fun_fact: $("setting-show-fun-fact").checked,
         show_player_guesses: $("setting-show-guesses").checked,
         show_qr_code: $("setting-show-qr").checked,
+        show_player_sidebar: $("setting-show-player-sidebar").checked,
         disabled_categories: liveState?.settings?.disabled_categories || [],
       };
       try {

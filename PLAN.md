@@ -29,7 +29,41 @@ This document tracks project milestones, verification status, open architectural
 
 ---
 
-## Backlog & Future Enhancements (Post-Milestone 3)
+## Milestone 4: v0.2 Feature & UX Upgrade Roadmap — **Completed (2026-12-20)**
+
+> Source: Section 9 of *Persistent Trivia Program - Spec & Architecture*.
+
+### Step 1 — Guest Player Visibility Check *(Completed — Non-Repro + Regression Test)*
+- [x] Could not reproduce missing auto-generated guest players in `/admin`; added an explicit regression test in `tests/verify_e2e.py` verifying guest visibility and live stats in `/api/state`.
+
+### Step 2 — On-Device Player Profiles (`localStorage`)
+- [x] Replaced single `trivia_player_id` / `trivia_player_name` keys in `app/static/app.js` with versioned profile store (`trivia_profiles_v1` + `trivia_active_profile_id`), including automatic one-time migration from legacy keys.
+- [x] Default `/play` to the **most recently used** profile.
+- [x] Added **Switch Player** and **Add New Player** controls inside the Game Menu (usable both pre-join and live in-game, disconnecting the previous profile cleanly on socket switch).
+
+### Step 3 — Streamlined Join Flow & In-Game Navigation (`/play`)
+- [x] Kept `/api/qr` pointing directly to the active on-screen game.
+- [x] Simplified the Join screen to **Quick Start** (joins with last-used profile or auto-generates & saves a guest) and **Spectate** (local-only unranked play; never registers as an active player or blocks Early Reveal).
+- [x] Moved **My Stats**, **Switch / Add Profile**, **New Room / Custom Game**, **Spectate toggle**, and **Leave Room** into a clean In-Game Menu modal.
+- [x] Added a **`+Player` button** in `/play` opening a QR code modal with join URL and **Copy Join Link**.
+
+### Step 4 — Unified Right-Hand Rail on Main Display (`/`)
+- [x] Added unified right-hand column (`#display-rail`) on `/` with the **prominent QR code card on top** and the **active Players sidebar below** (score + locked-in checkmark badge + offline dim state).
+- [x] Added `show_player_sidebar` toggle in `/admin` (collapses rail cleanly when both QR and sidebar are off).
+
+### Step 5 — Expanded Scoring & Short-Term Persistent Stats
+- [x] Extended `Player`, `PublicPlayer`, and `ScoreboardEntry` with `correct_count`, `answered_count`, `unanswered_count` (missed while connected), `unanswered_offline_count` (missed while disconnected), `time_bonus`, `total_score`, plus `last_points_earned` / `last_time_bonus`.
+- [x] Mirrored Attract Mode stats to on-device `localStorage` profiles and hydrated them on rejoin (`PlayerStatsSeed`); snapshotted and restored Attract Mode stats across Custom Game rounds.
+- [x] Exposed expanded stats in `/play` Game Menu and `/admin` player list.
+- [x] *Note:* Will revisit server-side persistence (Firestore vs. GCS) after live playtesting the short-term `localStorage` mirror.
+
+### Deferred to v0.3
+- Waiting rooms with mandatory "Ready Up" gates and multi-player collaborative pre-game customization screens.
+- Evaluate whether `unanswered_offline_count` should stay tracked separately or be hidden/removed after playtesting.
+
+---
+
+## Backlog & Future Enhancements (v0.3+)
 
 ### 1. Persistent Question & Settings Storage
 Currently `QuestionRepository` persists edits to `data/questions.json`. On Cloud Run, container filesystem writes are ephemeral and reset on new revisions or cold starts.

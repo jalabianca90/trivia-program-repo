@@ -25,6 +25,7 @@ from app.models import (
     BulkImportRequest,
     CategoryToggleRequest,
     CustomGameConfig,
+    PlayerStatsSeed,
     QuestionCreate,
     QuestionUpdate,
 )
@@ -213,9 +214,24 @@ async def websocket_endpoint(websocket: WebSocket) -> None:
                 )
             elif msg_type == "join":
                 name = message.get("name")
-                requested_id = message.get("player_id") or player_id
-                player = await engine.join_player(name=name, player_id=requested_id, ws=websocket)
+                requested_id = message["player_id"] if "player_id" in message else player_id
+                stats_seed: PlayerStatsSeed | None = None
+                raw_stats = message.get("stats")
+                if isinstance(raw_stats, dict):
+                    try:
+                        stats_seed = PlayerStatsSeed.model_validate(raw_stats)
+                    except ValidationError:
+                        stats_seed = None
+                prev_player_id = player_id
+                player = await engine.join_player(
+                    name=name,
+                    player_id=requested_id,
+                    ws=websocket,
+                    stats_seed=stats_seed,
+                )
                 player_id = player.id
+                if prev_player_id and prev_player_id != player_id:
+                    await engine.mark_player_disconnected(prev_player_id)
                 await engine.manager.send_to(
                     websocket,
                     {
@@ -224,6 +240,12 @@ async def websocket_endpoint(websocket: WebSocket) -> None:
                             "id": player.id,
                             "name": player.name,
                             "score": player.score,
+                            "total_score": player.total_score,
+                            "correct_count": player.correct_count,
+                            "answered_count": player.answered_count,
+                            "unanswered_count": player.unanswered_count,
+                            "unanswered_offline_count": player.unanswered_offline_count,
+                            "time_bonus": player.time_bonus,
                             "streak": player.streak,
                         },
                         "state": engine.build_snapshot().model_dump(),

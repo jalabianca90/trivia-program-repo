@@ -9,93 +9,43 @@
 <body data-view="play">
   <main class="play-shell">
     <header class="play-topbar">
-      <div class="play-brand">Persistent Trivia</div>
-      <div class="meta-badges">
-        <span class="badge" id="play-score-badge">0 pts</span>
-        <span><span class="conn-dot" id="conn-dot"></span></span>
+      <div class="play-brand-group">
+        <div class="play-brand">Persistent Trivia</div>
+        <span class="badge tabular" id="play-score-badge">0 pts</span>
+      </div>
+      <div class="play-topbar-actions">
+        <button type="button" class="btn btn-sm" id="open-qr-modal-btn" title="Invite another player">+Player</button>
+        <button type="button" class="btn btn-sm" id="open-menu-btn" aria-label="Open game menu">☰ Menu</button>
+        <span class="conn-dot" id="conn-dot" style="margin-right: 0;"></span>
       </div>
     </header>
 
-    <!-- Join / Custom Setup Screen -->
-    <section id="join-screen" class="card">
-      <div class="tab-bar" style="margin-bottom: 16px;">
-        <button type="button" class="tab-btn active" id="tab-quick">Quick Join</button>
-        <button type="button" class="tab-btn" id="tab-custom">Custom Game</button>
-      </div>
-
-      <div style="margin-bottom: 14px;">
-        <label class="field-label" for="nickname-input">Your Nickname (optional)</label>
-        <input
-          id="nickname-input"
-          class="input"
-          type="text"
-          maxlength="24"
-          placeholder="Leave blank for a random guest name"
-          autocomplete="nickname"
-        />
-      </div>
-
-      <div id="quick-join-panel">
-        <p style="color: var(--text-muted); margin: 0 0 14px; font-size: 0.95rem;">
-          Jump straight into the live question synced with the main screen.
-        </p>
-        <button type="button" class="btn btn-primary btn-block" id="quick-join-btn">
-          Quick Join Now
-        </button>
-      </div>
-
-      <div id="custom-game-panel" class="hidden">
-        <div class="form-grid">
-          <div>
-            <label class="field-label">Timer Preset (Question / Reveal)</label>
-            <div class="preset-row">
-              <button type="button" class="btn btn-sm preset-btn" data-q="20" data-r="5">20s / 5s</button>
-              <button type="button" class="btn btn-sm preset-btn" data-q="30" data-r="10">30s / 10s</button>
-              <button type="button" class="btn btn-sm preset-btn" data-q="50" data-r="10">50s / 10s</button>
-            </div>
-          </div>
-
-          <div class="form-row-2">
-            <div>
-              <label class="field-label" for="custom-q-duration">Question (s)</label>
-              <input id="custom-q-duration" class="input" type="number" min="10" max="60" value="30" />
-            </div>
-            <div>
-              <label class="field-label" for="custom-r-duration">Reveal (s)</label>
-              <input id="custom-r-duration" class="input" type="number" min="3" max="20" value="10" />
-            </div>
-          </div>
-
-          <div>
-            <label class="field-label" for="custom-q-count">Question Count</label>
-            <select id="custom-q-count" class="select">
-              <option value="5">5 Questions</option>
-              <option value="10" selected>10 Questions</option>
-              <option value="20">20 Questions</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="field-label">Categories (none selected = all active)</label>
-            <div class="chip-grid" id="custom-category-chips"></div>
-          </div>
-
-          <div class="switch-row">
-            <label for="custom-early-reveal" style="font-weight: 600;">
-              Early Reveal when everyone answers
-            </label>
-            <input type="checkbox" id="custom-early-reveal" checked />
-          </div>
-
-          <button type="button" class="btn btn-primary btn-block" id="start-custom-btn">
-            Start Custom Game
-          </button>
+    <!-- Streamlined Join Screen -->
+    <section id="join-screen" class="card join-card">
+      <div class="join-profile-pill">
+        <div>
+          <div class="field-label" style="margin-bottom: 2px;">Active Profile</div>
+          <strong id="join-active-profile-label" style="font-size: 1.15rem;">New Guest</strong>
         </div>
+        <button type="button" class="btn btn-sm" id="join-switch-profile-btn">Switch / Edit</button>
+      </div>
+
+      <p class="join-hint">
+        Jump straight into the live game on screen, or watch and tap answers just for fun.
+      </p>
+
+      <div class="join-actions">
+        <button type="button" class="btn btn-primary btn-block" id="quick-start-btn">
+          Quick Start
+        </button>
+        <button type="button" class="btn btn-block" id="spectate-btn">
+          Spectate
+        </button>
       </div>
     </section>
 
-    <!-- Active Controller Screen -->
-    <section id="controller-screen" class="hidden" style="display: flex; flex-direction: column; gap: 14px;">
+    <!-- Active Controller Screen (Player or Spectator) -->
+    <section id="controller-screen" class="hidden controller-stack">
       <div class="card">
         <div class="play-status-bar">
           <span class="badge accent" id="play-mode-badge">Attract</span>
@@ -139,13 +89,138 @@
         <div class="scoreboard-list" id="play-scoreboard-list"></div>
       </div>
 
-      <div class="play-footer-actions">
-        <button type="button" class="btn btn-sm" id="open-custom-from-play-btn">New Custom Game</button>
-        <button type="button" class="btn btn-sm btn-danger" id="leave-game-btn">Leave</button>
-        <span style="margin-left: auto; align-self: center; font-size: 0.85rem; color: var(--text-muted);" id="play-player-name"></span>
+      <div class="play-subbar">
+        <span id="play-player-name" class="play-player-caption"></span>
+        <button type="button" class="btn btn-sm btn-primary hidden" id="spectate-join-btn">Join Game</button>
       </div>
     </section>
   </main>
+
+  <!-- In-Game Menu Drawer / Modal -->
+  <div class="modal-backdrop hidden" id="play-menu-modal">
+    <div class="modal-card menu-modal-card">
+      <div class="menu-modal-header">
+        <h2 style="margin: 0;">Game Menu</h2>
+        <button type="button" class="btn btn-sm" id="close-menu-btn">Close</button>
+      </div>
+
+      <!-- Expanded Stats -->
+      <div class="menu-section" id="menu-stats-section">
+        <div class="field-label">My Stats (<span id="menu-stats-mode">Attract</span>)</div>
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <div class="stat-tile-val tabular" id="stat-total-score">0</div>
+            <div class="stat-tile-lbl">Total Score</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-val tabular" id="stat-correct-answered">0 / 0</div>
+            <div class="stat-tile-lbl">Correct / Ans</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-val tabular" id="stat-time-bonus">+0</div>
+            <div class="stat-tile-lbl">Time Bonus</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-tile-val tabular" id="stat-unanswered">0 / 0</div>
+            <div class="stat-tile-lbl">Missed (On / Off)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- On-Device Player Profiles -->
+      <div class="menu-section">
+        <div class="field-label">On-Device Profiles</div>
+        <div class="profile-list" id="profile-list"></div>
+        <form id="add-profile-form" class="add-profile-row">
+          <input
+            id="new-profile-input"
+            class="input"
+            type="text"
+            maxlength="24"
+            placeholder="New player name (blank = random)"
+          />
+          <button type="submit" class="btn btn-primary btn-sm">Add</button>
+        </form>
+      </div>
+
+      <!-- New Room / Custom Game Setup -->
+      <div class="menu-section">
+        <details id="custom-game-details">
+          <summary class="menu-summary">New Room / Custom Game</summary>
+          <div class="form-grid" style="margin-top: 12px;">
+            <div>
+              <label class="field-label">Timer Preset (Question / Reveal)</label>
+              <div class="preset-row">
+                <button type="button" class="btn btn-sm preset-btn" data-q="20" data-r="5">20s / 5s</button>
+                <button type="button" class="btn btn-sm preset-btn" data-q="30" data-r="10">30s / 10s</button>
+                <button type="button" class="btn btn-sm preset-btn" data-q="50" data-r="10">50s / 10s</button>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div>
+                <label class="field-label" for="custom-q-duration">Question (s)</label>
+                <input id="custom-q-duration" class="input" type="number" min="10" max="60" value="30" />
+              </div>
+              <div>
+                <label class="field-label" for="custom-r-duration">Reveal (s)</label>
+                <input id="custom-r-duration" class="input" type="number" min="3" max="20" value="10" />
+              </div>
+            </div>
+
+            <div>
+              <label class="field-label" for="custom-q-count">Question Count</label>
+              <select id="custom-q-count" class="select">
+                <option value="5">5 Questions</option>
+                <option value="10" selected>10 Questions</option>
+                <option value="20">20 Questions</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="field-label">Categories (none selected = all active)</label>
+              <div class="chip-grid" id="custom-category-chips"></div>
+            </div>
+
+            <div class="switch-row">
+              <label for="custom-early-reveal" style="font-weight: 600;">
+                Early Reveal when everyone answers
+              </label>
+              <input type="checkbox" id="custom-early-reveal" checked />
+            </div>
+
+            <button type="button" class="btn btn-primary btn-block" id="start-custom-btn">
+              Start Custom Game
+            </button>
+          </div>
+        </details>
+      </div>
+
+      <!-- Session Actions -->
+      <div class="menu-section action-row" style="border-bottom: none; padding-bottom: 0;">
+        <button type="button" class="btn btn-sm" id="menu-spectate-toggle-btn">Switch to Spectate</button>
+        <button type="button" class="btn btn-sm btn-danger" id="leave-game-btn">Leave Room</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- +Player QR Code Modal -->
+  <div class="modal-backdrop hidden" id="play-qr-modal">
+    <div class="modal-card qr-modal-card">
+      <div class="menu-modal-header">
+        <h2 style="margin: 0;">Invite a Player</h2>
+        <button type="button" class="btn btn-sm" id="close-qr-modal-btn">Close</button>
+      </div>
+      <p style="margin: 0 0 14px; color: var(--text-muted); font-size: 0.92rem;">
+        Have a friend scan this code to jump straight into the live game.
+      </p>
+      <img id="play-qr-image" class="qr-modal-img" src="/api/qr" alt="Scan to join game" />
+      <div class="qr-modal-url" id="play-qr-url">Loading join link...</div>
+      <button type="button" class="btn btn-primary btn-block" id="copy-join-url-btn" style="margin-top: 12px;">
+        Copy Join Link
+      </button>
+    </div>
+  </div>
 
   <div class="toast hidden" id="toast"></div>
   <script src="/static/app.js"></script>
