@@ -4,6 +4,13 @@ All notable changes to the **Persistent Trivia Program** are recorded here in re
 
 ---
 
+## [v0.2.7] — 2026-12-20
+### Changed
+- **QR Card & Player Sidebar Symmetry (`/`):** Removed `max-width: 220px` (and the mobile `max-width: 260px` override) from `.qr-card img` so it fills the padded card cleanly, and matched `.player-sidebar` padding to `.qr-card` (`clamp(20px, 3vw, 38px) clamp(24px, 3.6vw, 48px)`).
+- Bumped asset query strings to `?v=0.2.7` across `/`, `/play`, and `/admin`.
+
+---
+
 ## [v0.2.6] — 2026-12-20
 ### Added
 - **Toggleable Answer Changes (`allow_answer_changes`):** Players can now change their selected answer during the question phase (updating their submission timestamp / time bonus). Added an `/admin` display settings toggle (`#setting-allow-answer-changes`) to enable or lock first answers. Default is enabled (`true`).
