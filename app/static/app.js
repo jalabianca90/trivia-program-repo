@@ -194,7 +194,7 @@
     });
     if (countEl) countEl.textContent = String(items.length);
     if (items.length === 0) {
-      listEl.innerHTML = `<div class="sidebar-empty">Scan above to join!</div>`;
+      listEl.innerHTML = `<div class="sidebar-empty">No players yet</div>`;
       return;
     }
     listEl.innerHTML = items

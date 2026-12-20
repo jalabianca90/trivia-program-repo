@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Play Trivia</title>
-  <link rel="stylesheet" href="/static/styles.css?v=0.2.7" />
+  <link rel="stylesheet" href="/static/styles.css?v=0.2.8" />
 </head>
 <body data-view="play">
   <main class="play-shell">
@@ -216,8 +216,9 @@
           <span class="badge tabular" id="play-modal-player-count">0</span>
         </div>
         <div class="sidebar-player-list" id="play-modal-player-list">
-          <div class="sidebar-empty">Scan above to join!</div>
+          <div class="sidebar-empty">No players yet</div>
         </div>
+        <div class="sidebar-tooltip">Scan the QR code above to join on your phone!</div>
       </div>
 
       <button type="button" class="btn btn-sm btn-block" id="copy-join-url-btn" style="margin-top: 12px;">
@@ -227,6 +228,6 @@
   </div>
 
   <div class="toast hidden" id="toast"></div>
-  <script src="/static/app.js?v=0.2.7"></script>
+  <script src="/static/app.js?v=0.2.8"></script>
 </body>
 </html>

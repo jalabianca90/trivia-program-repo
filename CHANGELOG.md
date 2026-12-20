@@ -4,6 +4,13 @@ All notable changes to the **Persistent Trivia Program** are recorded here in re
 
 ---
 
+## [v0.2.8] — 2026-12-20
+### Added
+- **QR Join Tooltip (`/` & `/play` Players modal):** Added a persistent `.sidebar-tooltip` footer beneath `.sidebar-player-list` (`"Scan the QR code above to join on your phone!"`) so players always see how to join even when the player list is populated.
+- Updated empty-state copy to `"No players yet"` and bumped asset query strings to `?v=0.2.8`.
+
+---
+
 ## [v0.2.7] — 2026-12-20
 ### Changed
 - **QR Card & Player Sidebar Symmetry (`/`):** Removed `max-width: 220px` (and the mobile `max-width: 260px` override) from `.qr-card img` so it fills the padded card cleanly, and matched `.player-sidebar` padding to `.qr-card` (`clamp(20px, 3vw, 38px) clamp(24px, 3.6vw, 48px)`).

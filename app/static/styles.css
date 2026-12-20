@@ -1162,6 +1162,17 @@ body[data-view="admin"] {
   padding: 14px 8px;
 }
 
+.sidebar-tooltip {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  text-align: center;
+  line-height: 1.35;
+  flex-shrink: 0;
+}
+
 .sidebar-player-row {
   display: flex;
   align-items: center;

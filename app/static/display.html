@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Persistent Trivia — Live Display</title>
-  <link rel="stylesheet" href="/static/styles.css?v=0.2.7" />
+  <link rel="stylesheet" href="/static/styles.css?v=0.2.8" />
 </head>
 <body data-view="display">
   <main class="display-shell">
@@ -96,8 +96,9 @@
             <span class="badge tabular" id="sidebar-player-count">0</span>
           </div>
           <div class="sidebar-player-list" id="display-player-list">
-            <div class="sidebar-empty">Scan above to join!</div>
+            <div class="sidebar-empty">No players yet</div>
           </div>
+          <div class="sidebar-tooltip">Scan the QR code above to join on your phone!</div>
         </div>
       </aside>
     </section>
@@ -114,6 +115,6 @@
     </footer>
   </main>
 
-  <script src="/static/app.js?v=0.2.7"></script>
+  <script src="/static/app.js?v=0.2.8"></script>
 </body>
 </html>
