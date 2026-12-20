@@ -12,6 +12,7 @@ All notable changes to the **Persistent Trivia Program** are recorded here in re
 ### Changed
 - Updated `.dockerignore` to exclude markdown planning/documentation files from Docker build contexts.
 - Initialized Git repository on `main` and connected to `https://github.com/jalabianca90/trivia-program-repo.git`.
+- Completed Milestone 2 physical LAN phone QR scan verification and added configurable Attract Mode timing and main display QR prominence to `PLAN.md`.
 
 ---
 

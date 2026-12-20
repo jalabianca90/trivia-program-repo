@@ -13,12 +13,12 @@ This document tracks project milestones, verification status, open architectural
 - [x] Build dark-mode high-contrast views: `/` (TV Display), `/play` (Mobile Controller), `/admin` (Control Panel).
 - [x] Verify container build, `/health`, WebSocket broadcasts, Admin CRUD/import, and `ADMIN_PIN` in Docker.
 
-### Milestone 2: Custom Game Mode & LAN Mobile Testing — **In Progress**
+### Milestone 2: Custom Game Mode & LAN Mobile Testing — **Completed (2026-12-20)**
 - [x] Implement Custom Game configurator in `/play` (timers, question count, category filters, Early Reveal).
 - [x] Implement automatic return to clock-synced Attract Mode at the next `:00` after final scoreboard (plus idle timeout).
 - [x] Implement dynamic `/api/qr` (PNG/SVG) and `/api/join-info` supporting `PUBLIC_BASE_URL` and proxy headers.
 - [x] Verify Custom Game + Early Reveal + Scoreboard end-to-end inside Docker.
-- [ ] Perform physical LAN phone scan test using `PUBLIC_BASE_URL=http://<lan-ip>:8080` and confirm mobile UX on iOS/Android browsers.
+- [x] Perform physical LAN phone scan test using `PUBLIC_BASE_URL=http://<lan-ip>:8080` and confirm mobile UX on physical device.
 
 ### Milestone 3: GitHub & Google Cloud Run Continuous Deployment — **Next Up**
 - [x] Initialize Git repository on `main` and push initial prototype to `https://github.com/jalabianca90/trivia-program-repo`.
@@ -40,9 +40,10 @@ Currently `QuestionRepository` persists edits to `data/questions.json`. On Cloud
   - **Option A — Cloud Firestore:** Best for multi-admin real-time edits, rich querying, and future multi-room support.
   - **Option B — Google Cloud Storage (GCS) JSON bucket:** Simplest drop-in replacement for `data/questions.json` with minimal cost and zero schema migration.
 
-### 2. Audio & Ambient Polish (TV Display)
-- Optional toggleable sound effects on `/` (subtle clock tick on final 5–10 seconds, lock-in chime, reveal fanfare) controlled from `/admin` or a mute button on the display.
-- Optional fullscreen kiosk button on `/`.
+### 2. Display UX, Layout & Attract Mode Polish
+- **Configurable Attract Mode Timing:** Add `/admin` controls to customize question and reveal durations for the continuous Attract Mode loop (e.g., 45s/15s, 50s/10s, or shorter clock-aligned cycles).
+- **Main Display (`/`) Layout & QR Prominence:** Refine the TV display layout to make the QR code larger and more prominent onscreen for effortless across-the-room scanning, as part of a broader visual/layout iteration phase.
+- **Audio & Ambient Polish:** Optional toggleable sound effects on `/` (subtle clock tick on final 5–10 seconds, lock-in chime, reveal fanfare) controlled from `/admin` or a mute button on the display, plus an optional fullscreen kiosk button.
 
 ### 3. Gameplay & Engagement Enhancements
 - All-time / daily session leaderboard or streak badges in Attract Mode.
