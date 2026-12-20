@@ -1,4 +1,4 @@
-# Update Log
+# Changelog
 
 All notable changes to the **Persistent Trivia Program** are recorded here in reverse chronological order.
 
@@ -6,7 +6,7 @@ All notable changes to the **Persistent Trivia Program** are recorded here in re
 
 ## [v0.1.1] — 2026-12-20
 ### Added
-- Project documentation suite: `README.md`, `UPDATELOG.md`, and `PLAN.md` to track milestones, operational notes, and architecture decisions heading into Milestone 3 (Cloud Run CD).
+- Project documentation suite: `README.md`, `CHANGELOG.md`, `BUGLOG.md`, and `PLAN.md` to track milestones, bugs, operational notes, and architecture decisions heading into Milestone 3 (Cloud Run CD).
 - `.gitignore` configured for Python, virtual environments, local `.env` files, and test caches.
 
 ### Changed

@@ -93,7 +93,8 @@ Trivia-Program/
 ├── .env.example
 ├── README.md
 ├── PLAN.md                  # Roadmap, milestones, and architecture decisions
-└── UPDATELOG.md             # Chronological change log
+├── CHANGELOG.md             # Chronological change log
+└── BUGLOG.md                # Bug tracker and report template
 ```
 
 ---

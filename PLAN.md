@@ -22,7 +22,7 @@ This document tracks project milestones, verification status, open architectural
 
 ### Milestone 3: GitHub & Google Cloud Run Continuous Deployment — **Next Up**
 - [x] Initialize Git repository on `main` and push initial prototype to `https://github.com/jalabianca90/trivia-program-repo`.
-- [x] Add `README.md`, `UPDATELOG.md`, and `PLAN.md`.
+- [x] Add `README.md`, `CHANGELOG.md`, `BUGLOG.md`, and `PLAN.md`.
 - [ ] Connect GitHub repository to **Google Cloud Run** (Cloud Build trigger on push to `main`).
 - [ ] Configure Cloud Run service settings:
   - **Concurrency / Instances:** Set `--max-instances=1` (and optionally `--min-instances=1` if ambient clock should stay warm) while state is in-memory so all WebSocket clients share a single room instance.
@@ -53,6 +53,6 @@ Currently `QuestionRepository` persists edits to `data/questions.json`. On Cloud
 
 ## Maintenance Checklist (Per Release)
 1. Run `tests/verify_e2e.py` against the local Docker container before pushing to `main`.
-2. Update `UPDATELOG.md` with any added, changed, or fixed behavior.
+2. Update `CHANGELOG.md` with any added, changed, or fixed behavior (and move resolved items in `BUGLOG.md` to *Fixed Bugs*).
 3. Update milestone checkboxes and open decisions in `PLAN.md`.
 4. Keep `README.md` environment variables and routes in sync with `app/main.py`.

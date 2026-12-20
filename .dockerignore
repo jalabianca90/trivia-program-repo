@@ -16,5 +16,6 @@ venv/
 tests/
 README.md
 PLAN.md
-UPDATELOG.md
+CHANGELOG.md
+BUGLOG.md
 *.log
