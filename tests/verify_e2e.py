@@ -56,7 +56,11 @@ async def run_all():
     assert compute_time_bonus(37.5, 50.0) == 1
     assert compute_time_bonus(37.6, 50.0) == 0
     assert compute_time_bonus(50.0, 50.0) == 0
-    print("[PASS] Tiered time bonus math verified (5/3/1/0 across 25% quartiles)")
+    assert compute_time_bonus(22.5, 90.0) == 5
+    assert compute_time_bonus(45.0, 90.0) == 3
+    assert compute_time_bonus(67.5, 90.0) == 1
+    assert compute_time_bonus(67.6, 90.0) == 0
+    print("[PASS] Tiered time bonus math verified (5/3/1/0 across 25% quartiles for 50s & 90s)")
 
     status, _, raw = http_req("/health")
     assert status == 200 and json.loads(raw) == {"status": "ok"}, f"Bad health: {status} {raw}"
@@ -85,18 +89,20 @@ async def run_all():
     assert join_info["join_url"].endswith("/play"), f"Unexpected join_url: {join_info}"
     print(f"[PASS] /api/qr (PNG & SVG) and /api/join-info ({join_info['join_url']})")
 
-    # 4. Attract Mode clock sync check
+    # 4. Attract Mode clock sync check (90s question / 30s reveal = 120s cycle)
     status, _, raw = http_req("/api/state")
     st = json.loads(raw)
-    sec_in_min = int(st["server_time"]) % 60
-    expected_phase = "question" if sec_in_min < 50 else "reveal"
+    sec_in_cycle = int(st["server_time"]) % 120
+    expected_phase = "question" if sec_in_cycle < 90 else "reveal"
     assert st["mode"] == "attract", f"Expected attract mode, got {st['mode']}"
-    assert st["phase"] == expected_phase, f"Clock phase mismatch: sec={sec_in_min}, phase={st['phase']}"
+    assert st["phase"] == expected_phase, f"Clock phase mismatch: sec={sec_in_cycle}, phase={st['phase']}"
     if st["phase"] == "question":
+        assert st["phase_duration"] == 90.0, f"Expected 90s question duration, got {st['phase_duration']}"
         assert st["question"]["correct_index"] is None, "correct_index leaked during question phase!"
     else:
+        assert st["phase_duration"] == 30.0, f"Expected 30s reveal duration, got {st['phase_duration']}"
         assert st["question"]["correct_index"] in (0, 1, 2, 3), "correct_index missing during reveal!"
-    print(f"[PASS] Attract Mode clock sync verified (sec=:{sec_in_min:02d}, phase={st['phase']}, remaining={st['remaining_seconds']:.1f}s)")
+    print(f"[PASS] Attract Mode 90s/30s clock sync verified (sec={sec_in_cycle}/120, phase={st['phase']}, remaining={st['remaining_seconds']:.1f}s)")
 
     # 5. Live WebSocket sync, profile hydration, guest visibility, profile switch & expanded stats
     http_req("/api/admin/session/players/clear", method="POST")
@@ -219,10 +225,20 @@ async def run_all():
         assert alice_restored["correct_count"] == 2
         print("[PASS] Returning to Attract Mode restores saved Attract Mode stats")
 
-    # 6. Admin API CRUD, import, category toggle, settings (incl show_player_sidebar), skip, clear players
+    # 6. Admin API CRUD, 200-question bank integrity, import, category toggle, settings, skip, clear players
     status, _, raw = http_req("/api/admin/questions")
     qdata = json.loads(raw)
-    assert len(qdata["questions"]) >= 25
+    qs = qdata["questions"]
+    cats = qdata["categories"]
+    assert len(qs) == 200, f"Expected 200 seeded questions, got {len(qs)}"
+    assert len(cats) == 10, f"Expected 10 categories, got {len(cats)}"
+    for cat in cats:
+        assert cat["total_count"] == 20 and cat["enabled_count"] == 20, f"Unexpected category count: {cat}"
+    assert len({q["id"] for q in qs}) == 200, "Duplicate question IDs found!"
+    assert len({q["prompt"].strip().casefold() for q in qs}) == 200, "Duplicate question prompts found!"
+    for q in qs:
+        assert len(q["choices"]) == 4 and q["correct_index"] in (0, 1, 2, 3)
+    print("[PASS] Question bank verified (200 unique questions across 10 categories x 20)")
 
     status, _, raw = http_req(
         "/api/admin/questions",

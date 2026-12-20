@@ -423,8 +423,8 @@ class ConnectionManager:
 class GameEngine:
     """Manages clock-synced Attract Mode, Custom Game rounds, players, and broadcasts."""
 
-    ATTRACT_QUESTION_SECONDS = 50.0
-    ATTRACT_CYCLE_SECONDS = 60.0
+    ATTRACT_QUESTION_SECONDS = 90.0
+    ATTRACT_CYCLE_SECONDS = 120.0
     HEARTBEAT_INTERVAL = 5.0
     TICK_INTERVAL = 0.2
     SCOREBOARD_MIN_SECONDS = 12.0
@@ -562,13 +562,15 @@ class GameEngine:
                 player.streak = 0
 
     def _sync_attract_clock(self, now: float, *, force_new_round: bool = False) -> bool:
-        minute_index = int(now // 60)
-        minute_start = minute_index * 60.0
-        sec_in_min = int(now) % 60
-        target_phase: GamePhase = "question" if sec_in_min < 50 else "reveal"
+        cycle_sec = int(self.ATTRACT_CYCLE_SECONDS)
+        q_sec = int(self.ATTRACT_QUESTION_SECONDS)
+        cycle_index = int(now // cycle_sec)
+        cycle_start = cycle_index * float(cycle_sec)
+        sec_in_cycle = int(now) % cycle_sec
+        target_phase: GamePhase = "question" if sec_in_cycle < q_sec else "reveal"
         changed = False
 
-        if force_new_round or minute_index != self._attract_minute or self.mode != "attract":
+        if force_new_round or cycle_index != self._attract_minute or self.mode != "attract":
             was_custom = self.mode == "custom"
             prev_id = self.current_question.id if self.current_question else None
             self.mode = "attract"
@@ -576,8 +578,8 @@ class GameEngine:
             self._custom_deck = []
             if was_custom:
                 self._restore_attract_stats()
-            self._attract_minute = minute_index
-            self.round_id = f"attract-{minute_index}"
+            self._attract_minute = cycle_index
+            self.round_id = f"attract-{cycle_index}"
             self.current_question = self._next_attract_question(exclude_id=prev_id)
             self.question_index = 0
             self.total_questions = 0
@@ -585,24 +587,24 @@ class GameEngine:
             self._scored_round_id = None
             self.phase = target_phase
             if target_phase == "question":
-                self.phase_started_at = minute_start
-                self.phase_ends_at = minute_start + self.ATTRACT_QUESTION_SECONDS
+                self.phase_started_at = cycle_start
+                self.phase_ends_at = cycle_start + self.ATTRACT_QUESTION_SECONDS
                 self.phase_duration = self.ATTRACT_QUESTION_SECONDS
             else:
-                self.phase_started_at = minute_start + self.ATTRACT_QUESTION_SECONDS
-                self.phase_ends_at = minute_start + self.ATTRACT_CYCLE_SECONDS
+                self.phase_started_at = cycle_start + self.ATTRACT_QUESTION_SECONDS
+                self.phase_ends_at = cycle_start + self.ATTRACT_CYCLE_SECONDS
                 self.phase_duration = self.ATTRACT_CYCLE_SECONDS - self.ATTRACT_QUESTION_SECONDS
             changed = True
         elif target_phase != self.phase:
             self.phase = target_phase
             if target_phase == "reveal":
                 self._score_current_round()
-                self.phase_started_at = minute_start + self.ATTRACT_QUESTION_SECONDS
-                self.phase_ends_at = minute_start + self.ATTRACT_CYCLE_SECONDS
+                self.phase_started_at = cycle_start + self.ATTRACT_QUESTION_SECONDS
+                self.phase_ends_at = cycle_start + self.ATTRACT_CYCLE_SECONDS
                 self.phase_duration = self.ATTRACT_CYCLE_SECONDS - self.ATTRACT_QUESTION_SECONDS
             else:
-                self.phase_started_at = minute_start
-                self.phase_ends_at = minute_start + self.ATTRACT_QUESTION_SECONDS
+                self.phase_started_at = cycle_start
+                self.phase_ends_at = cycle_start + self.ATTRACT_QUESTION_SECONDS
                 self.phase_duration = self.ATTRACT_QUESTION_SECONDS
             changed = True
 
@@ -1071,21 +1073,23 @@ class GameEngine:
         async with self._lock:
             if self.mode == "attract":
                 prev_id = self.current_question.id
-                minute_index = int(now // 60)
-                minute_start = minute_index * 60.0
-                self._attract_minute = minute_index
+                cycle_sec = int(self.ATTRACT_CYCLE_SECONDS)
+                q_sec = int(self.ATTRACT_QUESTION_SECONDS)
+                cycle_index = int(now // cycle_sec)
+                cycle_start = cycle_index * float(cycle_sec)
+                self._attract_minute = cycle_index
                 self.current_question = self._next_attract_question(exclude_id=prev_id)
-                self.round_id = f"attract-{minute_index}-s{int(now * 1000)}"
+                self.round_id = f"attract-{cycle_index}-s{int(now * 1000)}"
                 self._scored_round_id = None
                 self._reset_round_answers()
-                self.phase = "question" if (int(now) % 60) < 50 else "reveal"
+                self.phase = "question" if (int(now) % cycle_sec) < q_sec else "reveal"
                 if self.phase == "question":
-                    self.phase_started_at = minute_start
-                    self.phase_ends_at = minute_start + self.ATTRACT_QUESTION_SECONDS
+                    self.phase_started_at = cycle_start
+                    self.phase_ends_at = cycle_start + self.ATTRACT_QUESTION_SECONDS
                     self.phase_duration = self.ATTRACT_QUESTION_SECONDS
                 else:
-                    self.phase_started_at = minute_start + self.ATTRACT_QUESTION_SECONDS
-                    self.phase_ends_at = minute_start + self.ATTRACT_CYCLE_SECONDS
+                    self.phase_started_at = cycle_start + self.ATTRACT_QUESTION_SECONDS
+                    self.phase_ends_at = cycle_start + self.ATTRACT_CYCLE_SECONDS
                     self.phase_duration = self.ATTRACT_CYCLE_SECONDS - self.ATTRACT_QUESTION_SECONDS
             else:
                 if self.phase == "question":

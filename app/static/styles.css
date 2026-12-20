@@ -1103,10 +1103,10 @@ body[data-view="admin"] {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 10px;
+  padding: clamp(20px, 3vw, 38px) clamp(24px, 3.6vw, 48px);
   border-radius: var(--radius-lg);
-  background: #ffffff;
-  border: 2px solid var(--border-strong);
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
   box-shadow: var(--shadow);
   flex-shrink: 0;
   width: 100%;
@@ -1114,10 +1114,12 @@ body[data-view="admin"] {
 
 .qr-card img {
   width: 100%;
+  max-width: 220px;
   height: auto;
   aspect-ratio: 1 / 1;
   display: block;
-  border-radius: 10px;
+  border-radius: 12px;
+  background: #ffffff;
   object-fit: contain;
 }
 
@@ -1386,7 +1388,8 @@ body[data-view="admin"] {
 }
 
 .players-modal-qr {
-  max-width: 280px;
+  max-width: 240px;
+  padding: 16px;
   margin: 0 auto;
 }
 

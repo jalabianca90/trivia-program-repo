@@ -8,7 +8,7 @@ Built with **Python (FastAPI)**, **WebSockets**, and **vanilla HTML/CSS/JS** (no
 
 ## Features
 
-- **Clock-Synced Attract Mode (`/`):** Strictly locked to server epoch time (`seconds = int(time.time()) % 60`) with a 50s question phase (`:00`–`:49`), 10s reveal phase (`:50`–`:59`), first-class ambient wall clock (`HH:MM`), shrinking 60fps progress bar, and zero-drift late joining.
+- **Clock-Synced Attract Mode (`/`):** Strictly locked to server epoch time (`120s` cycle) with a 90s question phase, 30s reveal phase, first-class ambient wall clock (`HH:MM`), shrinking 60fps progress bar, and zero-drift late joining.
 - **Mobile-First Player Controller (`/play`):** Low-friction **Quick Join** (nickname or auto-generated guest name), thumb-friendly `A ● / B ◆ / C ▲ / D ■` answer buttons with locked-in state, and **Custom Game** setup (question/reveal timers, question count, category filters, and **Early Reveal** when all connected players answer).
 - **Host Control Panel (`/admin`):** Live session controls (skip question, force Attract Mode, kick/clear players), display settings (12h/24h clock, themes: *Midnight*, *Amber Studio*, *High Contrast*, reveal toggles), category toggles, question CRUD, and bulk JSON/CSV pack import. Protected by optional `ADMIN_PIN`.
 - **Dynamic QR Code (`/api/qr`):** Generates PNG or SVG (`?format=svg`) QR codes pointing to `/play`, respecting `PUBLIC_BASE_URL` or proxy headers (`X-Forwarded-Proto` / `X-Forwarded-Host`).
@@ -84,7 +84,7 @@ Trivia-Program/
 │       ├── styles.css       # Dark-mode high-contrast themes & responsive layouts
 │       └── app.js           # Dynamic ws/wss client, clock sync, view controllers
 ├── data/
-│   └── questions.json       # Seed question bank (28 questions across 4 categories)
+│   └── questions.json       # Seed question bank (200 questions across 10 categories)
 ├── tests/
 │   └── verify_e2e.py        # Automated HTTP & WebSocket E2E test suite
 ├── Dockerfile               # Production python:3.12-slim container (--workers 1)

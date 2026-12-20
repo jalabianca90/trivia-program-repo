@@ -98,6 +98,188 @@
     "id": "sci-007"
   },
   {
+    "category": "Science & Space",
+    "prompt": "What is the hardest naturally occurring mineral on the Mohs hardness scale?",
+    "choices": [
+      "Topaz",
+      "Quartz",
+      "Diamond",
+      "Corundum"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Diamond rates a 10 on the Mohs scale because of its tightly bonded tetrahedral carbon lattice.",
+    "enabled": true,
+    "id": "sci-008"
+  },
+  {
+    "category": "Science & Space",
+    "prompt": "Which gas makes up roughly 78% of Earth's dry atmosphere?",
+    "choices": [
+      "Oxygen",
+      "Carbon dioxide",
+      "Nitrogen",
+      "Argon"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Nitrogen accounts for about 78.1% of dry air, while oxygen makes up about 20.9%.",
+    "enabled": true,
+    "id": "sci-009"
+  },
+  {
+    "category": "Science & Space",
+    "prompt": "Which planet is home to Olympus Mons, the tallest volcano in the solar system?",
+    "choices": [
+      "Venus",
+      "Earth",
+      "Mercury",
+      "Mars"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Olympus Mons rises roughly 22 km high — nearly two and a half times the height of Mount Everest.",
+    "enabled": true,
+    "id": "sci-010"
+  },
+  {
+    "category": "Science & Space",
+    "prompt": "What is the powerhouse organelle responsible for generating most of a cell's ATP?",
+    "choices": [
+      "Golgi apparatus",
+      "Lysosome",
+      "Mitochondrion",
+      "Ribosome"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Mitochondria carry their own small circular DNA, evidence they evolved from ancient symbiotic bacteria.",
+    "enabled": true,
+    "id": "sci-011"
+  },
+  {
+    "category": "Science & Space",
+    "prompt": "Which blood type is known as the universal red blood cell donor?",
+    "choices": [
+      "B negative",
+      "O negative",
+      "A positive",
+      "AB positive"
+    ],
+    "correct_index": 1,
+    "fun_fact": "O negative red cells lack A, B, and Rh antigens, minimizing the risk of immune reaction in emergencies.",
+    "enabled": true,
+    "id": "sci-012"
+  },
+  {
+    "category": "Science & Space",
+    "prompt": "How many bones are in the typical adult human skeleton?",
+    "choices": [
+      "216",
+      "226",
+      "196",
+      "206"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Babies are born with around 300 bones and cartilage elements, many of which fuse together during growth.",
+    "enabled": true,
+    "id": "sci-013"
+  },
+  {
+    "category": "Science & Space",
+    "prompt": "What is the nearest major spiral galaxy to our Milky Way?",
+    "choices": [
+      "Triangulum Galaxy",
+      "Sombrero Galaxy",
+      "Whirlpool Galaxy",
+      "Andromeda Galaxy"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Andromeda sits about 2.5 million light-years away and is the most distant object commonly visible to the naked eye.",
+    "enabled": true,
+    "id": "sci-014"
+  },
+  {
+    "category": "Science & Space",
+    "prompt": "Which scientist formulated the three laws of motion and universal gravitation?",
+    "choices": [
+      "Isaac Newton",
+      "Johannes Kepler",
+      "Galileo Galilei",
+      "Michael Faraday"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Newton published these foundational laws in his 1687 masterwork, Principia Mathematica.",
+    "enabled": true,
+    "id": "sci-015"
+  },
+  {
+    "category": "Science & Space",
+    "prompt": "Which element has the atomic number 79?",
+    "choices": [
+      "Platinum",
+      "Mercury",
+      "Gold",
+      "Silver"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Gold's chemical symbol Au comes from the Latin word 'aurum,' meaning 'shining dawn.'",
+    "enabled": true,
+    "id": "sci-016"
+  },
+  {
+    "category": "Science & Space",
+    "prompt": "What is the name of the NASA space telescope launched on December 25, 2021 to observe in infrared?",
+    "choices": [
+      "Kepler",
+      "James Webb",
+      "Hubble",
+      "Spitzer"
+    ],
+    "correct_index": 1,
+    "fun_fact": "James Webb orbits the Sun-Earth L2 point roughly 1.5 million kilometers from Earth behind a tennis-court-sized sunshield.",
+    "enabled": true,
+    "id": "sci-017"
+  },
+  {
+    "category": "Science & Space",
+    "prompt": "What do you call the boundary around a black hole beyond which not even light can escape?",
+    "choices": [
+      "Kuiper cliff",
+      "Photon belt",
+      "Event horizon",
+      "Roche limit"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Its radius for a non-rotating black hole is known as the Schwarzschild radius.",
+    "enabled": true,
+    "id": "sci-018"
+  },
+  {
+    "category": "Science & Space",
+    "prompt": "What is the pH of pure liquid water at 25°C?",
+    "choices": [
+      "6",
+      "7",
+      "8",
+      "5"
+    ],
+    "correct_index": 1,
+    "fun_fact": "At pH 7, hydrogen and hydroxide ion concentrations are equal, making pure water chemically neutral.",
+    "enabled": true,
+    "id": "sci-019"
+  },
+  {
+    "category": "Science & Space",
+    "prompt": "Which metal is liquid at standard room temperature?",
+    "choices": [
+      "Bismuth",
+      "Gallium",
+      "Zinc",
+      "Mercury"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Mercury remains liquid down to -38.8°C, which made it historically popular for thermometers and barometers.",
+    "enabled": true,
+    "id": "sci-020"
+  },
+  {
     "category": "World History & Geography",
     "prompt": "Which country has the most natural lakes in the world?",
     "choices": [
@@ -194,6 +376,188 @@
     "fun_fact": "At its narrowest crossing, the Strait of Gibraltar separates Spain and Morocco by only about 14 kilometers.",
     "enabled": true,
     "id": "his-007"
+  },
+  {
+    "category": "World History & Geography",
+    "prompt": "Which desert is the largest hot desert in the world?",
+    "choices": [
+      "Kalahari Desert",
+      "Arabian Desert",
+      "Gobi Desert",
+      "Sahara Desert"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Spanning roughly 9.2 million square kilometers across North Africa, the Sahara is nearly the size of the United States.",
+    "enabled": true,
+    "id": "his-008"
+  },
+  {
+    "category": "World History & Geography",
+    "prompt": "In what year was the Magna Carta signed by King John of England?",
+    "choices": [
+      "1492",
+      "1215",
+      "1066",
+      "1348"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Agreed at Runnymede, the Magna Carta established the enduring principle that even the monarch is subject to the law.",
+    "enabled": true,
+    "id": "his-009"
+  },
+  {
+    "category": "World History & Geography",
+    "prompt": "Which country spans the most time zones when including its overseas territories?",
+    "choices": [
+      "United Kingdom",
+      "United States",
+      "France",
+      "Russia"
+    ],
+    "correct_index": 2,
+    "fun_fact": "France covers 12 time zones thanks to territories scattered across the Atlantic, Indian, and Pacific oceans.",
+    "enabled": true,
+    "id": "his-010"
+  },
+  {
+    "category": "World History & Geography",
+    "prompt": "Which ancient Roman city was buried by the eruption of Mount Vesuvius in 79 CE?",
+    "choices": [
+      "Ostia",
+      "Carthage",
+      "Ravenna",
+      "Pompeii"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Volcanic ash sealed Pompeii so completely that bread loaves, frescoes, and street ruts survived for nearly two millennia.",
+    "enabled": true,
+    "id": "his-011"
+  },
+  {
+    "category": "World History & Geography",
+    "prompt": "What is the smallest independent country in the world by land area?",
+    "choices": [
+      "Vatican City",
+      "San Marino",
+      "Nauru",
+      "Monaco"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Completely surrounded by Rome, Vatican City covers just 0.44 square kilometers.",
+    "enabled": true,
+    "id": "his-012"
+  },
+  {
+    "category": "World History & Geography",
+    "prompt": "Which canal connects the Mediterranean Sea directly to the Red Sea?",
+    "choices": [
+      "Panama Canal",
+      "Kiel Canal",
+      "Corinth Canal",
+      "Suez Canal"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Opened in 1869, the Suez Canal lets ships avoid sailing around the southern tip of Africa.",
+    "enabled": true,
+    "id": "his-013"
+  },
+  {
+    "category": "World History & Geography",
+    "prompt": "Who was the first woman to win a Nobel Prize?",
+    "choices": [
+      "Jane Addams",
+      "Rosalind Franklin",
+      "Marie Curie",
+      "Mother Teresa"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Marie Curie won the Nobel Prize in Physics in 1903 and later became the first person to win two in different sciences (Chemistry, 1911).",
+    "enabled": true,
+    "id": "his-014"
+  },
+  {
+    "category": "World History & Geography",
+    "prompt": "Which mountain range forms a natural border between France and Spain?",
+    "choices": [
+      "Carpathians",
+      "Alps",
+      "Apennines",
+      "Pyrenees"
+    ],
+    "correct_index": 3,
+    "fun_fact": "The tiny principality of Andorra sits nestled high inside the eastern Pyrenees between the two nations.",
+    "enabled": true,
+    "id": "his-015"
+  },
+  {
+    "category": "World History & Geography",
+    "prompt": "What is the deepest known oceanic trench on Earth?",
+    "choices": [
+      "Java Trench",
+      "Tonga Trench",
+      "Puerto Rico Trench",
+      "Mariana Trench"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Challenger Deep in the Mariana Trench plunges roughly 10,900 meters beneath the Pacific Ocean surface.",
+    "enabled": true,
+    "id": "his-016"
+  },
+  {
+    "category": "World History & Geography",
+    "prompt": "Which city served as the capital of Japan before Tokyo?",
+    "choices": [
+      "Kyoto",
+      "Sapporo",
+      "Osaka",
+      "Hiroshima"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Kyoto was the imperial capital for over a thousand years until the court moved east to Tokyo in 1868.",
+    "enabled": true,
+    "id": "his-017"
+  },
+  {
+    "category": "World History & Geography",
+    "prompt": "In what decade did the Rosetta Stone first come to light in Egypt?",
+    "choices": [
+      "1790s",
+      "1740s",
+      "1880s",
+      "1840s"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Discovered in 1799 by French soldiers, its trilingual decree unlocked the translation of Egyptian hieroglyphs.",
+    "enabled": true,
+    "id": "his-018"
+  },
+  {
+    "category": "World History & Geography",
+    "prompt": "Which South American country is completely landlocked alongside Paraguay?",
+    "choices": [
+      "Bolivia",
+      "Suriname",
+      "Ecuador",
+      "Uruguay"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Bolivia lost its Pacific coastline following the War of the Pacific in the late 19th century, yet still maintains a navy on Lake Titicaca.",
+    "enabled": true,
+    "id": "his-019"
+  },
+  {
+    "category": "World History & Geography",
+    "prompt": "Which ancient trade network linked China with the Mediterranean world?",
+    "choices": [
+      "Royal Road",
+      "Incense Route",
+      "Amber Road",
+      "Silk Road"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Rather than a single highway, the Silk Road was a sprawling web of overland and maritime routes carrying silk, spices, paper, and ideas.",
+    "enabled": true,
+    "id": "his-020"
   },
   {
     "category": "Pop Culture & Entertainment",
@@ -294,6 +658,188 @@
     "id": "pop-007"
   },
   {
+    "category": "Pop Culture & Entertainment",
+    "prompt": "What is the name of the coffee shop where the cast of Friends regularly gathers?",
+    "choices": [
+      "Monk's Cafe",
+      "Java Joe's",
+      "Central Perk",
+      "Luke's Diner"
+    ],
+    "correct_index": 2,
+    "fun_fact": "The famous orange sofa used in Central Perk was actually found in a Warner Bros. studio basement.",
+    "enabled": true,
+    "id": "pop-008"
+  },
+  {
+    "category": "Pop Culture & Entertainment",
+    "prompt": "Who directed the 1993 sci-fi blockbuster Jurassic Park?",
+    "choices": [
+      "Steven Spielberg",
+      "Ridley Scott",
+      "James Cameron",
+      "George Lucas"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Only about 15 minutes of actual dinosaur footage appear in the film — combining cutting-edge CGI and animatronics.",
+    "enabled": true,
+    "id": "pop-009"
+  },
+  {
+    "category": "Pop Culture & Entertainment",
+    "prompt": "In Star Wars: The Empire Strikes Back, which snowy planet is home to the Rebel Echo Base?",
+    "choices": [
+      "Naboo",
+      "Hoth",
+      "Tatooine",
+      "Endor"
+    ],
+    "correct_index": 1,
+    "fun_fact": "The icy Hoth battle scenes were filmed on the Hardangerjøkulen glacier in Norway during harsh winter blizzards.",
+    "enabled": true,
+    "id": "pop-010"
+  },
+  {
+    "category": "Pop Culture & Entertainment",
+    "prompt": "Which actor voiced Woody in the Toy Story film franchise?",
+    "choices": [
+      "Billy Crystal",
+      "Tom Hanks",
+      "Tim Allen",
+      "John Goodman"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Tom Hanks' brother Jim frequently fills in to record Woody's voice for video games and talking toys.",
+    "enabled": true,
+    "id": "pop-011"
+  },
+  {
+    "category": "Pop Culture & Entertainment",
+    "prompt": "What is the highest-grossing animated film of Studio Ghibli's classic era, winning the 2003 Oscar?",
+    "choices": [
+      "Princess Mononoke",
+      "My Neighbor Totoro",
+      "Howl's Moving Castle",
+      "Spirited Away"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Hayao Miyazaki's Spirited Away held Japan's all-time box office record for nearly two decades.",
+    "enabled": true,
+    "id": "pop-012"
+  },
+  {
+    "category": "Pop Culture & Entertainment",
+    "prompt": "In The Office (US), what is the name of the paper company in Scranton, Pennsylvania?",
+    "choices": [
+      "Dunder Mifflin",
+      "Vance Refrigeration",
+      "Wernham Hogg",
+      "Sabre Supplies"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Wernham Hogg was the paper company in the original British version created by Ricky Gervais and Stephen Merchant.",
+    "enabled": true,
+    "id": "pop-013"
+  },
+  {
+    "category": "Pop Culture & Entertainment",
+    "prompt": "Which superhero's real identity is Matt Murdock?",
+    "choices": [
+      "Green Arrow",
+      "Moon Knight",
+      "Daredevil",
+      "Nightwing"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Blinded as a boy in Hell's Kitchen, Matt Murdock practices law by day and patrols the neighborhood by night.",
+    "enabled": true,
+    "id": "pop-014"
+  },
+  {
+    "category": "Pop Culture & Entertainment",
+    "prompt": "What is the name of the fictional continent where most of Game of Thrones takes place?",
+    "choices": [
+      "Essos",
+      "Narnia",
+      "Westeros",
+      "Middle-earth"
+    ],
+    "correct_index": 2,
+    "fun_fact": "George R. R. Martin loosely drew Westeros' geography by combining Great Britain with an inverted map of Ireland.",
+    "enabled": true,
+    "id": "pop-015"
+  },
+  {
+    "category": "Pop Culture & Entertainment",
+    "prompt": "Which 1994 film famously features the line 'Life was like a box of chocolates'?",
+    "choices": [
+      "The Shawshank Redemption",
+      "Forrest Gump",
+      "Apollo 13",
+      "Pulp Fiction"
+    ],
+    "correct_index": 1,
+    "fun_fact": "The film won six Oscars, including Best Picture, Best Director for Robert Zemeckis, and Best Actor for Tom Hanks.",
+    "enabled": true,
+    "id": "pop-016"
+  },
+  {
+    "category": "Pop Culture & Entertainment",
+    "prompt": "In the Harry Potter series, what creature guards the wizarding prison Azkaban?",
+    "choices": [
+      "Hippogriff",
+      "Thestral",
+      "Basilisk",
+      "Dementor"
+    ],
+    "correct_index": 3,
+    "fun_fact": "J. K. Rowling modeled the Dementors on the feeling of deep depression — draining warmth and joy from the room.",
+    "enabled": true,
+    "id": "pop-017"
+  },
+  {
+    "category": "Pop Culture & Entertainment",
+    "prompt": "Which board game tasks players with buying Boardwalk and Park Place?",
+    "choices": [
+      "Clue",
+      "Monopoly",
+      "Life",
+      "Risk"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Standard US Monopoly properties are named after streets and landmarks in Atlantic City, New Jersey.",
+    "enabled": true,
+    "id": "pop-018"
+  },
+  {
+    "category": "Pop Culture & Entertainment",
+    "prompt": "Which TV trivia show has been famously hosted with answers phrased as clues and responses as questions?",
+    "choices": [
+      "Jeopardy!",
+      "Family Feud",
+      "Who Wants to Be a Millionaire",
+      "Wheel of Fortune"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Merv Griffin created Jeopardy!'s reversed format in 1964 after his wife joked he should just give players the answers.",
+    "enabled": true,
+    "id": "pop-019"
+  },
+  {
+    "category": "Pop Culture & Entertainment",
+    "prompt": "In The Matrix (1999), which color pill lets Neo stay in Wonderland and see how deep the rabbit hole goes?",
+    "choices": [
+      "Green pill",
+      "Red pill",
+      "Blue pill",
+      "White pill"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Morpheus offers the blue pill to wake up in bed believing whatever he wants, or the red pill to learn the truth.",
+    "enabled": true,
+    "id": "pop-020"
+  },
+  {
     "category": "Tech & Innovation",
     "prompt": "Who is credited with writing the first algorithm intended to be processed by a machine?",
     "choices": [
@@ -390,5 +936,1867 @@
     "fun_fact": "The IBM 350 disk storage unit weighed over a ton and held just 3.75 MB across fifty 24-inch platters.",
     "enabled": true,
     "id": "tec-007"
+  },
+  {
+    "category": "Tech & Innovation",
+    "prompt": "What does the acronym 'CPU' stand for?",
+    "choices": [
+      "Computer Power Unit",
+      "Core Program Utility",
+      "Control Path Unit",
+      "Central Processing Unit"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Early CPUs filled entire rooms with vacuum tubes before microprocessors shrank them onto a single silicon chip.",
+    "enabled": true,
+    "id": "tec-008"
+  },
+  {
+    "category": "Tech & Innovation",
+    "prompt": "Which British computer scientist invented the World Wide Web in 1989?",
+    "choices": [
+      "Vint Cerf",
+      "Tim Berners-Lee",
+      "Alan Kay",
+      "Robert Kahn"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Berners-Lee proposed the Web at CERN to help researchers share hyperlinked documents effortlessly.",
+    "enabled": true,
+    "id": "tec-009"
+  },
+  {
+    "category": "Tech & Innovation",
+    "prompt": "What does 'DNS' stand for in internet networking?",
+    "choices": [
+      "Digital Node Switch",
+      "Data Network Service",
+      "Domain Name System",
+      "Dynamic Naming Server"
+    ],
+    "correct_index": 2,
+    "fun_fact": "DNS acts as the internet's phonebook, translating human-friendly domain names into numeric IP addresses.",
+    "enabled": true,
+    "id": "tec-010"
+  },
+  {
+    "category": "Tech & Innovation",
+    "prompt": "Which open-source operating system kernel did Linus Torvalds first announce in 1991?",
+    "choices": [
+      "Solaris",
+      "Linux",
+      "BSD",
+      "ReactOS"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Linus famously described Linux as 'just a hobby, won't be big and professional' — today it powers most of the cloud.",
+    "enabled": true,
+    "id": "tec-011"
+  },
+  {
+    "category": "Tech & Innovation",
+    "prompt": "Which version control system did Linus Torvalds create in 2005 for Linux kernel development?",
+    "choices": [
+      "Subversion",
+      "CVS",
+      "Git",
+      "Mercurial"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Git was built in just a few weeks to be distributed, blazingly fast, and tamper-evident via cryptographic hashes.",
+    "enabled": true,
+    "id": "tec-012"
+  },
+  {
+    "category": "Tech & Innovation",
+    "prompt": "What is the base-16 number system widely used by programmers for colors and memory addresses?",
+    "choices": [
+      "Duodecimal",
+      "Hexadecimal",
+      "Octal",
+      "Binary"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Each hex digit encodes exactly 4 bits, so two hex digits cleanly represent one full byte (00 to FF).",
+    "enabled": true,
+    "id": "tec-013"
+  },
+  {
+    "category": "Tech & Innovation",
+    "prompt": "Which short-range wireless standard is named after a 10th-century Danish king?",
+    "choices": [
+      "Bluetooth",
+      "Wi-Fi",
+      "NFC",
+      "Zigbee"
+    ],
+    "correct_index": 0,
+    "fun_fact": "King Harald 'Bluetooth' Gormsson united Scandinavian tribes, inspiring the tech that unites devices wirelessly.",
+    "enabled": true,
+    "id": "tec-014"
+  },
+  {
+    "category": "Tech & Innovation",
+    "prompt": "In databases, what does the 'S' in SQL stand for?",
+    "choices": [
+      "Sequential",
+      "Structured",
+      "System",
+      "Scalable"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Structured Query Language grew out of Edgar Codd's relational database model at IBM in the 1970s.",
+    "enabled": true,
+    "id": "tec-015"
+  },
+  {
+    "category": "Tech & Innovation",
+    "prompt": "Which containerization platform popularized shipping apps with their dependencies in 2013?",
+    "choices": [
+      "Xen",
+      "Vagrant",
+      "Puppet",
+      "Docker"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Docker's whale-and-containers logo borrows the shipping-container metaphor for standardized software packaging.",
+    "enabled": true,
+    "id": "tec-016"
+  },
+  {
+    "category": "Tech & Innovation",
+    "prompt": "What does 'API' stand for in software engineering?",
+    "choices": [
+      "Automated Process Integration",
+      "Advanced Packet Interpreter",
+      "Applied Protocol Index",
+      "Application Programming Interface"
+    ],
+    "correct_index": 3,
+    "fun_fact": "APIs define clear contracts that let separate software systems communicate safely without exposing internal code.",
+    "enabled": true,
+    "id": "tec-017"
+  },
+  {
+    "category": "Tech & Innovation",
+    "prompt": "Who led the MIT team that wrote the onboard flight software for the Apollo 11 Moon landing?",
+    "choices": [
+      "Margaret Hamilton",
+      "Mary Jackson",
+      "Dorothy Vaughan",
+      "Katherine Johnson"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Margaret Hamilton's team coined the term 'software engineering' and built priority displays that saved the lunar landing.",
+    "enabled": true,
+    "id": "tec-018"
+  },
+  {
+    "category": "Tech & Innovation",
+    "prompt": "Which standard email protocol is primarily used to *send* outgoing mail?",
+    "choices": [
+      "POP3",
+      "SMTP",
+      "SSH",
+      "IMAP"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Simple Mail Transfer Protocol (SMTP) handles sending mail, while IMAP and POP3 handle retrieving it.",
+    "enabled": true,
+    "id": "tec-019"
+  },
+  {
+    "category": "Tech & Innovation",
+    "prompt": "What keyboard layout, patented in 1874, is still the standard on most English computers?",
+    "choices": [
+      "AZERTY",
+      "Colemak",
+      "Dvorak",
+      "QWERTY"
+    ],
+    "correct_index": 3,
+    "fun_fact": "QWERTY spaced apart common letter pairs so mechanical typewriter hammers would jam less often.",
+    "enabled": true,
+    "id": "tec-020"
+  },
+  {
+    "category": "Food & Drink",
+    "prompt": "Which spice is derived from the dried stigmas of a crocus flower and is the world's most expensive by weight?",
+    "choices": [
+      "Star anise",
+      "Vanilla",
+      "Cardamom",
+      "Saffron"
+    ],
+    "correct_index": 3,
+    "fun_fact": "It takes roughly 75,000 saffron crocus flowers harvested by hand to produce a single pound of spice.",
+    "enabled": true,
+    "id": "fod-001"
+  },
+  {
+    "category": "Food & Drink",
+    "prompt": "What is the main ingredient in traditional Japanese miso paste?",
+    "choices": [
+      "Seaweed",
+      "Roasted sesame",
+      "Glutinous rice vinegar",
+      "Fermented soybeans"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Soybeans are fermented with salt and koji mold (Aspergillus oryzae) anywhere from weeks to several years.",
+    "enabled": true,
+    "id": "fod-002"
+  },
+  {
+    "category": "Food & Drink",
+    "prompt": "Which country is widely credited with inventing French fries despite the name?",
+    "choices": [
+      "Switzerland",
+      "France",
+      "Belgium",
+      "Netherlands"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Belgian historians trace double-fried potatoes back to the Meuse Valley, where locals fried potatoes when rivers froze.",
+    "enabled": true,
+    "id": "fod-003"
+  },
+  {
+    "category": "Food & Drink",
+    "prompt": "What type of nut is traditionally used to make Italian pesto alla Genovese?",
+    "choices": [
+      "Almonds",
+      "Walnuts",
+      "Pine nuts",
+      "Pistachios"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Classic Genovese pesto combines sweet basil, pine nuts, garlic, Parmigiano-Reggiano, Pecorino, olive oil, and coarse salt.",
+    "enabled": true,
+    "id": "fod-004"
+  },
+  {
+    "category": "Food & Drink",
+    "prompt": "Which chemical compound is responsible for the spicy heat of chili peppers?",
+    "choices": [
+      "Menthol",
+      "Vanillin",
+      "Capsaicin",
+      "Piperine"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Capsaicin tricks heat receptors on your tongue into signaling burning pain — dairy casein helps wash it away.",
+    "enabled": true,
+    "id": "fod-005"
+  },
+  {
+    "category": "Food & Drink",
+    "prompt": "What is the primary grain used to brew traditional Japanese sake?",
+    "choices": [
+      "Wheat",
+      "Barley",
+      "Rice",
+      "Buckwheat"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Brewers polish away the outer hull of specialty sake rice to expose its pure starch core before fermenting.",
+    "enabled": true,
+    "id": "fod-006"
+  },
+  {
+    "category": "Food & Drink",
+    "prompt": "Which fruit is famously called the 'king of fruits' in Southeast Asia and known for its pungent odor?",
+    "choices": [
+      "Rambutan",
+      "Durian",
+      "Lychee",
+      "Jackfruit"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Durian's smell is so potent that many hotels and public transit systems in Southeast Asia ban it indoors.",
+    "enabled": true,
+    "id": "fod-007"
+  },
+  {
+    "category": "Food & Drink",
+    "prompt": "In baking, which reaction browns toast and gives seared steak its savory crust?",
+    "choices": [
+      "Maillard reaction",
+      "Emulsification",
+      "Fermentation",
+      "Saponification"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Discovered by Louis-Camille Maillard in 1912, it occurs when amino acids react with reducing sugars under heat.",
+    "enabled": true,
+    "id": "fod-008"
+  },
+  {
+    "category": "Food & Drink",
+    "prompt": "Which cheese is traditionally layered into Italian tiramisu?",
+    "choices": [
+      "Mascarpone",
+      "Fontina",
+      "Gorgonzola",
+      "Ricotta"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Mascarpone is a rich triple-cream fresh cheese originally made in the Lombardy region of northern Italy.",
+    "enabled": true,
+    "id": "fod-009"
+  },
+  {
+    "category": "Food & Drink",
+    "prompt": "What is the name of the scale used to measure the spiciness of chili peppers?",
+    "choices": [
+      "Brix scale",
+      "Richter scale",
+      "Beaufort scale",
+      "Scoville scale"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Pharmacist Wilbur Scoville invented the test in 1912 by diluting pepper extracts until testers stopped tasting heat.",
+    "enabled": true,
+    "id": "fod-010"
+  },
+  {
+    "category": "Food & Drink",
+    "prompt": "Which tea variety is shade-grown and stone-ground into a vibrant green powder?",
+    "choices": [
+      "Matcha",
+      "Darjeeling",
+      "Oolong",
+      "Pu-erh"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Because you whisk and drink the whole powdered leaf, matcha delivers more caffeine and antioxidants than steeped green tea.",
+    "enabled": true,
+    "id": "fod-011"
+  },
+  {
+    "category": "Food & Drink",
+    "prompt": "Which Mexican dish features a mashed avocado base typically mixed with lime, salt, and cilantro?",
+    "choices": [
+      "Guacamole",
+      "Pico de gallo",
+      "Mole poblano",
+      "Salsa verde"
+    ],
+    "correct_index": 0,
+    "fun_fact": "The word guacamole comes from the Nahuatl term 'āhuacamolli,' literally translating to 'avocado sauce.'",
+    "enabled": true,
+    "id": "fod-012"
+  },
+  {
+    "category": "Food & Drink",
+    "prompt": "What is the sole edible food produced by insects that famously resists spoiling indefinitely when sealed?",
+    "choices": [
+      "Honey",
+      "Maple syrup",
+      "Molasses",
+      "Agave nectar"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Low moisture, high acidity, and trace hydrogen peroxide make sealed honey practically hostile to bacteria.",
+    "enabled": true,
+    "id": "fod-013"
+  },
+  {
+    "category": "Food & Drink",
+    "prompt": "Which classic French cooking technique means 'under vacuum' in a temperature-controlled water bath?",
+    "choices": [
+      "Julienne",
+      "Flambé",
+      "Braising",
+      "Sous-vide"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Sous-vide cooks food edge-to-edge at the exact target temperature without risking an overcooked exterior.",
+    "enabled": true,
+    "id": "fod-014"
+  },
+  {
+    "category": "Food & Drink",
+    "prompt": "Which pasta name translates literally to 'little worms' in Italian?",
+    "choices": [
+      "Farfalle",
+      "Vermicelli",
+      "Orecchiette",
+      "Rigatoni"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Italian pasta names are delightfully descriptive: farfalle means 'butterflies' and orecchiette means 'little ears.'",
+    "enabled": true,
+    "id": "fod-015"
+  },
+  {
+    "category": "Food & Drink",
+    "prompt": "What type of bean is used to make authentic hummus?",
+    "choices": [
+      "Cannellini bean",
+      "Chickpea",
+      "Black bean",
+      "Mung bean"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Also known as garbanzo beans, chickpeas are blended with tahini (sesame paste), lemon juice, garlic, and olive oil.",
+    "enabled": true,
+    "id": "fod-016"
+  },
+  {
+    "category": "Food & Drink",
+    "prompt": "Which citrus fruit gives Earl Grey tea its signature floral aroma?",
+    "choices": [
+      "Yuzu",
+      "Bergamot",
+      "Key lime",
+      "Blood orange"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Most bergamot oranges used for essential oil are grown along a narrow coastal strip of Calabria, Italy.",
+    "enabled": true,
+    "id": "fod-017"
+  },
+  {
+    "category": "Food & Drink",
+    "prompt": "In which country did the croissant's crescent-shaped pastry ancestor, the kipferl, originate?",
+    "choices": [
+      "Austria",
+      "Belgium",
+      "France",
+      "Denmark"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Austrian bakers brought the kipferl to Paris in the 1830s, where French chefs turned it into flaky laminated puff pastry.",
+    "enabled": true,
+    "id": "fod-018"
+  },
+  {
+    "category": "Food & Drink",
+    "prompt": "What distinguishes a 'hard-boiled' egg yolk turning slightly greenish on the outside?",
+    "choices": [
+      "Stale eggs",
+      "Iron sulfide reaction",
+      "Excess vitamin D",
+      "Over-salting"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Overheating causes sulfur in the white to react with iron in the yolk; an ice bath stops the reaction immediately.",
+    "enabled": true,
+    "id": "fod-019"
+  },
+  {
+    "category": "Food & Drink",
+    "prompt": "Which country produces the most coffee beans globally?",
+    "choices": [
+      "Brazil",
+      "Vietnam",
+      "Ethiopia",
+      "Colombia"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Brazil has been the world's top coffee producer for over 150 years, supplying roughly a third of global output.",
+    "enabled": true,
+    "id": "fod-020"
+  },
+  {
+    "category": "Sports & Games",
+    "prompt": "How many players from one team are on the field during a regulation soccer (football) match?",
+    "choices": [
+      "10",
+      "12",
+      "11",
+      "9"
+    ],
+    "correct_index": 2,
+    "fun_fact": "That total includes the goalkeeper; dropping below 7 players due to send-offs ends the match immediately.",
+    "enabled": true,
+    "id": "spt-001"
+  },
+  {
+    "category": "Sports & Games",
+    "prompt": "In bowling, what is it called when a player rolls three consecutive strikes?",
+    "choices": [
+      "Hat trick",
+      "Deuce",
+      "Eagle",
+      "Turkey"
+    ],
+    "correct_index": 3,
+    "fun_fact": "The nickname dates back to late-19th-century holiday tournaments that awarded a live turkey for three strikes in a row.",
+    "enabled": true,
+    "id": "spt-002"
+  },
+  {
+    "category": "Sports & Games",
+    "prompt": "Which city hosted the first modern Summer Olympic Games in 1896?",
+    "choices": [
+      "Rome",
+      "Athens",
+      "London",
+      "Paris"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Around 241 athletes from 14 nations competed in 43 events at the inaugural modern Games.",
+    "enabled": true,
+    "id": "spt-003"
+  },
+  {
+    "category": "Sports & Games",
+    "prompt": "In golf, what term describes completing a hole in two strokes under par?",
+    "choices": [
+      "Birdie",
+      "Bogey",
+      "Albatross",
+      "Eagle"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Golf's bird-themed scoring grew out of 1899 American slang calling a great shot a 'bird' — two under became an 'eagle.'",
+    "enabled": true,
+    "id": "spt-004"
+  },
+  {
+    "category": "Sports & Games",
+    "prompt": "What is the regulation height of an NBA and FIBA basketball hoop rim from the floor?",
+    "choices": [
+      "10 feet",
+      "12 feet",
+      "9 feet",
+      "11 feet"
+    ],
+    "correct_index": 0,
+    "fun_fact": "James Naismith nailed the first peach baskets to a 10-foot gymnasium balcony in 1891 — the height never changed.",
+    "enabled": true,
+    "id": "spt-005"
+  },
+  {
+    "category": "Sports & Games",
+    "prompt": "Which tennis Grand Slam tournament is played on grass courts?",
+    "choices": [
+      "Wimbledon",
+      "US Open",
+      "French Open",
+      "Australian Open"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Wimbledon's perennial ryegrass courts are trimmed to an exact 8 millimeters during tournament play.",
+    "enabled": true,
+    "id": "spt-006"
+  },
+  {
+    "category": "Sports & Games",
+    "prompt": "How many rings appear on the Olympic flag?",
+    "choices": [
+      "7",
+      "6",
+      "5",
+      "4"
+    ],
+    "correct_index": 2,
+    "fun_fact": "The five interlocked rings symbolize the union of the five inhabited continents and the meeting of athletes worldwide.",
+    "enabled": true,
+    "id": "spt-007"
+  },
+  {
+    "category": "Sports & Games",
+    "prompt": "In American football, how many points is a safety worth?",
+    "choices": [
+      "2",
+      "1",
+      "4",
+      "3"
+    ],
+    "correct_index": 0,
+    "fun_fact": "A safety awards 2 points to the defense plus possession via a free kick from the 20-yard line.",
+    "enabled": true,
+    "id": "spt-008"
+  },
+  {
+    "category": "Sports & Games",
+    "prompt": "Which country has won the most FIFA Men's World Cup titles?",
+    "choices": [
+      "Argentina",
+      "Italy",
+      "Germany",
+      "Brazil"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Brazil has lifted the trophy five times: 1958, 1962, 1970, 1994, and 2002.",
+    "enabled": true,
+    "id": "spt-009"
+  },
+  {
+    "category": "Sports & Games",
+    "prompt": "In baseball, how many stitches are on a standard Major League ball?",
+    "choices": [
+      "124",
+      "88",
+      "140",
+      "108"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Every MLB baseball is still hand-stitched in Costa Rica with 108 double stitches of red waxed cotton thread.",
+    "enabled": true,
+    "id": "spt-010"
+  },
+  {
+    "category": "Sports & Games",
+    "prompt": "Which annual cycling race awards the famous yellow jersey (maillot jaune) to its overall leader?",
+    "choices": [
+      "Vuelta a España",
+      "Giro d'Italia",
+      "Paris-Roubaix",
+      "Tour de France"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Yellow was originally chosen in 1919 to match the distinctive yellow paper stock of sponsor newspaper L'Auto.",
+    "enabled": true,
+    "id": "spt-011"
+  },
+  {
+    "category": "Sports & Games",
+    "prompt": "In curling, what do players slide down the ice sheet toward the circular target?",
+    "choices": [
+      "Marble sphere",
+      "Steel disc",
+      "Brass puck",
+      "Granite stone"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Most Olympic curling stones are carved from rare blue hone granite quarried on Scotland's Ailsa Craig island.",
+    "enabled": true,
+    "id": "spt-012"
+  },
+  {
+    "category": "Sports & Games",
+    "prompt": "How long is a standard marathon race in miles (rounded to one decimal)?",
+    "choices": [
+      "25.0 miles",
+      "26.2 miles",
+      "24.5 miles",
+      "27.8 miles"
+    ],
+    "correct_index": 1,
+    "fun_fact": "The quirky 26.2-mile (42.195 km) distance was fixed at the 1908 London Olympics so the race finished right in front of the royal box.",
+    "enabled": true,
+    "id": "spt-013"
+  },
+  {
+    "category": "Sports & Games",
+    "prompt": "In table tennis, how many points win a standard game (assuming at least a 2-point lead)?",
+    "choices": [
+      "11",
+      "25",
+      "21",
+      "15"
+    ],
+    "correct_index": 0,
+    "fun_fact": "The sport switched from 21-point games to 11-point games in 2001 to make matches faster and more suspenseful.",
+    "enabled": true,
+    "id": "spt-014"
+  },
+  {
+    "category": "Sports & Games",
+    "prompt": "Which sport is known as 'the gentleman's game' and uses wickets, bails, and overs?",
+    "choices": [
+      "Croquet",
+      "Cricket",
+      "Polo",
+      "Rugby"
+    ],
+    "correct_index": 1,
+    "fun_fact": "A traditional Test cricket match can stretch across five full days — and still finish in a draw.",
+    "enabled": true,
+    "id": "spt-015"
+  },
+  {
+    "category": "Sports & Games",
+    "prompt": "In ice hockey, what is the maximum number of skaters (excluding the goalie) allowed on the ice per team at full strength?",
+    "choices": [
+      "7",
+      "5",
+      "6",
+      "4"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Three forwards and two defensemen play alongside the goaltender, totaling six players per side.",
+    "enabled": true,
+    "id": "spt-016"
+  },
+  {
+    "category": "Sports & Games",
+    "prompt": "In standard chess, which piece is the only one allowed to jump over other pieces?",
+    "choices": [
+      "Bishop",
+      "Knight",
+      "Queen",
+      "Rook"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Knights move in an L-shape (two squares one direction, one perpendicular) and always land on the opposite color square.",
+    "enabled": true,
+    "id": "spt-017"
+  },
+  {
+    "category": "Sports & Games",
+    "prompt": "Which country invented the sport of badminton in its modern form?",
+    "choices": [
+      "Japan",
+      "India (British India)",
+      "China",
+      "Australia"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Modern rules grew out of the game 'Poona' played by British officers in Pune, India, then named after Badminton House in England.",
+    "enabled": true,
+    "id": "spt-018"
+  },
+  {
+    "category": "Sports & Games",
+    "prompt": "What is the maximum possible break in a standard game of snooker without free balls?",
+    "choices": [
+      "100",
+      "180",
+      "147",
+      "155"
+    ],
+    "correct_index": 2,
+    "fun_fact": "A 147 requires potting all 15 reds paired with 15 blacks, followed by every colored ball in order.",
+    "enabled": true,
+    "id": "spt-019"
+  },
+  {
+    "category": "Sports & Games",
+    "prompt": "In the decathlon, how many track and field events do athletes complete?",
+    "choices": [
+      "12",
+      "10",
+      "8",
+      "7"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Spread over two days, the Olympic decathlon crowns its winner the traditional title of 'World's Greatest Athlete.'",
+    "enabled": true,
+    "id": "spt-020"
+  },
+  {
+    "category": "Nature & Animals",
+    "prompt": "What is the largest living animal on Earth?",
+    "choices": [
+      "African bush elephant",
+      "Colossal squid",
+      "Blue whale",
+      "Whale shark"
+    ],
+    "correct_index": 2,
+    "fun_fact": "A blue whale's tongue alone can weigh as much as an elephant, and its heart is roughly the size of a small car.",
+    "enabled": true,
+    "id": "nat-001"
+  },
+  {
+    "category": "Nature & Animals",
+    "prompt": "How many hearts does an octopus have?",
+    "choices": [
+      "3",
+      "2",
+      "4",
+      "1"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Two hearts pump copper-rich blue blood through the gills while the third circulates it to the rest of the body.",
+    "enabled": true,
+    "id": "nat-002"
+  },
+  {
+    "category": "Nature & Animals",
+    "prompt": "Which bird is capable of flying backward and hovering indefinitely?",
+    "choices": [
+      "Hummingbird",
+      "Falcon",
+      "Swift",
+      "Kingfisher"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Hummingbirds beat their wings in a figure-eight pattern up to 80 times per second to stay suspended mid-air.",
+    "enabled": true,
+    "id": "nat-003"
+  },
+  {
+    "category": "Nature & Animals",
+    "prompt": "What is a group of crows famously called?",
+    "choices": [
+      "A parliament",
+      "A pride",
+      "A murder",
+      "A pod"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Crows are remarkably intelligent corvids capable of recognizing individual human faces and crafting simple tools.",
+    "enabled": true,
+    "id": "nat-004"
+  },
+  {
+    "category": "Nature & Animals",
+    "prompt": "Which mammal is capable of true sustained flight?",
+    "choices": [
+      "Sugar glider",
+      "Colugo",
+      "Bat",
+      "Flying squirrel"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Other 'flying' mammals only glide on skin membranes; bats actively flap elongated wing-fingers just like birds.",
+    "enabled": true,
+    "id": "nat-005"
+  },
+  {
+    "category": "Nature & Animals",
+    "prompt": "What is the tallest species of tree in the world?",
+    "choices": [
+      "Douglas fir",
+      "Coast redwood",
+      "Giant sequoia",
+      "Baobab"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Hyperion, a coast redwood in California, towers over 115 meters (380 feet) above the forest floor.",
+    "enabled": true,
+    "id": "nat-006"
+  },
+  {
+    "category": "Nature & Animals",
+    "prompt": "Which animal has the longest neck relative to its body and typically the same number of neck vertebrae as a human?",
+    "choices": [
+      "Ostrich",
+      "Camel",
+      "Swan",
+      "Giraffe"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Despite stretching up to 6 feet long, a giraffe's neck contains just 7 cervical vertebrae — each about 10 inches tall.",
+    "enabled": true,
+    "id": "nat-007"
+  },
+  {
+    "category": "Nature & Animals",
+    "prompt": "Which marine mammal sleeps floating on its back while holding hands with a partner to avoid drifting apart?",
+    "choices": [
+      "Walrus",
+      "Harbor seal",
+      "Manatee",
+      "Sea otter"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Sea otters also wrap themselves in giant kelp fronds like natural anchors while napping.",
+    "enabled": true,
+    "id": "nat-008"
+  },
+  {
+    "category": "Nature & Animals",
+    "prompt": "What is the fastest land animal over short distances?",
+    "choices": [
+      "Lion",
+      "Cheetah",
+      "Springbok",
+      "Pronghorn antelope"
+    ],
+    "correct_index": 1,
+    "fun_fact": "A cheetah can accelerate from 0 to 60 mph in about 3 seconds, faster than many sports cars.",
+    "enabled": true,
+    "id": "nat-009"
+  },
+  {
+    "category": "Nature & Animals",
+    "prompt": "Which reptile can change skin color rapidly using specialized cells called chromatophores?",
+    "choices": [
+      "Gila monster",
+      "Komodo dragon",
+      "Chameleon",
+      "Alligator"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Chameleons primarily shift color to regulate body temperature and communicate mood, not solely for camouflage.",
+    "enabled": true,
+    "id": "nat-010"
+  },
+  {
+    "category": "Nature & Animals",
+    "prompt": "Which insect undergoes a complete metamorphosis inside a chrysalis?",
+    "choices": [
+      "Cockroach",
+      "Grasshopper",
+      "Dragonfly",
+      "Butterfly"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Inside the chrysalis, caterpillar tissue dissolves into a nutrient soup before reorganizing into wings and legs.",
+    "enabled": true,
+    "id": "nat-011"
+  },
+  {
+    "category": "Nature & Animals",
+    "prompt": "Which continent has no native ant species except tiny introduced stowaways?",
+    "choices": [
+      "South America",
+      "Antarctica",
+      "Australia",
+      "Europe"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Ants thrive on every continent except Antarctica, Greenland, and a handful of remote islands.",
+    "enabled": true,
+    "id": "nat-012"
+  },
+  {
+    "category": "Nature & Animals",
+    "prompt": "What is the unique fingerprint-like feature used to identify individual humpback whales?",
+    "choices": [
+      "Blowhole shape",
+      "Tail fluke markings",
+      "Eye color",
+      "Dorsal fin holes"
+    ],
+    "correct_index": 1,
+    "fun_fact": "The underside pattern of black-and-white pigment and trailing notches on a humpback's fluke is distinct to each whale.",
+    "enabled": true,
+    "id": "nat-013"
+  },
+  {
+    "category": "Nature & Animals",
+    "prompt": "Which egg-laying mammal native to Australia is famously duck-billed and beaver-tailed?",
+    "choices": [
+      "Quokka",
+      "Platypus",
+      "Echidna",
+      "Wombat"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Male platypuses are also one of the very few venomous mammals, sporting venomous spurs on their hind ankles.",
+    "enabled": true,
+    "id": "nat-014"
+  },
+  {
+    "category": "Nature & Animals",
+    "prompt": "What process do green plants use to convert sunlight, water, and CO2 into glucose and oxygen?",
+    "choices": [
+      "Cellular respiration",
+      "Osmosis",
+      "Photosynthesis",
+      "Transpiration"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Chlorophyll absorbs red and blue light most strongly, reflecting the green wavelengths we see in leaves.",
+    "enabled": true,
+    "id": "nat-015"
+  },
+  {
+    "category": "Nature & Animals",
+    "prompt": "Which bird lays the largest egg of any living species?",
+    "choices": [
+      "Emu",
+      "Golden eagle",
+      "Ostrich",
+      "Albatross"
+    ],
+    "correct_index": 2,
+    "fun_fact": "An ostrich egg weighs around 3 pounds — roughly equal to two dozen chicken eggs — yet is the smallest relative to adult size.",
+    "enabled": true,
+    "id": "nat-016"
+  },
+  {
+    "category": "Nature & Animals",
+    "prompt": "What is the world's largest coral reef system?",
+    "choices": [
+      "Florida Reef",
+      "Red Sea Coral Reef",
+      "Great Barrier Reef",
+      "Belize Barrier Reef"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Stretching over 2,300 kilometers off Queensland, Australia, the Great Barrier Reef is visible from space.",
+    "enabled": true,
+    "id": "nat-017"
+  },
+  {
+    "category": "Nature & Animals",
+    "prompt": "Which animal's stripes are as unique to each individual as human fingerprints?",
+    "choices": [
+      "Numbat",
+      "Tapir",
+      "Zebra",
+      "Okapi"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Studies suggest zebra stripes also help deter biting flies by confusing their visual landing patterns.",
+    "enabled": true,
+    "id": "nat-018"
+  },
+  {
+    "category": "Nature & Animals",
+    "prompt": "What is a baby kangaroo called?",
+    "choices": [
+      "Kit",
+      "Joey",
+      "Pup",
+      "Calf"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Newborn joeys are roughly the size of a jellybean when they climb into their mother's pouch to continue growing.",
+    "enabled": true,
+    "id": "nat-019"
+  },
+  {
+    "category": "Nature & Animals",
+    "prompt": "Which tree species produces acorns?",
+    "choices": [
+      "Birch",
+      "Oak",
+      "Willow",
+      "Maple"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Squirrels forget a portion of the acorns they bury each autumn, unintentionally planting millions of oak trees.",
+    "enabled": true,
+    "id": "nat-020"
+  },
+  {
+    "category": "Arts & Literature",
+    "prompt": "Who painted the ceiling of the Sistine Chapel in Vatican City?",
+    "choices": [
+      "Raphael",
+      "Michelangelo",
+      "Caravaggio",
+      "Leonardo da Vinci"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Michelangelo painted the frescoes mostly standing on scaffolding over four years (1508–1512), not lying on his back.",
+    "enabled": true,
+    "id": "art-001"
+  },
+  {
+    "category": "Arts & Literature",
+    "prompt": "Which novel by Mary Shelley is subtitled 'The Modern Prometheus'?",
+    "choices": [
+      "Jane Eyre",
+      "Frankenstein",
+      "Dracula",
+      "Wuthering Heights"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Shelley began writing Frankenstein at age 18 during a stormy 1816 summer beside Lake Geneva.",
+    "enabled": true,
+    "id": "art-002"
+  },
+  {
+    "category": "Arts & Literature",
+    "prompt": "Who painted 'The Starry Night' in 1889?",
+    "choices": [
+      "Edvard Munch",
+      "Claude Monet",
+      "Vincent van Gogh",
+      "Paul Cézanne"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Van Gogh painted the swirling view from the east-facing window of his asylum room in Saint-Rémy-de-Provence.",
+    "enabled": true,
+    "id": "art-003"
+  },
+  {
+    "category": "Arts & Literature",
+    "prompt": "In William Shakespeare's Romeo and Juliet, which Italian city is the main setting?",
+    "choices": [
+      "Milan",
+      "Florence",
+      "Venice",
+      "Verona"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Verona today hosts a famous tourist balcony nicknamed 'Juliet's Balcony,' added in the 1930s.",
+    "enabled": true,
+    "id": "art-004"
+  },
+  {
+    "category": "Arts & Literature",
+    "prompt": "Which dystopian novel by George Orwell introduced the concept of 'Big Brother'?",
+    "choices": [
+      "Fahrenheit 451",
+      "Animal Farm",
+      "1984",
+      "Brave New World"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Published in 1949, Orwell chose the title 1984 simply by reversing the last two digits of 1948.",
+    "enabled": true,
+    "id": "art-005"
+  },
+  {
+    "category": "Arts & Literature",
+    "prompt": "Which art museum in Paris houses Leonardo da Vinci's Mona Lisa?",
+    "choices": [
+      "The Louvre",
+      "Musée d'Orsay",
+      "Centre Pompidou",
+      "Musée Rodin"
+    ],
+    "correct_index": 0,
+    "fun_fact": "The Mona Lisa only became globally famous after it was stolen from the Louvre in 1911 and recovered two years later.",
+    "enabled": true,
+    "id": "art-006"
+  },
+  {
+    "category": "Arts & Literature",
+    "prompt": "Who wrote the classic American novel 'The Great Gatsby'?",
+    "choices": [
+      "William Faulkner",
+      "F. Scott Fitzgerald",
+      "John Steinbeck",
+      "Ernest Hemingway"
+    ],
+    "correct_index": 1,
+    "fun_fact": "The Great Gatsby sold modestly during Fitzgerald's lifetime and soared in popularity after WWII paperback reprints.",
+    "enabled": true,
+    "id": "art-007"
+  },
+  {
+    "category": "Arts & Literature",
+    "prompt": "Which Spanish surrealist painted melting pocket watches in 'The Persistence of Memory'?",
+    "choices": [
+      "Joan Miró",
+      "Salvador Dalí",
+      "Francisco Goya",
+      "Pablo Picasso"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Dalí painted the masterpiece in 1931 on a surprisingly small canvas — only about 9.5 by 13 inches.",
+    "enabled": true,
+    "id": "art-008"
+  },
+  {
+    "category": "Arts & Literature",
+    "prompt": "Who is the author of 'Pride and Prejudice'?",
+    "choices": [
+      "George Eliot",
+      "Charlotte Brontë",
+      "Louisa May Alcott",
+      "Jane Austen"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Jane Austen originally drafted the story under the title 'First Impressions' before publishing it in 1813.",
+    "enabled": true,
+    "id": "art-009"
+  },
+  {
+    "category": "Arts & Literature",
+    "prompt": "In Moby-Dick, what is the name of Captain Ahab's whaling ship?",
+    "choices": [
+      "Beagle",
+      "Nautilus",
+      "Hispaniola",
+      "Pequod"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Herman Melville named the Pequod after the Algonquian Pequot people of New England.",
+    "enabled": true,
+    "id": "art-010"
+  },
+  {
+    "category": "Arts & Literature",
+    "prompt": "Which Japanese art form uses folded paper to create sculptures without cutting or gluing?",
+    "choices": [
+      "Origami",
+      "Kintsugi",
+      "Ikebana",
+      "Ukiyo-e"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Origami principles now inspire real-world engineering, from folding car airbags to spacecraft solar arrays.",
+    "enabled": true,
+    "id": "art-011"
+  },
+  {
+    "category": "Arts & Literature",
+    "prompt": "Who wrote the epic poem 'The Odyssey'?",
+    "choices": [
+      "Virgil",
+      "Sophocles",
+      "Euripides",
+      "Homer"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Composed in ancient Greek oral tradition, The Odyssey recounts Odysseus' ten-year journey home after the Trojan War.",
+    "enabled": true,
+    "id": "art-012"
+  },
+  {
+    "category": "Arts & Literature",
+    "prompt": "What are the three primary colors in traditional subtractive paint mixing?",
+    "choices": [
+      "Orange, green, violet",
+      "Red, green, blue",
+      "Red, yellow, blue",
+      "Cyan, green, yellow"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Modern color printing uses the refined subtractive trio cyan, magenta, and yellow (plus black key ink).",
+    "enabled": true,
+    "id": "art-013"
+  },
+  {
+    "category": "Arts & Literature",
+    "prompt": "Which Norwegian painter created the iconic expressionist work 'The Scream'?",
+    "choices": [
+      "Edvard Munch",
+      "Gustav Klimt",
+      "Wassily Kandinsky",
+      "Frida Kahlo"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Munch painted four versions of The Scream between 1893 and 1910 while grappling with intense anxiety.",
+    "enabled": true,
+    "id": "art-014"
+  },
+  {
+    "category": "Arts & Literature",
+    "prompt": "Who authored 'To Kill a Mockingbird'?",
+    "choices": [
+      "Maya Angelou",
+      "Harper Lee",
+      "Toni Morrison",
+      "Flannery O'Connor"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Harper Lee based the character Dill loosely on her childhood friend and neighbor, writer Truman Capote.",
+    "enabled": true,
+    "id": "art-015"
+  },
+  {
+    "category": "Arts & Literature",
+    "prompt": "Which Dutch artist is famous for painting 'Girl with a Pearl Earring'?",
+    "choices": [
+      "Johannes Vermeer",
+      "Rembrandt",
+      "Piet Mondrian",
+      "Frans Hals"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Painted around 1665, it isn't a formal portrait of a real sitter — it's a 'tronie,' an idealized character study.",
+    "enabled": true,
+    "id": "art-016"
+  },
+  {
+    "category": "Arts & Literature",
+    "prompt": "How many lines make up a traditional Shakespearean sonnet?",
+    "choices": [
+      "12",
+      "18",
+      "16",
+      "14"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Shakespearean sonnets follow iambic pentameter with the rhyme scheme ABAB CDCD EFEF GG.",
+    "enabled": true,
+    "id": "art-017"
+  },
+  {
+    "category": "Arts & Literature",
+    "prompt": "Which famous bronze sculpture by Auguste Rodin shows a seated man resting his chin on his hand?",
+    "choices": [
+      "The Thinker",
+      "The Discus Thrower",
+      "David",
+      "The Kiss"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Originally titled 'The Poet,' The Thinker was designed to crown Rodin's massive doorway sculpture, The Gates of Hell.",
+    "enabled": true,
+    "id": "art-018"
+  },
+  {
+    "category": "Arts & Literature",
+    "prompt": "Which detective novel writer created both Hercule Poirot and Miss Marple?",
+    "choices": [
+      "G. K. Chesterton",
+      "Dorothy L. Sayers",
+      "Agatha Christie",
+      "Arthur Conan Doyle"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Agatha Christie is the best-selling fiction novelist of all time, with over two billion copies sold worldwide.",
+    "enabled": true,
+    "id": "art-019"
+  },
+  {
+    "category": "Arts & Literature",
+    "prompt": "Which epic novel by Leo Tolstoy follows Russian aristocrats during Napoleon's invasion?",
+    "choices": [
+      "The Brothers Karamazov",
+      "Doctor Zhivago",
+      "War and Peace",
+      "Crime and Punishment"
+    ],
+    "correct_index": 2,
+    "fun_fact": "War and Peace stretches past 1,200 pages and blends sweeping family drama with philosophical essays on history.",
+    "enabled": true,
+    "id": "art-020"
+  },
+  {
+    "category": "Music & Audio",
+    "prompt": "How many keys are on a standard modern grand piano?",
+    "choices": [
+      "82",
+      "96",
+      "88",
+      "76"
+    ],
+    "correct_index": 2,
+    "fun_fact": "A standard 88-key piano has 52 white keys and 36 black keys, spanning over seven octaves.",
+    "enabled": true,
+    "id": "mus-001"
+  },
+  {
+    "category": "Music & Audio",
+    "prompt": "Which band released the landmark 1973 album 'The Dark Side of the Moon'?",
+    "choices": [
+      "Led Zeppelin",
+      "Queen",
+      "The Who",
+      "Pink Floyd"
+    ],
+    "correct_index": 3,
+    "fun_fact": "The album spent more than 900 total weeks on the Billboard 200 chart — one of the longest runs in history.",
+    "enabled": true,
+    "id": "mus-002"
+  },
+  {
+    "category": "Music & Audio",
+    "prompt": "In music notation, what does the Italian term 'forte' (f) instruct a musician to do?",
+    "choices": [
+      "Play loudly",
+      "Play softly",
+      "Play slowly",
+      "Hold the note"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Piano means 'soft' and forte means 'loud' — which is why the instrument was originally called the pianoforte.",
+    "enabled": true,
+    "id": "mus-003"
+  },
+  {
+    "category": "Music & Audio",
+    "prompt": "Which city is famously known as the birthplace of jazz?",
+    "choices": [
+      "Kansas City",
+      "New Orleans",
+      "Chicago",
+      "Memphis"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Early 20th-century New Orleans blended ragtime, blues, brass bands, and Afro-Caribbean rhythms into jazz.",
+    "enabled": true,
+    "id": "mus-004"
+  },
+  {
+    "category": "Music & Audio",
+    "prompt": "Which classical composer wrote his Ninth Symphony while completely deaf?",
+    "choices": [
+      "Bach",
+      "Mozart",
+      "Beethoven",
+      "Chopin"
+    ],
+    "correct_index": 2,
+    "fun_fact": "At the 1824 premiere, a soloist reportedly had to turn Beethoven around so he could see the audience applauding.",
+    "enabled": true,
+    "id": "mus-005"
+  },
+  {
+    "category": "Music & Audio",
+    "prompt": "What are the standard tuning notes (from lowest pitch to highest) of a 6-string guitar?",
+    "choices": [
+      "C-G-D-A-E-B",
+      "E-A-D-F#-B-E",
+      "D-A-D-G-B-E",
+      "E-A-D-G-B-E"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Players often remember it with mnemonics like 'Eddie Ate Dynamite, Good Bye Eddie.'",
+    "enabled": true,
+    "id": "mus-006"
+  },
+  {
+    "category": "Music & Audio",
+    "prompt": "Which electronic instrument is played without physical contact by moving hands near two antennas?",
+    "choices": [
+      "Synthesizer",
+      "Theremin",
+      "Sampler",
+      "Ondes Martenot"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Invented by Leon Theremin in 1920, it gave classic sci-fi films their eerie hovering sound effects.",
+    "enabled": true,
+    "id": "mus-007"
+  },
+  {
+    "category": "Music & Audio",
+    "prompt": "Which unit is used to measure the frequency (pitch cycles per second) of a sound wave?",
+    "choices": [
+      "Watt",
+      "Ohm",
+      "Hertz",
+      "Decibel"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Modern orchestras typically tune concert A above middle C to exactly 440 Hertz (440 vibrations per second).",
+    "enabled": true,
+    "id": "mus-008"
+  },
+  {
+    "category": "Music & Audio",
+    "prompt": "Which British rock group recorded 'Bohemian Rhapsody' in 1975?",
+    "choices": [
+      "Queen",
+      "Genesis",
+      "The Beatles",
+      "Fleetwood Mac"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Written by Freddie Mercury, the six-minute suite has no chorus yet became a global chart-topper twice.",
+    "enabled": true,
+    "id": "mus-009"
+  },
+  {
+    "category": "Music & Audio",
+    "prompt": "How many beats are in a measure of standard 4/4 (common) time?",
+    "choices": [
+      "2",
+      "4",
+      "6",
+      "3"
+    ],
+    "correct_index": 1,
+    "fun_fact": "The overwhelming majority of pop, rock, hip-hop, and dance tracks are built on 4/4 time.",
+    "enabled": true,
+    "id": "mus-010"
+  },
+  {
+    "category": "Music & Audio",
+    "prompt": "Which instrument family does the saxophone belong to despite being made of brass?",
+    "choices": [
+      "Woodwind",
+      "Strings",
+      "Brass",
+      "Percussion"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Because it produces sound via a vibrating single reed, Adolphe Sax's invention is classified as a woodwind.",
+    "enabled": true,
+    "id": "mus-011"
+  },
+  {
+    "category": "Music & Audio",
+    "prompt": "What does the vinyl record playback speed '33⅓ RPM' stand for?",
+    "choices": [
+      "Revolutions per minute",
+      "Radiations per minute",
+      "Rings per meter",
+      "Ratio per measure"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Columbia Records introduced the 12-inch 33⅓ RPM LP in 1948, allowing full albums instead of 3-minute singles.",
+    "enabled": true,
+    "id": "mus-012"
+  },
+  {
+    "category": "Music & Audio",
+    "prompt": "Who composed 'The Four Seasons' violin concertos in the early 1720s?",
+    "choices": [
+      "Schubert",
+      "Handel",
+      "Brahms",
+      "Vivaldi"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Antonio Vivaldi published accompanying sonnets depicting barking dogs, summer storms, and chattering teeth.",
+    "enabled": true,
+    "id": "mus-013"
+  },
+  {
+    "category": "Music & Audio",
+    "prompt": "Which musical interval spans eight scale notes, doubling the sound wave's frequency?",
+    "choices": [
+      "Seventh",
+      "Third",
+      "Octave",
+      "Fifth"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Moving up one octave doubles frequency (e.g., A4 at 440 Hz becomes A5 at 880 Hz), which ears perceive as the same note higher up.",
+    "enabled": true,
+    "id": "mus-014"
+  },
+  {
+    "category": "Music & Audio",
+    "prompt": "Which American singer is widely known as the 'Queen of Soul'?",
+    "choices": [
+      "Tina Turner",
+      "Diana Ross",
+      "Aretha Franklin",
+      "Whitney Houston"
+    ],
+    "correct_index": 2,
+    "fun_fact": "In 1987, Aretha Franklin became the first woman inducted into the Rock & Roll Hall of Fame.",
+    "enabled": true,
+    "id": "mus-015"
+  },
+  {
+    "category": "Music & Audio",
+    "prompt": "In orchestral strings, which instrument is larger than a viola and smaller than a double bass?",
+    "choices": [
+      "Mandolin",
+      "Violin",
+      "Harp",
+      "Cello"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Full name violoncello, the cello's warm register closely mirrors the range of the human voice.",
+    "enabled": true,
+    "id": "mus-016"
+  },
+  {
+    "category": "Music & Audio",
+    "prompt": "Which iconic 1969 music festival took place on Max Yasgur's dairy farm in New York?",
+    "choices": [
+      "Live Aid",
+      "Woodstock",
+      "Altamont",
+      "Monterey Pop"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Organizers expected around 50,000 attendees; more than 400,000 showed up over three days of music and rain.",
+    "enabled": true,
+    "id": "mus-017"
+  },
+  {
+    "category": "Music & Audio",
+    "prompt": "What is the term for singing music without any instrumental accompaniment?",
+    "choices": [
+      "Arpeggio",
+      "Legato",
+      "Staccato",
+      "A cappella"
+    ],
+    "correct_index": 3,
+    "fun_fact": "In Italian, 'a cappella' literally means 'in the style of the chapel,' referring to traditional choir singing.",
+    "enabled": true,
+    "id": "mus-018"
+  },
+  {
+    "category": "Music & Audio",
+    "prompt": "Which Jamaican music genre pioneered by artists like Bob Marley originated in the late 1960s?",
+    "choices": [
+      "Bossa nova",
+      "Salsa",
+      "Reggae",
+      "Calypso"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Reggae evolved from ska and rocksteady, placing its signature rhythmic accent on the offbeat.",
+    "enabled": true,
+    "id": "mus-019"
+  },
+  {
+    "category": "Music & Audio",
+    "prompt": "How many musicians make up a traditional string quartet?",
+    "choices": [
+      "4",
+      "6",
+      "3",
+      "5"
+    ],
+    "correct_index": 0,
+    "fun_fact": "A classic string quartet pairs two violins, one viola, and one cello.",
+    "enabled": true,
+    "id": "mus-020"
+  },
+  {
+    "category": "Mythology & Folklore",
+    "prompt": "In Greek mythology, who is the god of the sea, earthquakes, and horses?",
+    "choices": [
+      "Poseidon",
+      "Hades",
+      "Ares",
+      "Apollo"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Poseidon's Roman counterpart is Neptune, and his iconic weapon is a three-pronged trident.",
+    "enabled": true,
+    "id": "myt-001"
+  },
+  {
+    "category": "Mythology & Folklore",
+    "prompt": "What is the name of Thor's legendary hammer in Norse mythology?",
+    "choices": [
+      "Stormbreaker",
+      "Gungnir",
+      "Excalibur",
+      "Mjölnir"
+    ],
+    "correct_index": 3,
+    "fun_fact": "In Norse myths, Mjölnir was forged by dwarven brothers with an unusually short handle after Loki distracted them as a fly.",
+    "enabled": true,
+    "id": "myt-002"
+  },
+  {
+    "category": "Mythology & Folklore",
+    "prompt": "Which Egyptian god of embalming and the afterlife is depicted with the head of a jackal?",
+    "choices": [
+      "Anubis",
+      "Thoth",
+      "Ra",
+      "Horus"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Anubis weighed each deceased person's heart against the feather of Ma'at (truth) before granting passage to the afterlife.",
+    "enabled": true,
+    "id": "myt-003"
+  },
+  {
+    "category": "Mythology & Folklore",
+    "prompt": "In Greek myth, which three-headed hound guards the gates of the Underworld?",
+    "choices": [
+      "Hydra",
+      "Chimera",
+      "Cerberus",
+      "Orthrus"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Capturing Cerberus alive without weapons was the final, twelfth labor assigned to Heracles (Hercules).",
+    "enabled": true,
+    "id": "myt-004"
+  },
+  {
+    "category": "Mythology & Folklore",
+    "prompt": "Who flew too close to the Sun on wings made of feathers and wax?",
+    "choices": [
+      "Icarus",
+      "Perseus",
+      "Theseus",
+      "Orpheus"
+    ],
+    "correct_index": 0,
+    "fun_fact": "His father, master craftsman Daedalus, warned Icarus neither to fly too low (dampening feathers) nor too high (melting wax).",
+    "enabled": true,
+    "id": "myt-005"
+  },
+  {
+    "category": "Mythology & Folklore",
+    "prompt": "In Arthurian legend, what is the name of the magical sword drawn from the stone or gifted by the Lady of the Lake?",
+    "choices": [
+      "Joyeuse",
+      "Excalibur",
+      "Durandal",
+      "Gram"
+    ],
+    "correct_index": 1,
+    "fun_fact": "In many retellings, Excalibur's scabbard was even more valuable than the blade — keeping its wearer from losing blood.",
+    "enabled": true,
+    "id": "myt-006"
+  },
+  {
+    "category": "Mythology & Folklore",
+    "prompt": "In Norse mythology, what is the name of the rainbow bridge connecting Earth (Midgard) to Asgard?",
+    "choices": [
+      "Valhalla",
+      "Mimir",
+      "Bifröst",
+      "Yggdrasil"
+    ],
+    "correct_index": 2,
+    "fun_fact": "The watchman god Heimdall stands guard at Bifröst, ready to blow his horn Gjallarhorn at the onset of Ragnarök.",
+    "enabled": true,
+    "id": "myt-007"
+  },
+  {
+    "category": "Mythology & Folklore",
+    "prompt": "Which creature in Greek mythology had the head of a bull and the body of a man?",
+    "choices": [
+      "Cyclops",
+      "Satyr",
+      "Centaur",
+      "Minotaur"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Trapped beneath Crete inside Daedalus' Labyrinth, the Minotaur was eventually defeated by Athenian hero Theseus.",
+    "enabled": true,
+    "id": "myt-008"
+  },
+  {
+    "category": "Mythology & Folklore",
+    "prompt": "Which Greek goddess of wisdom and warfare sprang fully armored from Zeus' forehead?",
+    "choices": [
+      "Athena",
+      "Artemis",
+      "Hera",
+      "Demeter"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Athena's sacred bird is the owl, which is why owls remain a lasting cultural symbol of wisdom.",
+    "enabled": true,
+    "id": "myt-009"
+  },
+  {
+    "category": "Mythology & Folklore",
+    "prompt": "In Japanese Shinto mythology, who is the goddess of the sun?",
+    "choices": [
+      "Susanoo",
+      "Amaterasu",
+      "Tsukuyomi",
+      "Inari"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Japan's imperial family traditionally traces its ancestry back to Amaterasu.",
+    "enabled": true,
+    "id": "myt-010"
+  },
+  {
+    "category": "Mythology & Folklore",
+    "prompt": "Which mythical bird dies in a burst of flames and is reborn from its own ashes?",
+    "choices": [
+      "Harpy",
+      "Roc",
+      "Phoenix",
+      "Griffin"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Stories of a fire-reborn bird appear across ancient Greek, Egyptian, and Persian traditions.",
+    "enabled": true,
+    "id": "myt-011"
+  },
+  {
+    "category": "Mythology & Folklore",
+    "prompt": "In Norse mythology, what is the name of the colossal ash tree that binds the Nine Realms together?",
+    "choices": [
+      "Jörmungandr",
+      "Sleipnir",
+      "Fenrir",
+      "Yggdrasil"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Three deep roots nourish Yggdrasil, and a clever squirrel named Ratatoskr scurries up and down carrying insults between an eagle and a dragon.",
+    "enabled": true,
+    "id": "myt-012"
+  },
+  {
+    "category": "Mythology & Folklore",
+    "prompt": "In Greek myth, who opened a forbidden jar releasing all evils into the world, leaving only Hope inside?",
+    "choices": [
+      "Pandora",
+      "Cassandra",
+      "Psyche",
+      "Medea"
+    ],
+    "correct_index": 0,
+    "fun_fact": "The original Greek word 'pithos' actually meant a large storage jar — a Renaissance mistranslation gave us 'Pandora's box.'",
+    "enabled": true,
+    "id": "myt-013"
+  },
+  {
+    "category": "Mythology & Folklore",
+    "prompt": "Which Scottish folklore monster is rumored to inhabit a deep Highland lake?",
+    "choices": [
+      "Selkie",
+      "Loch Ness Monster",
+      "Banshee",
+      "Kelpie"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Modern sightings surged in 1933 after a new lakeside road made Loch Ness much easier for motorists to view.",
+    "enabled": true,
+    "id": "myt-014"
+  },
+  {
+    "category": "Mythology & Folklore",
+    "prompt": "In Aztec mythology, Quetzalcoatl is famously depicted as what kind of creature?",
+    "choices": [
+      "Feathered serpent",
+      "Jade wolf",
+      "Obsidian eagle",
+      "Golden jaguar"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Quetzalcoatl was revered as a god of wind, learning, and the morning star across Mesoamerica.",
+    "enabled": true,
+    "id": "myt-015"
+  },
+  {
+    "category": "Mythology & Folklore",
+    "prompt": "Who turned to stone anyone who looked directly at her snake-covered head?",
+    "choices": [
+      "Arachne",
+      "Scylla",
+      "Medusa",
+      "Circe"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Perseus outsmarted Medusa by tracking her reflection in his polished bronze shield rather than meeting her gaze.",
+    "enabled": true,
+    "id": "myt-016"
+  },
+  {
+    "category": "Mythology & Folklore",
+    "prompt": "In Irish folklore, what tiny fairy shoemaker hides a pot of gold at the end of a rainbow?",
+    "choices": [
+      "Banshee",
+      "Dullahan",
+      "Púca",
+      "Leprechaun"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Early Irish tales depicted leprechauns wearing red coats long before green became the popular holiday color.",
+    "enabled": true,
+    "id": "myt-017"
+  },
+  {
+    "category": "Mythology & Folklore",
+    "prompt": "In Greek mythology, who was condemned to forever push a boulder up a hill only to watch it roll back down?",
+    "choices": [
+      "Sisyphus",
+      "Atlas",
+      "Tantalus",
+      "Prometheus"
+    ],
+    "correct_index": 0,
+    "fun_fact": "His endless ordeal inspired the modern English adjective 'Sisyphean' for any laborious task with no end.",
+    "enabled": true,
+    "id": "myt-018"
+  },
+  {
+    "category": "Mythology & Folklore",
+    "prompt": "Which legendary king of Phrygia wished for everything he touched to turn to gold?",
+    "choices": [
+      "Midas",
+      "Priam",
+      "Croesus",
+      "Agamemnon"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Midas quickly regretted the gift when his food, drink, and even loved ones turned solid gold at his touch.",
+    "enabled": true,
+    "id": "myt-019"
+  },
+  {
+    "category": "Mythology & Folklore",
+    "prompt": "Which winged horse in Greek mythology sprang forth when Perseus defeated Medusa?",
+    "choices": [
+      "Pegasus",
+      "Chiron",
+      "Bucephalus",
+      "Rocinante"
+    ],
+    "correct_index": 0,
+    "fun_fact": "A single strike of Pegasus' hoof on Mount Helicon was said to have created the inspiring spring of the Muses.",
+    "enabled": true,
+    "id": "myt-020"
   }
 ]

@@ -4,6 +4,15 @@ All notable changes to the **Persistent Trivia Program** are recorded here in re
 
 ---
 
+## [v0.2.5] — 2026-12-20
+### Changed
+- **QR Card Refinement (`/`):** Removed the solid white `.qr-card` background, matched `.question-card`'s dark surface, border, and padding (`clamp(20px, 3vw, 38px) clamp(24px, 3.6vw, 48px)`), and sized the QR image down to a cleaner `max-width: 220px` (compact `padding: 16px` / `max-width: 240px` in `/play`'s Players modal).
+- **Attract Mode Default Timing (`app/state.py`):** Changed default Attract Mode cycle from `50s` question / `10s` reveal (`60s`) to **`90s` question / `30s` reveal (`120s` clock-synced cycle)**. Updated initial countdown placeholders (`90` / `90s`) and bumped asset query strings to `?v=0.2.5`.
+- **Expanded Question Bank (`data/questions.json`):** Expanded from 28 questions (4 categories) to **200 unique questions (10 categories × 20 questions each)** — added 13 questions to each of the 4 existing categories plus 6 new general knowledge categories (*Food & Drink*, *Sports & Games*, *Nature & Animals*, *Arts & Literature*, *Music & Audio*, *Mythology & Folklore*), with shuffled/balanced A–D answer positions.
+- Updated `tests/verify_e2e.py` to assert the `120s`/`90s` clock-sync cycle, `90s` quartile speed-bonus math, and full 200-question/10-category integrity.
+
+---
+
 ## [v0.2.4] — 2026-12-20
 ### Changed
 - **Simplified Scoring (`app/state.py`):** Replaced `1000 + linear 0–500 + streak` scoring with **`10` pts** per correct answer plus a tiered time bonus (`compute_time_bonus()`):
