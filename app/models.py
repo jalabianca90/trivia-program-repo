@@ -1,0 +1,174 @@
+"""Pydantic v2 schemas for questions, players, settings, and state snapshots."""
+
+from __future__ import annotations
+
+from typing import Literal
+from pydantic import BaseModel, Field, field_validator
+
+
+GameMode = Literal["attract", "custom"]
+GamePhase = Literal["question", "reveal", "scoreboard"]
+ClockFormat = Literal["12h", "24h"]
+ThemeName = Literal["midnight", "amber-studio", "high-contrast"]
+
+
+def _validate_choices(values: list[str]) -> list[str]:
+    if len(values) != 4:
+        raise ValueError("Exactly 4 answer choices are required.")
+    cleaned = [str(v).strip() for v in values]
+    if any(not c for c in cleaned):
+        raise ValueError("All 4 answer choices must be non-empty.")
+    return cleaned
+
+
+class QuestionBase(BaseModel):
+    category: str = Field(min_length=1, max_length=64)
+    prompt: str = Field(min_length=1, max_length=500)
+    choices: list[str]
+    correct_index: int = Field(ge=0, le=3)
+    fun_fact: str = Field(default="", max_length=500)
+    enabled: bool = True
+
+    @field_validator("category", "prompt", "fun_fact", mode="before")
+    @classmethod
+    def strip_text(cls, value: object) -> str:
+        return "" if value is None else str(value).strip()
+
+    @field_validator("choices")
+    @classmethod
+    def check_choices(cls, value: list[str]) -> list[str]:
+        return _validate_choices(value)
+
+
+class QuestionCreate(QuestionBase):
+    id: str | None = Field(default=None, max_length=64)
+
+
+class QuestionUpdate(BaseModel):
+    category: str | None = Field(default=None, min_length=1, max_length=64)
+    prompt: str | None = Field(default=None, min_length=1, max_length=500)
+    choices: list[str] | None = None
+    correct_index: int | None = Field(default=None, ge=0, le=3)
+    fun_fact: str | None = Field(default=None, max_length=500)
+    enabled: bool | None = None
+
+    @field_validator("category", "prompt", "fun_fact", mode="before")
+    @classmethod
+    def strip_optional(cls, value: object) -> str | None:
+        if value is None:
+            return None
+        return str(value).strip()
+
+    @field_validator("choices")
+    @classmethod
+    def check_optional_choices(cls, value: list[str] | None) -> list[str] | None:
+        if value is None:
+            return None
+        return _validate_choices(value)
+
+
+class Question(QuestionBase):
+    id: str = Field(min_length=1, max_length=64)
+
+
+class CategoryToggleRequest(BaseModel):
+    category: str = Field(min_length=1, max_length=64)
+    enabled: bool
+
+
+class BulkImportRequest(BaseModel):
+    format: Literal["json", "csv"]
+    content: str = Field(min_length=1)
+
+
+class AttractSettings(BaseModel):
+    clock_format: ClockFormat = "12h"
+    theme: ThemeName = "midnight"
+    show_fun_fact: bool = True
+    show_player_guesses: bool = True
+    show_qr_code: bool = True
+    disabled_categories: list[str] = Field(default_factory=list)
+
+
+class CustomGameConfig(BaseModel):
+    question_duration: int = Field(default=30, ge=10, le=60)
+    reveal_duration: int = Field(default=10, ge=3, le=20)
+    question_count: int = Field(default=10, ge=1, le=50)
+    categories: list[str] = Field(default_factory=list)
+    early_reveal: bool = True
+    idle_timeout_seconds: int = Field(default=180, ge=30, le=900)
+
+
+class Player(BaseModel):
+    id: str
+    name: str
+    score: int = 0
+    streak: int = 0
+    connected: bool = True
+    current_answer: int | None = None
+    answered_round_id: str | None = None
+    answered_at: float | None = None
+    last_seen: float = 0.0
+
+
+class PublicPlayer(BaseModel):
+    id: str
+    name: str
+    score: int
+    streak: int
+    connected: bool
+    locked_in: bool
+    current_answer: int | None = None
+
+
+class PublicQuestion(BaseModel):
+    id: str
+    category: str
+    prompt: str
+    choices: list[str]
+    correct_index: int | None = None
+    fun_fact: str | None = None
+
+
+class AnswerBucket(BaseModel):
+    choice_index: int
+    count: int
+    players: list[str] = Field(default_factory=list)
+
+
+class CategorySummary(BaseModel):
+    name: str
+    total_count: int
+    enabled_count: int
+    active: bool
+
+
+class ScoreboardEntry(BaseModel):
+    rank: int
+    player_id: str
+    name: str
+    score: int
+    streak: int
+    connected: bool
+
+
+class StateSnapshot(BaseModel):
+    server_time: float
+    mode: GameMode
+    phase: GamePhase
+    round_id: str
+    phase_started_at: float
+    phase_ends_at: float
+    phase_duration: float
+    remaining_seconds: float
+    question_index: int
+    total_questions: int
+    question: PublicQuestion
+    answer_breakdown: list[AnswerBucket] = Field(default_factory=list)
+    players: list[PublicPlayer] = Field(default_factory=list)
+    locked_in_count: int = 0
+    connected_player_count: int = 0
+    settings: AttractSettings
+    custom_config: CustomGameConfig | None = None
+    categories: list[CategorySummary] = Field(default_factory=list)
+    scoreboard: list[ScoreboardEntry] = Field(default_factory=list)

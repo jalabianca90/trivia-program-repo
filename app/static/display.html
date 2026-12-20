@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Persistent Trivia — Live Display</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body data-view="display">
+  <main class="display-shell">
+    <!-- Top Header: First-class ambient clock + countdown timer -->
+    <header class="display-header">
+      <div class="clock-group">
+        <div class="wall-clock tabular" id="wall-clock">--:--<span class="wall-clock-ampm" id="wall-clock-ampm"></span></div>
+        <div class="meta-badges">
+          <span class="badge accent" id="mode-badge">Attract Mode</span>
+          <span class="badge" id="phase-badge">Question</span>
+          <span class="badge" id="category-badge">Loading...</span>
+        </div>
+      </div>
+
+      <div class="timer-group">
+        <div class="player-stat">
+          <div class="player-stat-value tabular" id="player-count-stat">0</div>
+          <div class="player-stat-label" id="player-count-label">Players In</div>
+        </div>
+        <div class="countdown-box" id="countdown-box">
+          <div class="countdown-number tabular" id="countdown-number">50</div>
+          <div class="countdown-label" id="countdown-label">Seconds Left</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Full-width shrinking progress bar -->
+    <div class="progress-track" aria-label="Time remaining">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <!-- Main Stage: Question & Choices OR Final Scoreboard -->
+    <section class="display-stage">
+      <div id="question-stage" class="display-stage">
+        <article class="question-card">
+          <div class="question-eyebrow">
+            <span class="badge" id="question-progress-badge">Synced to Wall Clock</span>
+            <span class="badge" id="locked-in-badge">0 Locked In</span>
+          </div>
+          <h1 class="question-text" id="question-text">Connecting to trivia server...</h1>
+        </article>
+
+        <div class="choices-grid" id="display-choices">
+          <div class="display-choice choice-0" data-choice="0">
+            <div class="display-choice-main">
+              <span class="choice-tag">A ●</span>
+              <span class="display-choice-text" id="choice-text-0">—</span>
+            </div>
+            <div class="choice-voters" id="choice-voters-0"></div>
+          </div>
+          <div class="display-choice choice-1" data-choice="1">
+            <div class="display-choice-main">
+              <span class="choice-tag">B ◆</span>
+              <span class="display-choice-text" id="choice-text-1">—</span>
+            </div>
+            <div class="choice-voters" id="choice-voters-1"></div>
+          </div>
+          <div class="display-choice choice-2" data-choice="2">
+            <div class="display-choice-main">
+              <span class="choice-tag">C ▲</span>
+              <span class="display-choice-text" id="choice-text-2">—</span>
+            </div>
+            <div class="choice-voters" id="choice-voters-2"></div>
+          </div>
+          <div class="display-choice choice-3" data-choice="3">
+            <div class="display-choice-main">
+              <span class="choice-tag">D ■</span>
+              <span class="display-choice-text" id="choice-text-3">—</span>
+            </div>
+            <div class="choice-voters" id="choice-voters-3"></div>
+          </div>
+        </div>
+
+        <div class="fun-fact-banner hidden" id="fun-fact-banner">
+          <strong>Fun Fact:</strong><span id="fun-fact-text"></span>
+        </div>
+      </div>
+
+      <div id="scoreboard-stage" class="scoreboard-panel hidden">
+        <h1 class="scoreboard-title">Final Scoreboard</h1>
+        <p class="scoreboard-subtitle" id="scoreboard-subtitle">Returning to Attract Mode shortly...</p>
+        <div class="scoreboard-list" id="display-scoreboard-list"></div>
+      </div>
+    </section>
+
+    <!-- Bottom Footer + QR Join Dock -->
+    <footer class="display-footer">
+      <div class="footer-left">
+        <span><span class="conn-dot" id="conn-dot"></span><span id="conn-label">Connecting...</span></span>
+        <span class="footer-links">
+          <a href="/play">Player View</a>
+          <a href="/admin">Admin Panel</a>
+        </span>
+      </div>
+
+      <div class="qr-dock" id="qr-dock">
+        <img id="qr-image" src="/api/qr" alt="Scan to join trivia" />
+        <div>
+          <div class="qr-info-title">Scan to Play</div>
+          <div class="qr-info-url" id="qr-join-url">Loading join link...</div>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

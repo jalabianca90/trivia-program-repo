@@ -1,0 +1,394 @@
+[
+  {
+    "category": "Science & Space",
+    "prompt": "Which planet in our solar system has the longest day (sidereal rotation period)?",
+    "choices": [
+      "Mercury",
+      "Venus",
+      "Mars",
+      "Jupiter"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Venus rotates backward so slowly that one sidereal day takes 243 Earth days — longer than its 225-day year.",
+    "enabled": true,
+    "id": "sci-001"
+  },
+  {
+    "category": "Science & Space",
+    "prompt": "What is the chemical symbol for the element tungsten?",
+    "choices": [
+      "Tu",
+      "Tg",
+      "W",
+      "Wn"
+    ],
+    "correct_index": 2,
+    "fun_fact": "The symbol W comes from wolfram, an older name for the mineral from which tungsten was first isolated.",
+    "enabled": true,
+    "id": "sci-002"
+  },
+  {
+    "category": "Science & Space",
+    "prompt": "Roughly how long does sunlight take to travel from the Sun to Earth?",
+    "choices": [
+      "2 minutes 15 seconds",
+      "8 minutes 20 seconds",
+      "16 minutes 40 seconds",
+      "42 seconds"
+    ],
+    "correct_index": 1,
+    "fun_fact": "At about 150 million km away and light traveling at ~300,000 km/s, sunlight takes roughly 499 seconds to reach us.",
+    "enabled": true,
+    "id": "sci-003"
+  },
+  {
+    "category": "Science & Space",
+    "prompt": "Which organ in the human body produces insulin?",
+    "choices": [
+      "Liver",
+      "Kidney",
+      "Pancreas",
+      "Gallbladder"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Beta cells inside clusters called the islets of Langerhans in the pancreas secrete insulin to regulate blood sugar.",
+    "enabled": true,
+    "id": "sci-004"
+  },
+  {
+    "category": "Science & Space",
+    "prompt": "Which moon of Saturn is known for its thick nitrogen atmosphere and liquid methane lakes?",
+    "choices": [
+      "Europa",
+      "Titan",
+      "Enceladus",
+      "Ganymede"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Titan is the only moon in the solar system with a dense atmosphere and the only body besides Earth with stable surface liquids.",
+    "enabled": true,
+    "id": "sci-005"
+  },
+  {
+    "category": "Science & Space",
+    "prompt": "At what temperature are Celsius and Fahrenheit equal?",
+    "choices": [
+      "-32°",
+      "-40°",
+      "0°",
+      "-273°"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Solving C = (9/5)C + 32 yields C = -40, where both scales meet.",
+    "enabled": true,
+    "id": "sci-006"
+  },
+  {
+    "category": "Science & Space",
+    "prompt": "What phenomenon causes the blue color of Earth's daytime sky?",
+    "choices": [
+      "Mie reflection",
+      "Rayleigh scattering",
+      "Refraction through ice crystals",
+      "Solar fluorescence"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Short blue wavelengths scatter much more strongly off nitrogen and oxygen molecules than longer red wavelengths.",
+    "enabled": true,
+    "id": "sci-007"
+  },
+  {
+    "category": "World History & Geography",
+    "prompt": "Which country has the most natural lakes in the world?",
+    "choices": [
+      "Finland",
+      "Russia",
+      "Canada",
+      "United States"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Canada holds roughly 60% of all lakes on Earth — over 879,000 lakes larger than 10 hectares.",
+    "enabled": true,
+    "id": "his-001"
+  },
+  {
+    "category": "World History & Geography",
+    "prompt": "In what year did the Berlin Wall fall?",
+    "choices": [
+      "1987",
+      "1989",
+      "1991",
+      "1993"
+    ],
+    "correct_index": 1,
+    "fun_fact": "On November 9, 1989, an accidental press-conference remark sparked crowds to gather and cross the wall that very night.",
+    "enabled": true,
+    "id": "his-002"
+  },
+  {
+    "category": "World History & Geography",
+    "prompt": "Which ancient wonder stood at the entrance to the harbor of Alexandria, Egypt?",
+    "choices": [
+      "Colossus of Rhodes",
+      "Temple of Artemis",
+      "Lighthouse of Pharos",
+      "Mausoleum at Halicarnassus"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Standing over 100 meters tall, the Lighthouse of Alexandria guided sailors for more than 1,500 years before earthquakes felled it.",
+    "enabled": true,
+    "id": "his-003"
+  },
+  {
+    "category": "World History & Geography",
+    "prompt": "Which river flows through the highest number of countries in the world?",
+    "choices": [
+      "Nile",
+      "Amazon",
+      "Danube",
+      "Mekong"
+    ],
+    "correct_index": 2,
+    "fun_fact": "The Danube flows through or borders 10 European countries, more than any other river on Earth.",
+    "enabled": true,
+    "id": "his-004"
+  },
+  {
+    "category": "World History & Geography",
+    "prompt": "What is the capital city of Australia?",
+    "choices": [
+      "Sydney",
+      "Melbourne",
+      "Canberra",
+      "Perth"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Canberra was chosen in 1908 as a planned compromise capital between rival cities Sydney and Melbourne.",
+    "enabled": true,
+    "id": "his-005"
+  },
+  {
+    "category": "World History & Geography",
+    "prompt": "Which empire built the citadel of Machu Picchu in the 15th century?",
+    "choices": [
+      "Aztec Empire",
+      "Maya Civilization",
+      "Inca Empire",
+      "Olmec Civilization"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Perched 2,430 meters above sea level in Peru, Machu Picchu uses dry-stone walls fitted together without mortar.",
+    "enabled": true,
+    "id": "his-006"
+  },
+  {
+    "category": "World History & Geography",
+    "prompt": "Which strait separates the continents of Europe and Africa at their closest point?",
+    "choices": [
+      "Bosphorus Strait",
+      "Strait of Hormuz",
+      "Strait of Gibraltar",
+      "Strait of Magellan"
+    ],
+    "correct_index": 2,
+    "fun_fact": "At its narrowest crossing, the Strait of Gibraltar separates Spain and Morocco by only about 14 kilometers.",
+    "enabled": true,
+    "id": "his-007"
+  },
+  {
+    "category": "Pop Culture & Entertainment",
+    "prompt": "Which animated film won the very first Academy Award for Best Animated Feature in 2002?",
+    "choices": [
+      "Monsters, Inc.",
+      "Shrek",
+      "Spirited Away",
+      "Ice Age"
+    ],
+    "correct_index": 1,
+    "fun_fact": "DreamWorks' Shrek took home the inaugural Oscar in 2002, beating Monsters, Inc. and Jimmy Neutron.",
+    "enabled": true,
+    "id": "pop-001"
+  },
+  {
+    "category": "Pop Culture & Entertainment",
+    "prompt": "What is the name of the fictional town where the TV series Stranger Things is set?",
+    "choices": [
+      "Derry",
+      "Hawkins",
+      "Twin Peaks",
+      "Hill Valley"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Hawkins, Indiana is fictional, though many iconic scenes were filmed in and around Jackson, Georgia.",
+    "enabled": true,
+    "id": "pop-002"
+  },
+  {
+    "category": "Pop Culture & Entertainment",
+    "prompt": "Which artist released the best-selling studio album of all time, Thriller (1982)?",
+    "choices": [
+      "Prince",
+      "Stevie Wonder",
+      "Michael Jackson",
+      "David Bowie"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Thriller spent 37 non-consecutive weeks at No. 1 on the Billboard 200 and produced seven Top 10 singles.",
+    "enabled": true,
+    "id": "pop-003"
+  },
+  {
+    "category": "Pop Culture & Entertainment",
+    "prompt": "In the Lord of the Rings trilogy, what is the elvish word spoken to open the Doors of Durin?",
+    "choices": [
+      "Mellon",
+      "Lothlorien",
+      "Valar",
+      "Elbereth"
+    ],
+    "correct_index": 0,
+    "fun_fact": "'Mellon' means 'friend' in Sindarin — the riddle simply asked the fellowship to 'Speak, friend, and enter.'",
+    "enabled": true,
+    "id": "pop-004"
+  },
+  {
+    "category": "Pop Culture & Entertainment",
+    "prompt": "Which video game series features the kingdom of Hyrule?",
+    "choices": [
+      "Final Fantasy",
+      "The Legend of Zelda",
+      "Dragon Quest",
+      "Fire Emblem"
+    ],
+    "correct_index": 1,
+    "fun_fact": "The first Legend of Zelda cartridge in 1986 pioneered battery-backed save files on home consoles.",
+    "enabled": true,
+    "id": "pop-005"
+  },
+  {
+    "category": "Pop Culture & Entertainment",
+    "prompt": "Which film became the first non-English-language movie to win Best Picture at the Oscars?",
+    "choices": [
+      "Roma",
+      "Crouching Tiger, Hidden Dragon",
+      "Parasite",
+      "Life Is Beautiful"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Bong Joon-ho's Parasite swept four Academy Awards in 2020, including Best Picture and Best Director.",
+    "enabled": true,
+    "id": "pop-006"
+  },
+  {
+    "category": "Pop Culture & Entertainment",
+    "prompt": "In chess, how many total squares are on a standard board?",
+    "choices": [
+      "48",
+      "56",
+      "64",
+      "72"
+    ],
+    "correct_index": 2,
+    "fun_fact": "A standard 8×8 chessboard has 32 light squares and 32 dark squares.",
+    "enabled": true,
+    "id": "pop-007"
+  },
+  {
+    "category": "Tech & Innovation",
+    "prompt": "Who is credited with writing the first algorithm intended to be processed by a machine?",
+    "choices": [
+      "Grace Hopper",
+      "Ada Lovelace",
+      "Alan Turing",
+      "Margaret Hamilton"
+    ],
+    "correct_index": 1,
+    "fun_fact": "In 1843, Ada Lovelace published notes on Charles Babbage's Analytical Engine containing an algorithm for Bernoulli numbers.",
+    "enabled": true,
+    "id": "tec-001"
+  },
+  {
+    "category": "Tech & Innovation",
+    "prompt": "What does the HTTP status code 418 famously mean?",
+    "choices": [
+      "Request Timeout",
+      "I'm a teapot",
+      "Payload Too Large",
+      "Service Unavailable"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Defined in RFC 2324 as a 1998 April Fools' joke, status 418 lives on as a beloved easter egg in web frameworks.",
+    "enabled": true,
+    "id": "tec-002"
+  },
+  {
+    "category": "Tech & Innovation",
+    "prompt": "Which programming language was created by Guido van Rossum and first released in 1991?",
+    "choices": [
+      "Ruby",
+      "Python",
+      "Java",
+      "Go"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Van Rossum named Python after the British comedy troupe Monty Python's Flying Circus, not the snake.",
+    "enabled": true,
+    "id": "tec-003"
+  },
+  {
+    "category": "Tech & Innovation",
+    "prompt": "In computing, how many bits are in a single byte?",
+    "choices": [
+      "4",
+      "8",
+      "16",
+      "32"
+    ],
+    "correct_index": 1,
+    "fun_fact": "An 8-bit byte can represent 256 distinct values (0 through 255), enough for standard ASCII text characters.",
+    "enabled": true,
+    "id": "tec-004"
+  },
+  {
+    "category": "Tech & Innovation",
+    "prompt": "What was the first widely deployed web browser to display images inline with text?",
+    "choices": [
+      "Netscape Navigator",
+      "Internet Explorer",
+      "NCSA Mosaic",
+      "Lynx"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Released in 1993 by Marc Andreessen and Eric Bina, Mosaic popularized the World Wide Web outside academia.",
+    "enabled": true,
+    "id": "tec-005"
+  },
+  {
+    "category": "Tech & Innovation",
+    "prompt": "Which protocol provides encrypted transport security for HTTPS web traffic?",
+    "choices": [
+      "FTP",
+      "TLS",
+      "ICMP",
+      "SNMP"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Transport Layer Security (TLS) succeeded SSL and powers modern encrypted web browsing, APIs, and WebSockets (WSS).",
+    "enabled": true,
+    "id": "tec-006"
+  },
+  {
+    "category": "Tech & Innovation",
+    "prompt": "Which company introduced the first commercial hard disk drive, the RAMAC 305, in 1956?",
+    "choices": [
+      "DEC",
+      "IBM",
+      "Hewlett-Packard",
+      "Intel"
+    ],
+    "correct_index": 1,
+    "fun_fact": "The IBM 350 disk storage unit weighed over a ton and held just 3.75 MB across fifty 24-inch platters.",
+    "enabled": true,
+    "id": "tec-007"
+  }
+]

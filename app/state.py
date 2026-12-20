@@ -1,0 +1,1069 @@
+"""In-memory game engine, clock-synced Attract Mode loop, and question repository."""
+
+from __future__ import annotations
+
+import asyncio
+import csv
+import io
+import json
+import logging
+import math
+import os
+import random
+import re
+import tempfile
+import time
+import uuid
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from fastapi import WebSocket
+
+from app.models import (
+    AnswerBucket,
+    AttractSettings,
+    CategorySummary,
+    CustomGameConfig,
+    GameMode,
+    GamePhase,
+    Player,
+    PublicPlayer,
+    PublicQuestion,
+    Question,
+    QuestionCreate,
+    QuestionUpdate,
+    ScoreboardEntry,
+    StateSnapshot,
+)
+
+logger = logging.getLogger(__name__)
+
+DEFAULT_QUESTIONS_PATH = Path(__file__).resolve().parent.parent / "data" / "questions.json"
+
+GUEST_ADJECTIVES = (
+    "Cosmic",
+    "Neon",
+    "Velvet",
+    "Quantum",
+    "Solar",
+    "Clever",
+    "Swift",
+    "Pixel",
+    "Stellar",
+    "Turbo",
+    "Bright",
+    "Lucky",
+)
+
+GUEST_NOUNS = (
+    "Fox",
+    "Otter",
+    "Falcon",
+    "Panda",
+    "Comet",
+    "Owl",
+    "Lynx",
+    "Badger",
+    "Raven",
+    "Tiger",
+    "Koala",
+    "Spark",
+)
+
+FALLBACK_QUESTION = Question(
+    id="fallback-000",
+    category="General",
+    prompt="No active questions are currently enabled. Add or enable questions in /admin to keep playing!",
+    choices=["Open /admin", "Enable a category", "Import JSON/CSV", "Have fun"],
+    correct_index=0,
+    fun_fact="You can manage, toggle, and bulk-import trivia packs anytime from the host control panel at /admin.",
+    enabled=True,
+)
+
+
+def _slugify(text: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    return slug[:12] or "q"
+
+
+def _parse_correct_index(raw: Any) -> int:
+    if isinstance(raw, int) and 0 <= raw <= 3:
+        return raw
+    s = str(raw).strip().upper()
+    letter_map = {"A": 0, "B": 1, "C": 2, "D": 3}
+    if s in letter_map:
+        return letter_map[s]
+    idx = int(s)
+    if not (0 <= idx <= 3):
+        raise ValueError(f"correct_index must be 0-3 or A-D, got {raw!r}")
+    return idx
+
+
+def _parse_bool(raw: Any, default: bool = True) -> bool:
+    if raw is None or raw == "":
+        return default
+    if isinstance(raw, bool):
+        return raw
+    s = str(raw).strip().lower()
+    if s in {"true", "1", "yes", "y", "on"}:
+        return True
+    if s in {"false", "0", "no", "n", "off"}:
+        return False
+    return default
+
+
+class QuestionRepository:
+    """File-backed question repository (swappable for Firestore later)."""
+
+    def __init__(self, path: Path | None = None) -> None:
+        self.path = path or DEFAULT_QUESTIONS_PATH
+        self._questions: list[Question] = []
+        self._load()
+
+    def _load(self) -> None:
+        if not self.path.exists():
+            logger.warning("Question bank not found at %s; starting empty.", self.path)
+            self._questions = []
+            return
+        try:
+            raw_items = json.loads(self.path.read_text(encoding="utf-8"))
+            self._questions = [Question.model_validate(item) for item in raw_items]
+            logger.info("Loaded %d questions from %s", len(self._questions), self.path)
+        except Exception:
+            logger.exception("Failed to load questions from %s", self.path)
+            self._questions = []
+
+    def _persist(self) -> None:
+        """Atomically persist questions to JSON; best-effort on read-only filesystems."""
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+            payload = json.dumps(
+                [q.model_dump() for q in self._questions],
+                indent=2,
+                ensure_ascii=False,
+            )
+            fd, tmp_name = tempfile.mkstemp(
+                prefix=".questions-", suffix=".tmp", dir=str(self.path.parent)
+            )
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8") as tmp_file:
+                    tmp_file.write(payload)
+                os.replace(tmp_name, self.path)
+            except Exception:
+                if os.path.exists(tmp_name):
+                    os.unlink(tmp_name)
+                raise
+        except OSError as exc:
+            logger.warning("Could not persist questions to %s: %s", self.path, exc)
+
+    def _generate_id(self, category: str) -> str:
+        prefix = _slugify(category)[:3] or "trv"
+        existing = {q.id for q in self._questions}
+        for _ in range(100):
+            candidate = f"{prefix}-{uuid.uuid4().hex[:6]}"
+            if candidate not in existing:
+                return candidate
+        return f"{prefix}-{uuid.uuid4().hex}"
+
+    def list_all(self) -> list[Question]:
+        return list(self._questions)
+
+    def get(self, question_id: str) -> Question | None:
+        for q in self._questions:
+            if q.id == question_id:
+                return q
+        return None
+
+    def get_active_pool(
+        self,
+        disabled_categories: list[str] | None = None,
+        filter_categories: list[str] | None = None,
+    ) -> list[Question]:
+        disabled = {c.casefold() for c in (disabled_categories or [])}
+        wanted = {c.casefold() for c in (filter_categories or []) if c.strip()}
+        pool: list[Question] = []
+        for q in self._questions:
+            if not q.enabled:
+                continue
+            cat_key = q.category.casefold()
+            if wanted:
+                if cat_key in wanted:
+                    pool.append(q)
+            elif cat_key not in disabled:
+                pool.append(q)
+        return pool
+
+    def get_category_summaries(self, disabled_categories: list[str]) -> list[CategorySummary]:
+        disabled = {c.casefold() for c in disabled_categories}
+        counts: dict[str, list[int]] = {}
+        for q in self._questions:
+            entry = counts.setdefault(q.category, [0, 0])
+            entry[0] += 1
+            if q.enabled:
+                entry[1] += 1
+        return [
+            CategorySummary(
+                name=name,
+                total_count=totals[0],
+                enabled_count=totals[1],
+                active=(name.casefold() not in disabled and totals[1] > 0),
+            )
+            for name, totals in sorted(counts.items(), key=lambda kv: kv[0].casefold())
+        ]
+
+    def create(self, payload: QuestionCreate) -> Question:
+        qid = (payload.id or "").strip() or self._generate_id(payload.category)
+        if any(q.id == qid for q in self._questions):
+            raise ValueError(f"Question ID '{qid}' already exists.")
+        question = Question(
+            id=qid,
+            category=payload.category,
+            prompt=payload.prompt,
+            choices=payload.choices,
+            correct_index=payload.correct_index,
+            fun_fact=payload.fun_fact,
+            enabled=payload.enabled,
+        )
+        self._questions.append(question)
+        self._persist()
+        return question
+
+    def update(self, question_id: str, payload: QuestionUpdate) -> Question:
+        for idx, existing in enumerate(self._questions):
+            if existing.id == question_id:
+                data = existing.model_dump()
+                updates = payload.model_dump(exclude_unset=True, exclude_none=True)
+                data.update(updates)
+                updated = Question.model_validate(data)
+                self._questions[idx] = updated
+                self._persist()
+                return updated
+        raise KeyError(f"Question '{question_id}' not found.")
+
+    def delete(self, question_id: str) -> None:
+        for idx, existing in enumerate(self._questions):
+            if existing.id == question_id:
+                self._questions.pop(idx)
+                self._persist()
+                return
+        raise KeyError(f"Question '{question_id}' not found.")
+
+    def import_json(self, raw_content: str) -> tuple[int, list[str]]:
+        data = json.loads(raw_content)
+        if isinstance(data, dict) and "questions" in data:
+            items = data["questions"]
+        elif isinstance(data, list):
+            items = data
+        else:
+            raise ValueError("JSON must be an array of questions or {'questions': [...]}.")
+
+        added = 0
+        errors: list[str] = []
+        existing_ids = {q.id for q in self._questions}
+        for i, item in enumerate(items, start=1):
+            try:
+                if not isinstance(item, dict):
+                    raise ValueError("Item must be a JSON object.")
+                choices = item.get("choices")
+                if not isinstance(choices, list):
+                    choices = [
+                        item.get("choice_a", ""),
+                        item.get("choice_b", ""),
+                        item.get("choice_c", ""),
+                        item.get("choice_d", ""),
+                    ]
+                qid = str(item.get("id") or "").strip() or self._generate_id(
+                    str(item.get("category") or "General")
+                )
+                if qid in existing_ids:
+                    qid = self._generate_id(str(item.get("category") or "General"))
+                question = Question(
+                    id=qid,
+                    category=str(item.get("category") or "General"),
+                    prompt=str(item.get("prompt") or item.get("question") or ""),
+                    choices=[str(c) for c in choices],
+                    correct_index=_parse_correct_index(
+                        item.get("correct_index", item.get("answer", 0))
+                    ),
+                    fun_fact=str(item.get("fun_fact") or ""),
+                    enabled=_parse_bool(item.get("enabled"), default=True),
+                )
+                self._questions.append(question)
+                existing_ids.add(question.id)
+                added += 1
+            except Exception as exc:
+                errors.append(f"Row {i}: {exc}")
+
+        if added:
+            self._persist()
+        return added, errors
+
+    def import_csv(self, raw_content: str) -> tuple[int, list[str]]:
+        reader = csv.DictReader(io.StringIO(raw_content.strip()))
+        if not reader.fieldnames:
+            raise ValueError("CSV is empty or missing header row.")
+
+        added = 0
+        errors: list[str] = []
+        existing_ids = {q.id for q in self._questions}
+        for row_num, raw_row in enumerate(reader, start=2):
+            row = {(k or "").strip().lower(): (v or "").strip() for k, v in raw_row.items()}
+            try:
+                category = row.get("category") or "General"
+                prompt = row.get("prompt") or row.get("question") or ""
+                if "choices" in row and "|" in row["choices"]:
+                    choices = [c.strip() for c in row["choices"].split("|")]
+                else:
+                    choices = [
+                        row.get("choice_a") or row.get("choice_0") or row.get("a") or "",
+                        row.get("choice_b") or row.get("choice_1") or row.get("b") or "",
+                        row.get("choice_c") or row.get("choice_2") or row.get("c") or "",
+                        row.get("choice_d") or row.get("choice_3") or row.get("d") or "",
+                    ]
+                correct_raw = row.get("correct_index") or row.get("correct") or row.get("answer") or ""
+                qid = row.get("id") or self._generate_id(category)
+                if qid in existing_ids:
+                    qid = self._generate_id(category)
+                question = Question(
+                    id=qid,
+                    category=category,
+                    prompt=prompt,
+                    choices=choices,
+                    correct_index=_parse_correct_index(correct_raw),
+                    fun_fact=row.get("fun_fact", ""),
+                    enabled=_parse_bool(row.get("enabled"), default=True),
+                )
+                self._questions.append(question)
+                existing_ids.add(question.id)
+                added += 1
+            except Exception as exc:
+                errors.append(f"Row {row_num}: {exc}")
+
+        if added:
+            self._persist()
+        return added, errors
+
+
+@dataclass
+class ConnectionInfo:
+    websocket: WebSocket
+    role: str = "display"
+    player_id: str | None = None
+
+
+class ConnectionManager:
+    """Tracks live WebSocket connections and broadcasts JSON payloads safely."""
+
+    def __init__(self) -> None:
+        self._connections: dict[WebSocket, ConnectionInfo] = {}
+
+    def add(self, ws: WebSocket, role: str = "display", player_id: str | None = None) -> None:
+        self._connections[ws] = ConnectionInfo(websocket=ws, role=role, player_id=player_id)
+
+    def bind_player(self, ws: WebSocket, player_id: str) -> None:
+        info = self._connections.get(ws)
+        if info:
+            info.player_id = player_id
+            info.role = "player"
+
+    def remove(self, ws: WebSocket) -> ConnectionInfo | None:
+        return self._connections.pop(ws, None)
+
+    def count_player_sockets(self, player_id: str) -> int:
+        return sum(1 for info in self._connections.values() if info.player_id == player_id)
+
+    def active_count(self) -> int:
+        return len(self._connections)
+
+    async def send_to(self, ws: WebSocket, payload: dict[str, Any]) -> bool:
+        try:
+            await ws.send_json(payload)
+            return True
+        except Exception:
+            self._connections.pop(ws, None)
+            return False
+
+    async def send_to_player(self, player_id: str, payload: dict[str, Any]) -> None:
+        targets = [
+            ws for ws, info in list(self._connections.items()) if info.player_id == player_id
+        ]
+        if targets:
+            await asyncio.gather(*(self.send_to(ws, payload) for ws in targets), return_exceptions=True)
+
+    async def broadcast(self, payload: dict[str, Any]) -> None:
+        targets = list(self._connections.keys())
+        if targets:
+            await asyncio.gather(*(self.send_to(ws, payload) for ws in targets), return_exceptions=True)
+
+
+class GameEngine:
+    """Manages clock-synced Attract Mode, Custom Game rounds, players, and broadcasts."""
+
+    ATTRACT_QUESTION_SECONDS = 50.0
+    ATTRACT_CYCLE_SECONDS = 60.0
+    HEARTBEAT_INTERVAL = 5.0
+    TICK_INTERVAL = 0.2
+    SCOREBOARD_MIN_SECONDS = 12.0
+    CUSTOM_EMPTY_GRACE_SECONDS = 30.0
+
+    def __init__(
+        self,
+        repository: QuestionRepository | None = None,
+        manager: ConnectionManager | None = None,
+    ) -> None:
+        self.repo = repository or QuestionRepository()
+        self.manager = manager or ConnectionManager()
+        self.settings = AttractSettings()
+        self.players: dict[str, Player] = {}
+
+        self._lock = asyncio.Lock()
+        self._stop_event = asyncio.Event()
+        self._last_heartbeat_at = 0.0
+
+        # Mode / round state
+        self.mode: GameMode = "attract"
+        self.phase: GamePhase = "question"
+        self.round_id: str = ""
+        self.phase_started_at: float = 0.0
+        self.phase_ends_at: float = 0.0
+        self.phase_duration: float = self.ATTRACT_QUESTION_SECONDS
+        self.current_question: Question = FALLBACK_QUESTION
+        self.question_index: int = 0
+        self.total_questions: int = 0
+        self.custom_config: CustomGameConfig | None = None
+
+        self._attract_deck: list[str] = []
+        self._attract_minute: int = -1
+        self._custom_deck: list[Question] = []
+        self._scored_round_id: str | None = None
+        self._last_activity_at: float = time.time()
+        self._empty_since: float | None = None
+
+        self._sync_attract_clock(time.time(), force_new_round=True)
+
+    # ------------------------------------------------------------------
+    # Deck & clock helpers
+    # ------------------------------------------------------------------
+
+    def _next_attract_question(self, exclude_id: str | None = None) -> Question:
+        pool = self.repo.get_active_pool(self.settings.disabled_categories)
+        if not pool:
+            return FALLBACK_QUESTION
+
+        pool_by_id = {q.id: q for q in pool}
+        self._attract_deck = [qid for qid in self._attract_deck if qid in pool_by_id]
+
+        if not self._attract_deck:
+            ids = list(pool_by_id.keys())
+            random.shuffle(ids)
+            if exclude_id and len(ids) > 1 and ids[0] == exclude_id:
+                ids.append(ids.pop(0))
+            self._attract_deck = ids
+
+        next_id = self._attract_deck.pop(0)
+        return pool_by_id[next_id]
+
+    def _reset_round_answers(self) -> None:
+        for player in self.players.values():
+            player.current_answer = None
+            player.answered_round_id = None
+            player.answered_at = None
+
+    def _score_current_round(self) -> None:
+        if self._scored_round_id == self.round_id:
+            return
+        self._scored_round_id = self.round_id
+        if self.current_question.id == FALLBACK_QUESTION.id:
+            return
+
+        correct_idx = self.current_question.correct_index
+        for player in self.players.values():
+            if player.answered_round_id == self.round_id and player.current_answer == correct_idx:
+                elapsed = max(0.0, (player.answered_at or self.phase_ends_at) - self.phase_started_at)
+                ratio = max(0.0, 1.0 - (elapsed / max(self.phase_duration, 1.0)))
+                speed_bonus = int(round(ratio * 500))
+                streak_bonus = min(player.streak, 5) * 100
+                player.score += 1000 + speed_bonus + streak_bonus
+                player.streak += 1
+            else:
+                player.streak = 0
+
+    def _sync_attract_clock(self, now: float, *, force_new_round: bool = False) -> bool:
+        minute_index = int(now // 60)
+        minute_start = minute_index * 60.0
+        sec_in_min = int(now) % 60
+        target_phase: GamePhase = "question" if sec_in_min < 50 else "reveal"
+        changed = False
+
+        if force_new_round or minute_index != self._attract_minute or self.mode != "attract":
+            prev_id = self.current_question.id if self.current_question else None
+            self.mode = "attract"
+            self.custom_config = None
+            self._custom_deck = []
+            self._attract_minute = minute_index
+            self.round_id = f"attract-{minute_index}"
+            self.current_question = self._next_attract_question(exclude_id=prev_id)
+            self.question_index = 0
+            self.total_questions = 0
+            self._reset_round_answers()
+            self._scored_round_id = None
+            self.phase = target_phase
+            if target_phase == "question":
+                self.phase_started_at = minute_start
+                self.phase_ends_at = minute_start + self.ATTRACT_QUESTION_SECONDS
+                self.phase_duration = self.ATTRACT_QUESTION_SECONDS
+            else:
+                self.phase_started_at = minute_start + self.ATTRACT_QUESTION_SECONDS
+                self.phase_ends_at = minute_start + self.ATTRACT_CYCLE_SECONDS
+                self.phase_duration = self.ATTRACT_CYCLE_SECONDS - self.ATTRACT_QUESTION_SECONDS
+            changed = True
+        elif target_phase != self.phase:
+            self.phase = target_phase
+            if target_phase == "reveal":
+                self._score_current_round()
+                self.phase_started_at = minute_start + self.ATTRACT_QUESTION_SECONDS
+                self.phase_ends_at = minute_start + self.ATTRACT_CYCLE_SECONDS
+                self.phase_duration = self.ATTRACT_CYCLE_SECONDS - self.ATTRACT_QUESTION_SECONDS
+            else:
+                self.phase_started_at = minute_start
+                self.phase_ends_at = minute_start + self.ATTRACT_QUESTION_SECONDS
+                self.phase_duration = self.ATTRACT_QUESTION_SECONDS
+            changed = True
+
+        return changed
+
+    def _enter_custom_reveal(self, now: float) -> None:
+        assert self.custom_config is not None
+        self._score_current_round()
+        self.phase = "reveal"
+        self.phase_started_at = now
+        self.phase_ends_at = now + self.custom_config.reveal_duration
+        self.phase_duration = float(self.custom_config.reveal_duration)
+
+    def _enter_custom_scoreboard(self, now: float) -> None:
+        self.phase = "scoreboard"
+        self.phase_started_at = now
+        min_end = now + self.SCOREBOARD_MIN_SECONDS
+        next_top = math.ceil(min_end / 60.0) * 60.0
+        self.phase_ends_at = next_top
+        self.phase_duration = max(1.0, next_top - now)
+
+    def _advance_custom_after_reveal(self, now: float) -> None:
+        assert self.custom_config is not None
+        if self.question_index < len(self._custom_deck):
+            self.question_index += 1
+            self.current_question = self._custom_deck[self.question_index - 1]
+            self.round_id = f"custom-{int(now * 1000)}-{self.question_index}"
+            self._reset_round_answers()
+            self._scored_round_id = None
+            self.phase = "question"
+            self.phase_started_at = now
+            self.phase_ends_at = now + self.custom_config.question_duration
+            self.phase_duration = float(self.custom_config.question_duration)
+        else:
+            self._enter_custom_scoreboard(now)
+
+    def _all_connected_players_locked_in(self) -> bool:
+        connected = [p for p in self.players.values() if p.connected]
+        if not connected:
+            return False
+        return all(p.answered_round_id == self.round_id for p in connected)
+
+    def _generate_guest_name(self) -> str:
+        existing = {p.name.casefold() for p in self.players.values()}
+        for _ in range(50):
+            name = f"{random.choice(GUEST_ADJECTIVES)} {random.choice(GUEST_NOUNS)} {random.randint(10, 99)}"
+            if name.casefold() not in existing:
+                return name
+        return f"Guest {random.randint(1000, 9999)}"
+
+    # ------------------------------------------------------------------
+    # Snapshots
+    # ------------------------------------------------------------------
+
+    def build_snapshot(self, now: float | None = None) -> StateSnapshot:
+        ts = time.time() if now is None else now
+        is_reveal = self.phase == "reveal"
+        show_guesses = self.settings.show_player_guesses or self.mode == "custom"
+        show_fun_fact = self.settings.show_fun_fact
+
+        public_question = PublicQuestion(
+            id=self.current_question.id,
+            category=self.current_question.category,
+            prompt=self.current_question.prompt,
+            choices=self.current_question.choices,
+            correct_index=self.current_question.correct_index if is_reveal else None,
+            fun_fact=(self.current_question.fun_fact if (is_reveal and show_fun_fact) else None),
+        )
+
+        buckets: list[AnswerBucket] = []
+        if is_reveal and show_guesses:
+            for idx in range(4):
+                voters = [
+                    p.name
+                    for p in self.players.values()
+                    if p.answered_round_id == self.round_id and p.current_answer == idx
+                ]
+                buckets.append(AnswerBucket(choice_index=idx, count=len(voters), players=voters))
+
+        public_players: list[PublicPlayer] = []
+        locked_in_count = 0
+        connected_count = 0
+        for p in sorted(self.players.values(), key=lambda x: (-x.score, x.name.casefold())):
+            locked = p.answered_round_id == self.round_id
+            if locked:
+                locked_in_count += 1
+            if p.connected:
+                connected_count += 1
+            public_players.append(
+                PublicPlayer(
+                    id=p.id,
+                    name=p.name,
+                    score=p.score,
+                    streak=p.streak,
+                    connected=p.connected,
+                    locked_in=locked,
+                    current_answer=(p.current_answer if (is_reveal and show_guesses and locked) else None),
+                )
+            )
+
+        scoreboard: list[ScoreboardEntry] = []
+        if self.phase == "scoreboard" or self.mode == "custom":
+            ranked = sorted(self.players.values(), key=lambda x: (-x.score, -x.streak, x.name.casefold()))
+            for rank, p in enumerate(ranked, start=1):
+                scoreboard.append(
+                    ScoreboardEntry(
+                        rank=rank,
+                        player_id=p.id,
+                        name=p.name,
+                        score=p.score,
+                        streak=p.streak,
+                        connected=p.connected,
+                    )
+                )
+
+        remaining = max(0.0, self.phase_ends_at - ts)
+
+        return StateSnapshot(
+            server_time=ts,
+            mode=self.mode,
+            phase=self.phase,
+            round_id=self.round_id,
+            phase_started_at=self.phase_started_at,
+            phase_ends_at=self.phase_ends_at,
+            phase_duration=self.phase_duration,
+            remaining_seconds=remaining,
+            question_index=self.question_index,
+            total_questions=self.total_questions,
+            question=public_question,
+            answer_breakdown=buckets,
+            players=public_players,
+            locked_in_count=locked_in_count,
+            connected_player_count=connected_count,
+            settings=self.settings.model_copy(deep=True),
+            custom_config=self.custom_config.model_copy(deep=True) if self.custom_config else None,
+            categories=self.repo.get_category_summaries(self.settings.disabled_categories),
+            scoreboard=scoreboard,
+        )
+
+    async def _broadcast_event(self, event_type: str, extra: dict[str, Any] | None = None) -> None:
+        payload: dict[str, Any] = {
+            "type": event_type,
+            "state": self.build_snapshot().model_dump(),
+        }
+        if extra:
+            payload.update(extra)
+        await self.manager.broadcast(payload)
+
+    async def broadcast_state(self) -> None:
+        async with self._lock:
+            snap = self.build_snapshot()
+        await self.manager.broadcast({"type": "state_update", "state": snap.model_dump()})
+
+    # ------------------------------------------------------------------
+    # Background tick loop
+    # ------------------------------------------------------------------
+
+    def stop(self) -> None:
+        self._stop_event.set()
+
+    async def run_loop(self) -> None:
+        logger.info("Game engine tick loop started.")
+        self._last_heartbeat_at = time.time()
+        while not self._stop_event.is_set():
+            try:
+                await asyncio.sleep(self.TICK_INTERVAL)
+                now = time.time()
+                event_to_send: tuple[str, dict[str, Any]] | None = None
+
+                async with self._lock:
+                    if self.mode == "attract":
+                        if self._sync_attract_clock(now):
+                            event_to_send = (
+                                "phase_change",
+                                {"state": self.build_snapshot(now).model_dump()},
+                            )
+                    else:
+                        assert self.custom_config is not None
+                        connected_count = sum(1 for p in self.players.values() if p.connected)
+                        if connected_count == 0:
+                            if self._empty_since is None:
+                                self._empty_since = now
+                        else:
+                            self._empty_since = None
+
+                        idle_expired = (now - self._last_activity_at) > self.custom_config.idle_timeout_seconds
+                        empty_expired = (
+                            self._empty_since is not None
+                            and (now - self._empty_since) > self.CUSTOM_EMPTY_GRACE_SECONDS
+                        )
+
+                        if idle_expired or empty_expired:
+                            self._empty_since = None
+                            self._sync_attract_clock(now, force_new_round=True)
+                            event_to_send = (
+                                "phase_change",
+                                {
+                                    "state": self.build_snapshot(now).model_dump(),
+                                    "reason": "idle_return",
+                                },
+                            )
+                        elif now >= self.phase_ends_at:
+                            if self.phase == "question":
+                                self._enter_custom_reveal(now)
+                            elif self.phase == "reveal":
+                                self._advance_custom_after_reveal(now)
+                            elif self.phase == "scoreboard":
+                                self._sync_attract_clock(now, force_new_round=True)
+                            event_to_send = (
+                                "phase_change",
+                                {"state": self.build_snapshot(now).model_dump()},
+                            )
+
+                    if event_to_send is None and (now - self._last_heartbeat_at) >= self.HEARTBEAT_INTERVAL:
+                        self._last_heartbeat_at = now
+                        event_to_send = (
+                            "state_update",
+                            {"state": self.build_snapshot(now).model_dump()},
+                        )
+
+                if event_to_send is not None:
+                    evt_type, body = event_to_send
+                    self._last_heartbeat_at = now
+                    await self.manager.broadcast({"type": evt_type, **body})
+            except asyncio.CancelledError:
+                break
+            except Exception:
+                logger.exception("Error inside game engine tick loop")
+
+        logger.info("Game engine tick loop stopped.")
+
+    # ------------------------------------------------------------------
+    # Player actions
+    # ------------------------------------------------------------------
+
+    async def join_player(
+        self,
+        name: str | None = None,
+        player_id: str | None = None,
+        ws: WebSocket | None = None,
+    ) -> Player:
+        now = time.time()
+        clean_name = (name or "").strip()[:24]
+
+        async with self._lock:
+            existing = self.players.get(player_id) if player_id else None
+            if existing is not None:
+                if clean_name:
+                    existing.name = clean_name
+                existing.connected = True
+                existing.last_seen = now
+                player = existing
+            else:
+                pid = (player_id or "").strip() or uuid.uuid4().hex[:12]
+                if not clean_name:
+                    clean_name = self._generate_guest_name()
+                player = Player(
+                    id=pid,
+                    name=clean_name,
+                    score=0,
+                    streak=0,
+                    connected=True,
+                    last_seen=now,
+                )
+                self.players[pid] = player
+
+            if ws is not None:
+                self.manager.bind_player(ws, player.id)
+
+            self._last_activity_at = now
+            self._empty_since = None
+            snapshot = self.build_snapshot(now).model_dump()
+
+        await self.manager.broadcast(
+            {
+                "type": "player_joined",
+                "player": {"id": player.id, "name": player.name},
+                "state": snapshot,
+            }
+        )
+        return player
+
+    async def mark_player_disconnected(self, player_id: str) -> None:
+        now = time.time()
+        events: list[dict[str, Any]] = []
+
+        async with self._lock:
+            player = self.players.get(player_id)
+            if not player:
+                return
+            if self.manager.count_player_sockets(player_id) > 0:
+                return
+            player.connected = False
+            player.last_seen = now
+
+            if (
+                self.mode == "custom"
+                and self.phase == "question"
+                and self.custom_config is not None
+                and self.custom_config.early_reveal
+                and self._all_connected_players_locked_in()
+            ):
+                self._enter_custom_reveal(now)
+                events.append(
+                    {
+                        "type": "phase_change",
+                        "reason": "early_reveal",
+                        "state": self.build_snapshot(now).model_dump(),
+                    }
+                )
+            else:
+                events.append(
+                    {
+                        "type": "state_update",
+                        "state": self.build_snapshot(now).model_dump(),
+                    }
+                )
+
+        for evt in events:
+            await self.manager.broadcast(evt)
+
+    async def leave_player(self, player_id: str) -> None:
+        await self.kick_player(player_id, send_kicked_notice=False)
+
+    async def submit_answer(self, player_id: str, choice_index: int) -> dict[str, Any]:
+        if choice_index not in (0, 1, 2, 3):
+            return {"ok": False, "error": "Choice index must be between 0 and 3."}
+
+        now = time.time()
+        early_reveal_triggered = False
+
+        async with self._lock:
+            player = self.players.get(player_id)
+            if not player:
+                return {"ok": False, "error": "Player session not found. Please join again."}
+            if self.phase != "question":
+                return {"ok": False, "error": "Answers are closed for this phase."}
+            if player.answered_round_id == self.round_id:
+                return {"ok": False, "error": "Answer already locked in for this question."}
+
+            player.current_answer = choice_index
+            player.answered_round_id = self.round_id
+            player.answered_at = now
+            player.last_seen = now
+            player.connected = True
+            self._last_activity_at = now
+
+            answer_snapshot = self.build_snapshot(now).model_dump()
+
+            if (
+                self.mode == "custom"
+                and self.custom_config is not None
+                and self.custom_config.early_reveal
+                and self._all_connected_players_locked_in()
+            ):
+                self._enter_custom_reveal(now)
+                early_reveal_triggered = True
+                reveal_snapshot = self.build_snapshot(now).model_dump()
+            else:
+                reveal_snapshot = None
+
+        await self.manager.broadcast(
+            {
+                "type": "answer_submitted",
+                "player_id": player_id,
+                "round_id": answer_snapshot["round_id"],
+                "state": answer_snapshot,
+            }
+        )
+        if early_reveal_triggered and reveal_snapshot is not None:
+            await self.manager.broadcast(
+                {
+                    "type": "phase_change",
+                    "reason": "early_reveal",
+                    "state": reveal_snapshot,
+                }
+            )
+        return {"ok": True, "choice_index": choice_index, "early_reveal": early_reveal_triggered}
+
+    async def start_custom_game(self, config: CustomGameConfig) -> dict[str, Any]:
+        now = time.time()
+        async with self._lock:
+            pool = self.repo.get_active_pool(
+                disabled_categories=self.settings.disabled_categories,
+                filter_categories=config.categories,
+            )
+            if not pool:
+                return {
+                    "ok": False,
+                    "error": "No enabled questions match the selected categories.",
+                }
+
+            random.shuffle(pool)
+            deck = pool[: config.question_count]
+
+            self.mode = "custom"
+            self.custom_config = config.model_copy(deep=True)
+            self._custom_deck = deck
+            self.question_index = 1
+            self.total_questions = len(deck)
+            self.current_question = deck[0]
+            self.round_id = f"custom-{int(now * 1000)}-1"
+            self._scored_round_id = None
+            self.phase = "question"
+            self.phase_started_at = now
+            self.phase_ends_at = now + config.question_duration
+            self.phase_duration = float(config.question_duration)
+            self._last_activity_at = now
+            self._empty_since = None
+
+            for player in self.players.values():
+                player.score = 0
+                player.streak = 0
+                player.current_answer = None
+                player.answered_round_id = None
+                player.answered_at = None
+
+            snapshot = self.build_snapshot(now).model_dump()
+
+        await self.manager.broadcast(
+            {
+                "type": "phase_change",
+                "reason": "custom_game_started",
+                "state": snapshot,
+            }
+        )
+        return {"ok": True, "question_count": len(deck)}
+
+    # ------------------------------------------------------------------
+    # Admin actions
+    # ------------------------------------------------------------------
+
+    async def skip_question(self) -> StateSnapshot:
+        now = time.time()
+        async with self._lock:
+            if self.mode == "attract":
+                prev_id = self.current_question.id
+                minute_index = int(now // 60)
+                minute_start = minute_index * 60.0
+                self._attract_minute = minute_index
+                self.current_question = self._next_attract_question(exclude_id=prev_id)
+                self.round_id = f"attract-{minute_index}-s{int(now * 1000)}"
+                self._scored_round_id = None
+                self._reset_round_answers()
+                self.phase = "question" if (int(now) % 60) < 50 else "reveal"
+                if self.phase == "question":
+                    self.phase_started_at = minute_start
+                    self.phase_ends_at = minute_start + self.ATTRACT_QUESTION_SECONDS
+                    self.phase_duration = self.ATTRACT_QUESTION_SECONDS
+                else:
+                    self.phase_started_at = minute_start + self.ATTRACT_QUESTION_SECONDS
+                    self.phase_ends_at = minute_start + self.ATTRACT_CYCLE_SECONDS
+                    self.phase_duration = self.ATTRACT_CYCLE_SECONDS - self.ATTRACT_QUESTION_SECONDS
+            else:
+                if self.phase == "question":
+                    self._enter_custom_reveal(now)
+                elif self.phase == "reveal":
+                    self._advance_custom_after_reveal(now)
+                else:
+                    self._sync_attract_clock(now, force_new_round=True)
+
+            snapshot = self.build_snapshot(now)
+
+        await self.manager.broadcast(
+            {"type": "phase_change", "reason": "admin_skip", "state": snapshot.model_dump()}
+        )
+        return snapshot
+
+    async def force_attract_mode(self) -> StateSnapshot:
+        now = time.time()
+        async with self._lock:
+            self._empty_since = None
+            self._sync_attract_clock(now, force_new_round=True)
+            snapshot = self.build_snapshot(now)
+        await self.manager.broadcast(
+            {"type": "phase_change", "reason": "admin_attract", "state": snapshot.model_dump()}
+        )
+        return snapshot
+
+    async def kick_player(self, player_id: str, *, send_kicked_notice: bool = True) -> bool:
+        now = time.time()
+        early_reveal = False
+        async with self._lock:
+            removed = self.players.pop(player_id, None)
+            if removed is None:
+                return False
+            if (
+                self.mode == "custom"
+                and self.phase == "question"
+                and self.custom_config is not None
+                and self.custom_config.early_reveal
+                and self._all_connected_players_locked_in()
+            ):
+                self._enter_custom_reveal(now)
+                early_reveal = True
+            snapshot = self.build_snapshot(now).model_dump()
+
+        if send_kicked_notice:
+            await self.manager.send_to_player(
+                player_id, {"type": "kicked", "reason": "Removed by host."}
+            )
+        await self.manager.broadcast(
+            {
+                "type": "phase_change" if early_reveal else "state_update",
+                "state": snapshot,
+            }
+        )
+        return True
+
+    async def clear_players(self) -> StateSnapshot:
+        now = time.time()
+        async with self._lock:
+            player_ids = list(self.players.keys())
+            self.players.clear()
+            snapshot = self.build_snapshot(now)
+
+        for pid in player_ids:
+            await self.manager.send_to_player(
+                pid, {"type": "kicked", "reason": "All players cleared by host."}
+            )
+        await self.manager.broadcast({"type": "state_update", "state": snapshot.model_dump()})
+        return snapshot
+
+    async def update_settings(self, new_settings: AttractSettings) -> AttractSettings:
+        async with self._lock:
+            self.settings = new_settings.model_copy(deep=True)
+            snapshot = self.build_snapshot()
+        await self.manager.broadcast({"type": "state_update", "state": snapshot.model_dump()})
+        return self.settings
+
+    async def toggle_category(self, category: str, enabled: bool) -> list[CategorySummary]:
+        async with self._lock:
+            current = [c for c in self.settings.disabled_categories if c.casefold() != category.casefold()]
+            if not enabled:
+                current.append(category)
+            self.settings.disabled_categories = current
+            snapshot = self.build_snapshot()
+        await self.manager.broadcast({"type": "state_update", "state": snapshot.model_dump()})
+        return snapshot.categories

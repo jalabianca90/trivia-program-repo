@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Play Trivia</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body data-view="play">
+  <main class="play-shell">
+    <header class="play-topbar">
+      <div class="play-brand">Persistent Trivia</div>
+      <div class="meta-badges">
+        <span class="badge" id="play-score-badge">0 pts</span>
+        <span><span class="conn-dot" id="conn-dot"></span></span>
+      </div>
+    </header>
+
+    <!-- Join / Custom Setup Screen -->
+    <section id="join-screen" class="card">
+      <div class="tab-bar" style="margin-bottom: 16px;">
+        <button type="button" class="tab-btn active" id="tab-quick">Quick Join</button>
+        <button type="button" class="tab-btn" id="tab-custom">Custom Game</button>
+      </div>
+
+      <div style="margin-bottom: 14px;">
+        <label class="field-label" for="nickname-input">Your Nickname (optional)</label>
+        <input
+          id="nickname-input"
+          class="input"
+          type="text"
+          maxlength="24"
+          placeholder="Leave blank for a random guest name"
+          autocomplete="nickname"
+        />
+      </div>
+
+      <div id="quick-join-panel">
+        <p style="color: var(--text-muted); margin: 0 0 14px; font-size: 0.95rem;">
+          Jump straight into the live question synced with the main screen.
+        </p>
+        <button type="button" class="btn btn-primary btn-block" id="quick-join-btn">
+          Quick Join Now
+        </button>
+      </div>
+
+      <div id="custom-game-panel" class="hidden">
+        <div class="form-grid">
+          <div>
+            <label class="field-label">Timer Preset (Question / Reveal)</label>
+            <div class="preset-row">
+              <button type="button" class="btn btn-sm preset-btn" data-q="20" data-r="5">20s / 5s</button>
+              <button type="button" class="btn btn-sm preset-btn" data-q="30" data-r="10">30s / 10s</button>
+              <button type="button" class="btn btn-sm preset-btn" data-q="50" data-r="10">50s / 10s</button>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div>
+              <label class="field-label" for="custom-q-duration">Question (s)</label>
+              <input id="custom-q-duration" class="input" type="number" min="10" max="60" value="30" />
+            </div>
+            <div>
+              <label class="field-label" for="custom-r-duration">Reveal (s)</label>
+              <input id="custom-r-duration" class="input" type="number" min="3" max="20" value="10" />
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" for="custom-q-count">Question Count</label>
+            <select id="custom-q-count" class="select">
+              <option value="5">5 Questions</option>
+              <option value="10" selected>10 Questions</option>
+              <option value="20">20 Questions</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label">Categories (none selected = all active)</label>
+            <div class="chip-grid" id="custom-category-chips"></div>
+          </div>
+
+          <div class="switch-row">
+            <label for="custom-early-reveal" style="font-weight: 600;">
+              Early Reveal when everyone answers
+            </label>
+            <input type="checkbox" id="custom-early-reveal" checked />
+          </div>
+
+          <button type="button" class="btn btn-primary btn-block" id="start-custom-btn">
+            Start Custom Game
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active Controller Screen -->
+    <section id="controller-screen" class="hidden" style="display: flex; flex-direction: column; gap: 14px;">
+      <div class="card">
+        <div class="play-status-bar">
+          <span class="badge accent" id="play-mode-badge">Attract</span>
+          <span class="badge" id="play-category-badge">—</span>
+          <span class="tabular" id="play-timer-text" style="font-weight: 900; font-size: 1.1rem; color: var(--text);">50s</span>
+        </div>
+        <div class="progress-track" style="height: 8px; margin-top: 10px;">
+          <div class="progress-fill" id="play-progress-fill"></div>
+        </div>
+        <h2 class="play-question-text" id="play-question-text">Waiting for question...</h2>
+      </div>
+
+      <div id="play-locked-banner" class="locked-banner hidden"></div>
+
+      <div class="play-choices" id="play-choices">
+        <button type="button" class="play-choice-btn choice-0" data-choice="0">
+          <span class="choice-tag">A ●</span>
+          <span class="play-choice-text" id="play-choice-text-0">—</span>
+        </button>
+        <button type="button" class="play-choice-btn choice-1" data-choice="1">
+          <span class="choice-tag">B ◆</span>
+          <span class="play-choice-text" id="play-choice-text-1">—</span>
+        </button>
+        <button type="button" class="play-choice-btn choice-2" data-choice="2">
+          <span class="choice-tag">C ▲</span>
+          <span class="play-choice-text" id="play-choice-text-2">—</span>
+        </button>
+        <button type="button" class="play-choice-btn choice-3" data-choice="3">
+          <span class="choice-tag">D ■</span>
+          <span class="play-choice-text" id="play-choice-text-3">—</span>
+        </button>
+      </div>
+
+      <div class="card hidden" id="play-fun-fact-card" style="border-color: var(--accent); background: var(--accent-soft);">
+        <strong style="color: var(--accent);">Fun Fact:</strong>
+        <span id="play-fun-fact-text"></span>
+      </div>
+
+      <div class="card hidden" id="play-scoreboard-card">
+        <h3 style="margin: 0 0 10px;">Final Standings</h3>
+        <div class="scoreboard-list" id="play-scoreboard-list"></div>
+      </div>
+
+      <div class="play-footer-actions">
+        <button type="button" class="btn btn-sm" id="open-custom-from-play-btn">New Custom Game</button>
+        <button type="button" class="btn btn-sm btn-danger" id="leave-game-btn">Leave</button>
+        <span style="margin-left: auto; align-self: center; font-size: 0.85rem; color: var(--text-muted);" id="play-player-name"></span>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast hidden" id="toast"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

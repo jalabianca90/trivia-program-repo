@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trivia Admin — Control Panel</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body data-view="admin">
+  <main class="admin-shell">
+    <header class="admin-header">
+      <div>
+        <h1 class="admin-title">Trivia Control Panel</h1>
+        <div style="color: var(--text-muted); font-size: 0.92rem; margin-top: 4px;">
+          <span class="conn-dot" id="conn-dot"></span>
+          <span id="admin-live-summary">Connecting...</span>
+        </div>
+      </div>
+      <div class="action-row">
+        <a class="btn btn-sm" href="/" target="_blank">Open Display</a>
+        <a class="btn btn-sm" href="/play" target="_blank">Open Player</a>
+        <button type="button" class="btn btn-sm hidden" id="admin-logout-btn">Lock Panel</button>
+      </div>
+    </header>
+
+    <!-- Session Controls + Attract Settings -->
+    <div class="admin-grid">
+      <section class="card">
+        <h2 class="section-title">
+          <span>Session Controls</span>
+          <span class="badge accent" id="admin-mode-badge">Attract</span>
+        </h2>
+        <div class="action-row">
+          <button type="button" class="btn btn-primary" id="skip-question-btn">Skip Question</button>
+          <button type="button" class="btn" id="force-attract-btn">Force Attract Mode</button>
+          <button type="button" class="btn btn-danger" id="clear-players-btn">Clear Players</button>
+        </div>
+
+        <div style="margin-top: 14px; font-size: 0.9rem; color: var(--text-muted);">
+          Active question: <strong id="admin-current-prompt" style="color: var(--text);">—</strong>
+        </div>
+
+        <div class="player-list" id="admin-player-list"></div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title">Attract Screen Settings</h2>
+        <div class="settings-grid">
+          <div class="form-row-2">
+            <div>
+              <label class="field-label" for="setting-clock-format">Clock Format</label>
+              <select id="setting-clock-format" class="select">
+                <option value="12h">12-hour (AM/PM)</option>
+                <option value="24h">24-hour</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="setting-theme">Theme</label>
+              <select id="setting-theme" class="select">
+                <option value="midnight">Midnight</option>
+                <option value="amber-studio">Amber Studio</option>
+                <option value="high-contrast">High Contrast</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="switch-row">
+            <label for="setting-show-fun-fact">Show fun fact on reveal</label>
+            <input type="checkbox" id="setting-show-fun-fact" checked />
+          </div>
+          <div class="switch-row">
+            <label for="setting-show-guesses">Show player guesses on reveal</label>
+            <input type="checkbox" id="setting-show-guesses" checked />
+          </div>
+          <div class="switch-row">
+            <label for="setting-show-qr">Show QR join code on display</label>
+            <input type="checkbox" id="setting-show-qr" checked />
+          </div>
+
+          <button type="button" class="btn btn-primary" id="save-settings-btn">Save Display Settings</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Categories -->
+    <section class="card">
+      <h2 class="section-title">Categories (Click to Enable / Disable in Attract Mode)</h2>
+      <div class="chip-grid" id="admin-category-chips"></div>
+    </section>
+
+    <!-- Question Bank Manager -->
+    <section class="card">
+      <h2 class="section-title">
+        <span>Question Bank (<span id="question-total-count">0</span>)</span>
+        <div class="action-row">
+          <button type="button" class="btn btn-sm" id="open-import-modal-btn">Import JSON / CSV</button>
+          <button type="button" class="btn btn-sm btn-primary" id="open-add-question-btn">+ Add Question</button>
+        </div>
+      </h2>
+
+      <div class="question-toolbar">
+        <input id="question-search-input" class="input" type="search" placeholder="Search questions or categories..." />
+        <select id="question-category-filter" class="select">
+          <option value="">All Categories</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Question</th>
+              <th>Answer</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admin-questions-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- PIN Modal -->
+  <div class="modal-backdrop hidden" id="pin-modal">
+    <div class="modal-card" style="max-width: 380px;">
+      <h2 style="margin: 0 0 8px;">Admin PIN Required</h2>
+      <p style="margin: 0 0 14px; color: var(--text-muted); font-size: 0.92rem;">
+        Enter the server <code>ADMIN_PIN</code> to unlock host controls.
+      </p>
+      <form id="pin-form" class="form-grid">
+        <input id="pin-input" class="input" type="password" placeholder="Enter PIN" required autofocus />
+        <button type="submit" class="btn btn-primary btn-block">Unlock</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Question Modal -->
+  <div class="modal-backdrop hidden" id="question-modal">
+    <div class="modal-card">
+      <h2 id="question-modal-title" style="margin: 0 0 14px;">Add Question</h2>
+      <form id="question-form" class="form-grid">
+        <input type="hidden" id="q-edit-id" />
+        <div class="form-row-2">
+          <div>
+            <label class="field-label" for="q-category">Category</label>
+            <input id="q-category" class="input" type="text" required placeholder="Science & Space" />
+          </div>
+          <div>
+            <label class="field-label" for="q-correct">Correct Choice</label>
+            <select id="q-correct" class="select">
+              <option value="0">A ●</option>
+              <option value="1">B ◆</option>
+              <option value="2">C ▲</option>
+              <option value="3">D ■</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label" for="q-prompt">Question Prompt</label>
+          <textarea id="q-prompt" class="textarea" rows="2" required></textarea>
+        </div>
+
+        <div class="form-row-2">
+          <div>
+            <label class="field-label" for="q-choice-0">Choice A ●</label>
+            <input id="q-choice-0" class="input" type="text" required />
+          </div>
+          <div>
+            <label class="field-label" for="q-choice-1">Choice B ◆</label>
+            <input id="q-choice-1" class="input" type="text" required />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div>
+            <label class="field-label" for="q-choice-2">Choice C ▲</label>
+            <input id="q-choice-2" class="input" type="text" required />
+          </div>
+          <div>
+            <label class="field-label" for="q-choice-3">Choice D ■</label>
+            <input id="q-choice-3" class="input" type="text" required />
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label" for="q-fun-fact">Fun Fact (optional)</label>
+          <textarea id="q-fun-fact" class="textarea" rows="2"></textarea>
+        </div>
+
+        <div class="switch-row">
+          <label for="q-enabled">Enabled</label>
+          <input type="checkbox" id="q-enabled" checked />
+        </div>
+
+        <div class="action-row" style="justify-content: flex-end;">
+          <button type="button" class="btn" id="close-question-modal-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Question</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bulk Import Modal -->
+  <div class="modal-backdrop hidden" id="import-modal">
+    <div class="modal-card">
+      <h2 style="margin: 0 0 10px;">Import Question Pack</h2>
+      <p style="margin: 0 0 12px; color: var(--text-muted); font-size: 0.88rem;">
+        Paste JSON array (<code>category, prompt, choices, correct_index, fun_fact</code>)
+        or CSV with headers <code>category,prompt,choice_a,choice_b,choice_c,choice_d,correct_index,fun_fact</code>.
+      </p>
+      <form id="import-form" class="form-grid">
+        <div>
+          <label class="field-label" for="import-format">Format</label>
+          <select id="import-format" class="select">
+            <option value="json">JSON</option>
+            <option value="csv">CSV</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="import-content">Pack Content</label>
+          <textarea id="import-content" class="textarea" rows="8" required placeholder="Paste JSON or CSV here..."></textarea>
+        </div>
+        <div class="action-row" style="justify-content: flex-end;">
+          <button type="button" class="btn" id="close-import-modal-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Import</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
