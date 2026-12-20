@@ -63,6 +63,20 @@ This document tracks project milestones, verification status, open architectural
 
 ---
 
+## Milestone 5: Unified Menu, Previous Game Summary & Multi-Device Responsiveness (`v0.3.0`) — **Completed (2026-12-20)**
+
+> Source: Section 10 of *Persistent Trivia Program - Spec & Architecture*.
+
+- [x] **Unified Slide-Over Menu Drawer (`app/static/app.js`, `styles.css`):** Shared drawer mounted across `/`, `/play`, and `/admin` with backdrop/Escape dismissal and `>= 44px` mobile touch targets.
+- [x] **Player Section:** Active name, **Rolling Score** (all-time persistent), **Daily Score** (local midnight reset, guarded per `round_id`), full stats + **Accuracy %**, and profile **Switch / Add / 2-tap Delete** (with safe fallback to next most recent profile or guest).
+- [x] **Main Game & Custom Lobby Sections:** Custom Lobby overrides Main Game and automatically resumes Attract Mode afterward; `Active` badges reflect live state. When no custom game is active, Custom Lobby's 3rd slot swaps **Spectate** for **Previous Game Summary** (`#custom-summary-modal`).
+- [x] **Previous Custom Game Summary (`app/models.py`, `app/state.py`):** Added `CustomGameSummary` / `last_custom_summary` capturing options (question count, timers, Early Reveal, categories, completion time) and final ranked scoreboard; cached locally as fallback in `localStorage`.
+- [x] **Settings & Views/Admin:** Per-device Theme override (`Match Host` / `Midnight` / `Amber Studio` / `High Contrast`), Reduced Motion toggle, `"Sound & Haptics — Coming soon"` placeholder, and direct links to `/` and `/admin`.
+- [x] **Multi-Device Responsiveness:** Tuned CSS scaling across mobile (`<= 480px`, `safe-area-inset-bottom`), tablet (`768px–1024px`), shorter laptop viewports (`max-height: 820px`), and TV/4K/ultrawide (`>= 1920px`).
+- [x] Verified end-to-end in Docker via `tests/verify_e2e.py`.
+
+---
+
 ## Backlog & Future Enhancements (v0.3+)
 
 ### 1. Persistent Question & Settings Storage

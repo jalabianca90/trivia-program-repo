@@ -1,6 +1,6 @@
 /* ==========================================================================
    Persistent Trivia Program — Shared Client Runtime (/, /play, /admin)
-   v0.2: Unified right rail (/), on-device profiles, Spectate, Menu & QR modal
+   v0.3.0: Unified Slide-Over Menu Drawer, Custom Game Summary & Daily Score
    ========================================================================== */
 
 (() => {
@@ -13,9 +13,12 @@
   const STORAGE_ACTIVE_PROFILE_V1 = "trivia_active_profile_id";
   const STORAGE_PROFILES = "trivia_profiles_v2";
   const STORAGE_ACTIVE_PROFILE = "trivia_active_profile_id_v2";
+  const STORAGE_DEVICE_SETTINGS = "trivia_device_settings_v1";
+  const STORAGE_LAST_CUSTOM_SUMMARY = "trivia_last_custom_summary_v1";
   const STORAGE_ADMIN_PIN = "trivia_admin_pin";
 
   let toastTimer = null;
+  let lastHostTheme = "midnight";
 
   function $(id) {
     return document.getElementById(id);
@@ -31,11 +34,50 @@
     toastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
   }
 
-  function applyTheme(theme) {
-    if (theme) {
-      document.documentElement.setAttribute("data-theme", theme);
+  function todayKey() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  // ------------------------------------------------------------------
+  // Device Settings (local theme override + reduced motion)
+  // ------------------------------------------------------------------
+
+  function loadDeviceSettings() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_DEVICE_SETTINGS) || "{}");
+      const validThemes = new Set(["host", "midnight", "amber-studio", "high-contrast"]);
+      return {
+        themeOverride: validThemes.has(parsed?.themeOverride) ? parsed.themeOverride : "host",
+        reducedMotion: Boolean(parsed?.reducedMotion),
+      };
+    } catch {
+      return { themeOverride: "host", reducedMotion: false };
     }
   }
+
+  function saveDeviceSettings(settings) {
+    try {
+      localStorage.setItem(STORAGE_DEVICE_SETTINGS, JSON.stringify(settings));
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  function applyEffectiveTheme(hostTheme) {
+    if (hostTheme) lastHostTheme = hostTheme;
+    const ds = loadDeviceSettings();
+    const effective = ds.themeOverride !== "host" ? ds.themeOverride : lastHostTheme || "midnight";
+    document.documentElement.setAttribute("data-theme", effective);
+    document.documentElement.setAttribute("data-reduced-motion", ds.reducedMotion ? "true" : "false");
+  }
+
+  // ------------------------------------------------------------------
+  // Utilities & Profile Store
+  // ------------------------------------------------------------------
 
   function buildWsUrl(role, playerId) {
     const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
@@ -73,6 +115,101 @@
       base[key] = Number.isFinite(val) && val >= 0 ? Math.floor(val) : 0;
     }
     return base;
+  }
+
+  function ensureDailyFresh(profile) {
+    const today = todayKey();
+    if (profile.dailyDate !== today) {
+      profile.dailyDate = today;
+      profile.dailyScore = 0;
+      profile.lastDailyScoredRoundId = null;
+      return true;
+    }
+    if (!Number.isFinite(profile.dailyScore) || profile.dailyScore < 0) {
+      profile.dailyScore = 0;
+    }
+    return false;
+  }
+
+  function loadProfiles() {
+    // Clear legacy pre-v0.2.4 test profiles & thousand-point scores once
+    try {
+      localStorage.removeItem(STORAGE_PLAYER_ID);
+      localStorage.removeItem(STORAGE_PLAYER_NAME);
+      localStorage.removeItem(STORAGE_PROFILES_V1);
+      localStorage.removeItem(STORAGE_ACTIVE_PROFILE_V1);
+    } catch {
+      // ignore storage errors
+    }
+
+    let profiles = [];
+    let dirty = false;
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORAGE_PROFILES) || "[]");
+      if (Array.isArray(parsed)) {
+        profiles = parsed
+          .filter((p) => p && typeof p.id === "string" && typeof p.name === "string")
+          .map((p) => {
+            const prof = {
+              id: p.id,
+              name: p.name,
+              lastUsed: Number(p.lastUsed) || 0,
+              stats: normalizeStats(p.stats),
+              dailyScore: Number.isFinite(Number(p.dailyScore)) ? Math.max(0, Math.floor(Number(p.dailyScore))) : 0,
+              dailyDate: typeof p.dailyDate === "string" ? p.dailyDate : todayKey(),
+              lastDailyScoredRoundId: typeof p.lastDailyScoredRoundId === "string" ? p.lastDailyScoredRoundId : null,
+            };
+            if (ensureDailyFresh(prof)) dirty = true;
+            return prof;
+          });
+      }
+    } catch {
+      profiles = [];
+    }
+
+    let activeId = localStorage.getItem(STORAGE_ACTIVE_PROFILE) || null;
+    if (activeId && !profiles.some((p) => p.id === activeId)) {
+      activeId = null;
+      dirty = true;
+    }
+    if (!activeId && profiles.length > 0) {
+      profiles.sort((a, b) => b.lastUsed - a.lastUsed);
+      activeId = profiles[0].id;
+      dirty = true;
+    }
+    if (dirty) saveProfiles(profiles, activeId);
+    return { profiles, activeId };
+  }
+
+  function saveProfiles(profiles, activeId) {
+    try {
+      localStorage.setItem(STORAGE_PROFILES, JSON.stringify(profiles));
+      if (activeId) {
+        localStorage.setItem(STORAGE_ACTIVE_PROFILE, activeId);
+      } else {
+        localStorage.removeItem(STORAGE_ACTIVE_PROFILE);
+      }
+    } catch {
+      // ignore storage quota errors
+    }
+  }
+
+  function loadCachedSummary() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_LAST_CUSTOM_SUMMARY) || "null");
+      return raw && typeof raw === "object" ? raw : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function cacheSummary(summary) {
+    if (!summary || typeof summary !== "object") return;
+    try {
+      localStorage.setItem(STORAGE_LAST_CUSTOM_SUMMARY, JSON.stringify(summary));
+    } catch {
+      // ignore
+    }
   }
 
   // ------------------------------------------------------------------
@@ -176,10 +313,14 @@
     container.innerHTML = entries
       .map((entry) => {
         const pts = entry.total_score ?? entry.score ?? 0;
+        const meta =
+          typeof entry.answered_count === "number"
+            ? `<span class="summary-score-meta">${entry.correct_count ?? 0}/${entry.answered_count} right · +${entry.time_bonus ?? 0} speed</span>`
+            : "";
         return `
         <div class="scoreboard-row rank-${entry.rank}">
           <span class="scoreboard-rank">#${entry.rank}</span>
-          <span>${escapeHtml(entry.name)}</span>
+          <span>${escapeHtml(entry.name)}${meta}</span>
           <span class="scoreboard-score tabular">${pts} pts</span>
         </div>`;
       })
@@ -217,11 +358,684 @@
   }
 
   // ==================================================================
+  // Unified Slide-Over Menu Drawer & Shared Modals (/, /play, /admin)
+  // ==================================================================
+
+  function createUnifiedMenu({ view, callbacks = {} }) {
+    let liveState = null;
+    let cachedSummary = loadCachedSummary();
+    let deleteConfirmId = null;
+    let deleteConfirmTimer = null;
+    let selectedCustomCategories = new Set();
+
+    // Inject Drawer + Custom Setup Modal + Previous Custom Summary Modal once
+    const wrapper = document.createElement("div");
+    wrapper.innerHTML = `
+      <div class="menu-drawer-backdrop hidden" id="unified-menu-drawer" role="dialog" aria-modal="true" aria-label="Navigation menu">
+        <div class="menu-drawer">
+          <div class="menu-drawer-header">
+            <h2 class="menu-drawer-title">Menu</h2>
+            <button type="button" class="btn btn-sm" id="um-close-btn">Close</button>
+          </div>
+          <div class="menu-drawer-body">
+            <!-- 1. Player Section -->
+            <section class="drawer-section">
+              <div class="drawer-section-title">
+                <span>Player</span>
+                <span id="um-player-mode-label" style="color: var(--text-muted);"></span>
+              </div>
+              <div class="drawer-player-hero">
+                <span class="drawer-player-name" id="um-player-name">Guest</span>
+                <span class="badge tabular" id="um-accuracy-badge">— acc</span>
+              </div>
+              <div class="score-split-grid">
+                <div class="stat-tile highlight">
+                  <div class="stat-tile-val tabular" id="um-rolling-score">0</div>
+                  <div class="stat-tile-lbl">Rolling Score</div>
+                </div>
+                <div class="stat-tile">
+                  <div class="stat-tile-val tabular" id="um-daily-score">0</div>
+                  <div class="stat-tile-lbl">Daily Score</div>
+                </div>
+              </div>
+              <div class="stats-grid-3">
+                <div class="stat-tile">
+                  <div class="stat-tile-val tabular" id="um-correct-answered">0 / 0</div>
+                  <div class="stat-tile-lbl">Correct / Ans</div>
+                </div>
+                <div class="stat-tile">
+                  <div class="stat-tile-val tabular" id="um-time-bonus">+0</div>
+                  <div class="stat-tile-lbl">Time Bonus</div>
+                </div>
+                <div class="stat-tile">
+                  <div class="stat-tile-val tabular" id="um-unanswered">0 / 0</div>
+                  <div class="stat-tile-lbl">Miss (On/Off)</div>
+                </div>
+              </div>
+              <div class="field-label" style="margin-bottom: 6px;">On-Device Profiles</div>
+              <div class="profile-list" id="um-profile-list"></div>
+              <form id="um-add-profile-form" class="add-profile-row">
+                <input
+                  id="um-new-profile-input"
+                  class="input"
+                  type="text"
+                  maxlength="24"
+                  placeholder="Add player (blank = guest)"
+                />
+                <button type="submit" class="btn btn-primary btn-sm">Add</button>
+              </form>
+            </section>
+
+            <!-- 2. Main Game Section -->
+            <section class="drawer-section">
+              <div class="drawer-section-title">Main Game</div>
+              <div class="drawer-nav-list">
+                <button type="button" class="menu-nav-row" id="um-main-join-btn">
+                  <span class="menu-nav-main">
+                    <span>Join</span>
+                    <span class="menu-nav-sub" id="um-main-join-sub">Play the ongoing clock-synced trivia</span>
+                  </span>
+                  <span class="menu-badge-active hidden" id="um-main-join-badge">Active</span>
+                </button>
+                <button type="button" class="menu-nav-row" id="um-main-spectate-btn">
+                  <span class="menu-nav-main">
+                    <span>Spectate</span>
+                    <span class="menu-nav-sub" id="um-main-spectate-sub">Tap along unranked without scoring</span>
+                  </span>
+                  <span class="menu-badge-active hidden" id="um-main-spectate-badge">Active</span>
+                </button>
+              </div>
+            </section>
+
+            <!-- 3. Custom Lobby Section -->
+            <section class="drawer-section">
+              <div class="drawer-section-title">Custom Lobby</div>
+              <div class="drawer-nav-list">
+                <button type="button" class="menu-nav-row" id="um-custom-create-btn">
+                  <span class="menu-nav-main">
+                    <span>Create</span>
+                    <span class="menu-nav-sub">Start a custom round (overrides Main Game)</span>
+                  </span>
+                </button>
+                <button type="button" class="menu-nav-row" id="um-custom-join-btn">
+                  <span class="menu-nav-main">
+                    <span>Join</span>
+                    <span class="menu-nav-sub" id="um-custom-join-sub">No active custom room</span>
+                  </span>
+                  <span class="menu-badge-active hidden" id="um-custom-join-badge">Active</span>
+                </button>
+                <button type="button" class="menu-nav-row" id="um-custom-spectate-btn">
+                  <span class="menu-nav-main">
+                    <span>Spectate</span>
+                    <span class="menu-nav-sub">Watch &amp; tap along unranked</span>
+                  </span>
+                  <span class="menu-badge-active hidden" id="um-custom-spectate-badge">Active</span>
+                </button>
+                <button type="button" class="menu-nav-row hidden" id="um-prev-summary-btn">
+                  <span class="menu-nav-main">
+                    <span>Previous Game Summary</span>
+                    <span class="menu-nav-sub" id="um-prev-summary-sub">No previous custom game yet</span>
+                  </span>
+                </button>
+              </div>
+            </section>
+
+            <!-- 4. Settings Section -->
+            <section class="drawer-section">
+              <div class="drawer-section-title">Settings</div>
+              <div class="drawer-setting-row">
+                <label for="um-device-theme">Device Theme</label>
+                <select id="um-device-theme" class="select">
+                  <option value="host">Match Host</option>
+                  <option value="midnight">Midnight</option>
+                  <option value="amber-studio">Amber Studio</option>
+                  <option value="high-contrast">High Contrast</option>
+                </select>
+              </div>
+              <div class="drawer-setting-row">
+                <label for="um-reduced-motion">Reduced Motion</label>
+                <input type="checkbox" id="um-reduced-motion" style="width: 20px; height: 20px; accent-color: var(--accent);" />
+              </div>
+              <div class="drawer-setting-row" style="opacity: 0.6;">
+                <span>Sound &amp; Haptics</span>
+                <span class="menu-badge-soon">Coming soon</span>
+              </div>
+            </section>
+
+            <!-- 5. Views & Admin Section -->
+            <section class="drawer-section">
+              <div class="drawer-section-title">Views &amp; Admin</div>
+              <div class="drawer-nav-list">
+                <a class="menu-nav-row ${view === "display" ? "is-active" : ""}" href="/">
+                  <span class="menu-nav-main">
+                    <span>Main Display</span>
+                    <span class="menu-nav-sub">TV / ambient clock screen (/)</span>
+                  </span>
+                  ${view === "display" ? '<span class="menu-badge-active">Active</span>' : ""}
+                </a>
+                <a class="menu-nav-row ${view === "admin" ? "is-active" : ""}" href="/admin">
+                  <span class="menu-nav-main">
+                    <span>Admin Panel</span>
+                    <span class="menu-nav-sub">Host controls &amp; question bank (/admin)</span>
+                  </span>
+                  ${view === "admin" ? '<span class="menu-badge-active">Active</span>' : ""}
+                </a>
+                <button type="button" class="menu-nav-row hidden" id="um-leave-room-btn" style="border-color: var(--danger); background: var(--danger-soft);">
+                  <span class="menu-nav-main">
+                    <span>Leave Room</span>
+                    <span class="menu-nav-sub">Return to quick-join landing screen</span>
+                  </span>
+                </button>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom Game Setup Modal -->
+      <div class="modal-backdrop hidden" id="custom-setup-modal" role="dialog" aria-modal="true" aria-label="Create custom game">
+        <div class="modal-card">
+          <div class="menu-modal-header">
+            <h2 style="margin: 0;">Create Custom Game</h2>
+            <button type="button" class="btn btn-sm" id="cs-close-btn">Cancel</button>
+          </div>
+          <div class="form-grid">
+            <div>
+              <label class="field-label">Timer Preset (Question / Reveal)</label>
+              <div class="preset-row">
+                <button type="button" class="btn btn-sm um-preset-btn" data-q="20" data-r="5">20s / 5s</button>
+                <button type="button" class="btn btn-sm um-preset-btn" data-q="30" data-r="10">30s / 10s</button>
+                <button type="button" class="btn btn-sm um-preset-btn" data-q="50" data-r="10">50s / 10s</button>
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div>
+                <label class="field-label" for="cs-q-duration">Question (s)</label>
+                <input id="cs-q-duration" class="input" type="number" min="10" max="60" value="30" />
+              </div>
+              <div>
+                <label class="field-label" for="cs-r-duration">Reveal (s)</label>
+                <input id="cs-r-duration" class="input" type="number" min="3" max="20" value="10" />
+              </div>
+            </div>
+
+            <div>
+              <label class="field-label" for="cs-q-count">Question Count</label>
+              <select id="cs-q-count" class="select">
+                <option value="5">5 Questions</option>
+                <option value="10" selected>10 Questions</option>
+                <option value="20">20 Questions</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="field-label">Categories (none selected = all active)</label>
+              <div class="chip-grid" id="cs-category-chips"></div>
+            </div>
+
+            <div class="switch-row">
+              <label for="cs-early-reveal" style="font-weight: 600;">
+                Early Reveal when everyone answers
+              </label>
+              <input type="checkbox" id="cs-early-reveal" checked />
+            </div>
+
+            <button type="button" class="btn btn-primary btn-block" id="cs-start-btn">
+              Start Custom Game
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Previous Custom Game Summary Modal -->
+      <div class="modal-backdrop hidden" id="custom-summary-modal" role="dialog" aria-modal="true" aria-label="Previous custom game summary">
+        <div class="modal-card">
+          <div class="menu-modal-header">
+            <h2 style="margin: 0;">Previous Custom Game</h2>
+            <button type="button" class="btn btn-sm" id="sum-close-btn">Close</button>
+          </div>
+          <div class="summary-options-grid" id="sum-options-grid"></div>
+          <div class="scoreboard-list" id="sum-scoreboard-list"></div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(wrapper);
+
+    const drawer = $("unified-menu-drawer");
+    const setupModal = $("custom-setup-modal");
+    const summaryModal = $("custom-summary-modal");
+
+    // Initialize Device Settings controls
+    const ds = loadDeviceSettings();
+    $("um-device-theme").value = ds.themeOverride;
+    $("um-reduced-motion").checked = ds.reducedMotion;
+    applyEffectiveTheme(lastHostTheme);
+
+    $("um-device-theme").addEventListener("change", () => {
+      const cur = loadDeviceSettings();
+      cur.themeOverride = $("um-device-theme").value;
+      saveDeviceSettings(cur);
+      applyEffectiveTheme();
+    });
+    $("um-reduced-motion").addEventListener("change", () => {
+      const cur = loadDeviceSettings();
+      cur.reducedMotion = $("um-reduced-motion").checked;
+      saveDeviceSettings(cur);
+      applyEffectiveTheme();
+    });
+
+    function getSummary() {
+      return liveState?.last_custom_summary || cachedSummary;
+    }
+
+    function getProfileContext() {
+      if (callbacks.getProfileContext) return callbacks.getProfileContext();
+      const loaded = loadProfiles();
+      const active = loaded.profiles.find((p) => p.id === loaded.activeId) || null;
+      return {
+        profiles: loaded.profiles,
+        activeId: loaded.activeId,
+        activeProfile: active,
+        livePlayer: null,
+        playMode: "none",
+      };
+    }
+
+    function renderProfileSection() {
+      const ctx = getProfileContext();
+      const active = ctx.activeProfile;
+      const live = ctx.livePlayer;
+      const stats = live
+        ? {
+            total_score: live.total_score ?? live.score ?? 0,
+            correct_count: live.correct_count ?? 0,
+            answered_count: live.answered_count ?? 0,
+            unanswered_count: live.unanswered_count ?? 0,
+            unanswered_offline_count: live.unanswered_offline_count ?? 0,
+            time_bonus: live.time_bonus ?? 0,
+          }
+        : active?.stats || emptyStats();
+
+      const rollingScore = active?.stats?.total_score ?? stats.total_score ?? 0;
+      const dailyScore = active ? (ensureDailyFresh(active), active.dailyScore || 0) : 0;
+      const accuracy =
+        stats.answered_count > 0 ? `${Math.round((stats.correct_count / stats.answered_count) * 100)}% acc` : "— acc";
+
+      $("um-player-name").textContent = live?.name || active?.name || "Guest";
+      $("um-player-mode-label").textContent =
+        ctx.playMode === "spectating"
+          ? "Spectating"
+          : ctx.playMode === "playing"
+            ? liveState?.mode === "custom"
+              ? "Custom Match"
+              : "Main Game"
+            : "";
+      $("um-accuracy-badge").textContent = accuracy;
+      $("um-rolling-score").textContent = String(rollingScore);
+      $("um-daily-score").textContent = String(dailyScore);
+      $("um-correct-answered").textContent = `${stats.correct_count} / ${stats.answered_count}`;
+      $("um-time-bonus").textContent = `+${stats.time_bonus}`;
+      $("um-unanswered").textContent = `${stats.unanswered_count} / ${stats.unanswered_offline_count}`;
+
+      const listEl = $("um-profile-list");
+      const sorted = [...ctx.profiles].sort((a, b) => b.lastUsed - a.lastUsed);
+      if (sorted.length === 0) {
+        listEl.innerHTML = `<div style="color: var(--text-muted); font-size: 0.86rem;">No saved profiles yet — Quick Start creates one or add one below.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = sorted
+        .map((p) => {
+          const isActive = p.id === ctx.activeId;
+          const isConfirm = deleteConfirmId === p.id;
+          return `
+          <div class="profile-item ${isActive ? "active" : ""}">
+            <div style="min-width: 0;">
+              <strong style="display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(p.name)}</strong>
+              <span class="profile-item-meta tabular">${p.stats.total_score} pts · ${p.stats.correct_count}/${p.stats.answered_count} right</span>
+            </div>
+            <div class="profile-item-actions">
+              <button type="button" class="btn btn-sm ${isActive ? "btn-primary" : ""}" data-um-switch="${escapeHtml(p.id)}">
+                ${isActive ? "Active" : "Switch"}
+              </button>
+              <button type="button" class="btn btn-sm btn-danger" data-um-delete="${escapeHtml(p.id)}">
+                ${isConfirm ? "Confirm?" : "Del"}
+              </button>
+            </div>
+          </div>`;
+        })
+        .join("");
+
+      listEl.querySelectorAll("[data-um-switch]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.umSwitch;
+          if (callbacks.onSwitchProfile) {
+            callbacks.onSwitchProfile(id);
+          } else {
+            const loaded = loadProfiles();
+            const target = loaded.profiles.find((p) => p.id === id);
+            if (!target) return;
+            target.lastUsed = Date.now();
+            saveProfiles(loaded.profiles, target.id);
+            showToast(`Active profile set to ${target.name}`, "success");
+          }
+          render();
+        });
+      });
+
+      listEl.querySelectorAll("[data-um-delete]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.umDelete;
+          if (deleteConfirmId !== id) {
+            deleteConfirmId = id;
+            clearTimeout(deleteConfirmTimer);
+            deleteConfirmTimer = setTimeout(() => {
+              deleteConfirmId = null;
+              renderProfileSection();
+            }, 4000);
+            renderProfileSection();
+            return;
+          }
+          deleteConfirmId = null;
+          clearTimeout(deleteConfirmTimer);
+          if (callbacks.onDeleteProfile) {
+            callbacks.onDeleteProfile(id);
+          } else {
+            const loaded = loadProfiles();
+            const remaining = loaded.profiles.filter((p) => p.id !== id);
+            remaining.sort((a, b) => b.lastUsed - a.lastUsed);
+            const nextId = loaded.activeId === id ? (remaining[0]?.id || null) : loaded.activeId;
+            saveProfiles(remaining, nextId);
+            showToast("Profile deleted.", "info");
+          }
+          render();
+        });
+      });
+    }
+
+    function renderNavigationSections() {
+      const ctx = getProfileContext();
+      const isCustomActive = liveState?.mode === "custom";
+      const isPlayingOnPlay = view === "play" && ctx.playMode === "playing";
+      const isSpectatingOnPlay = view === "play" && ctx.playMode === "spectating";
+
+      // Main Game section
+      const mgJoinBtn = $("um-main-join-btn");
+      const mgJoinBadge = $("um-main-join-badge");
+      const mgJoinSub = $("um-main-join-sub");
+      const mgSpecBtn = $("um-main-spectate-btn");
+      const mgSpecBadge = $("um-main-spectate-badge");
+      const mgSpecSub = $("um-main-spectate-sub");
+
+      mgJoinBtn.disabled = isCustomActive || (isPlayingOnPlay && !isCustomActive);
+      mgJoinBtn.classList.toggle("is-active", isPlayingOnPlay && !isCustomActive);
+      mgJoinBadge.classList.toggle("hidden", !(isPlayingOnPlay && !isCustomActive));
+      mgJoinSub.textContent = isCustomActive
+        ? "Paused while Custom Lobby is active"
+        : "Play the ongoing clock-synced trivia";
+
+      mgSpecBtn.disabled = isCustomActive || (isSpectatingOnPlay && !isCustomActive);
+      mgSpecBtn.classList.toggle("is-active", isSpectatingOnPlay && !isCustomActive);
+      mgSpecBadge.classList.toggle("hidden", !(isSpectatingOnPlay && !isCustomActive));
+      mgSpecSub.textContent = isCustomActive
+        ? "Paused while Custom Lobby is active"
+        : "Tap along unranked without scoring";
+
+      // Custom Lobby section
+      const cgJoinBtn = $("um-custom-join-btn");
+      const cgJoinBadge = $("um-custom-join-badge");
+      const cgJoinSub = $("um-custom-join-sub");
+      const cgSpecBtn = $("um-custom-spectate-btn");
+      const cgSpecBadge = $("um-custom-spectate-badge");
+      const prevBtn = $("um-prev-summary-btn");
+      const prevSub = $("um-prev-summary-sub");
+
+      cgJoinBtn.disabled = !isCustomActive || (isPlayingOnPlay && isCustomActive);
+      cgJoinBtn.classList.toggle("is-active", isPlayingOnPlay && isCustomActive);
+      cgJoinBadge.classList.toggle("hidden", !(isPlayingOnPlay && isCustomActive));
+      cgJoinSub.textContent = isCustomActive
+        ? `Live: Q${liveState.question_index}/${liveState.total_questions}`
+        : "No active custom room";
+
+      if (isCustomActive) {
+        cgSpecBtn.classList.remove("hidden");
+        prevBtn.classList.add("hidden");
+        cgSpecBtn.disabled = isSpectatingOnPlay;
+        cgSpecBtn.classList.toggle("is-active", isSpectatingOnPlay);
+        cgSpecBadge.classList.toggle("hidden", !isSpectatingOnPlay);
+      } else {
+        cgSpecBtn.classList.add("hidden");
+        prevBtn.classList.remove("hidden");
+        const summary = getSummary();
+        prevBtn.disabled = !summary;
+        if (summary) {
+          const cats = summary.categories?.length ? summary.categories.join(", ") : "All categories";
+          prevSub.textContent = `${summary.question_count} Qs · ${summary.question_duration}s/${summary.reveal_duration}s · ${cats}`;
+        } else {
+          prevSub.textContent = "No previous custom game yet";
+        }
+      }
+
+      // Leave Room button (only when actively playing or spectating on /play)
+      const leaveBtn = $("um-leave-room-btn");
+      leaveBtn.classList.toggle("hidden", !(view === "play" && ctx.playMode !== "landing"));
+    }
+
+    function renderCustomCategoryChips() {
+      const container = $("cs-category-chips");
+      if (!container) return;
+      container.innerHTML = "";
+      (liveState?.categories || []).forEach((cat) => {
+        if (cat.enabled_count === 0) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `chip-toggle ${selectedCustomCategories.has(cat.name) ? "active" : ""}`;
+        btn.textContent = `${cat.name} (${cat.enabled_count})`;
+        btn.addEventListener("click", () => {
+          if (selectedCustomCategories.has(cat.name)) {
+            selectedCustomCategories.delete(cat.name);
+            btn.classList.remove("active");
+          } else {
+            selectedCustomCategories.add(cat.name);
+            btn.classList.add("active");
+          }
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderSummaryModal() {
+      const summary = getSummary();
+      const optsEl = $("sum-options-grid");
+      const listEl = $("sum-scoreboard-list");
+      if (!summary) {
+        optsEl.innerHTML = "";
+        listEl.innerHTML = `<div style="color: var(--text-muted);">No previous custom game recorded yet.</div>`;
+        return;
+      }
+      const when = summary.completed_at
+        ? new Date(summary.completed_at * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
+        : "";
+      const cats = summary.categories?.length ? summary.categories.join(", ") : "All Categories";
+      optsEl.innerHTML = [
+        `${summary.question_count} Questions`,
+        `${summary.question_duration}s / ${summary.reveal_duration}s`,
+        `Early Reveal: ${summary.early_reveal ? "ON" : "OFF"}`,
+        cats,
+        when ? `Ended ${when}` : "",
+      ]
+        .filter(Boolean)
+        .map((label) => `<span class="summary-option-chip">${escapeHtml(label)}</span>`)
+        .join("");
+
+      renderScoreboardList(listEl, summary.scoreboard || []);
+    }
+
+    function render() {
+      renderProfileSection();
+      renderNavigationSections();
+      renderCustomCategoryChips();
+    }
+
+    function open() {
+      render();
+      drawer.classList.remove("hidden");
+    }
+
+    function close() {
+      drawer.classList.add("hidden");
+    }
+
+    function openCustomSetup() {
+      close();
+      renderCustomCategoryChips();
+      setupModal.classList.remove("hidden");
+    }
+
+    function closeCustomSetup() {
+      setupModal.classList.add("hidden");
+    }
+
+    function openSummaryModal() {
+      close();
+      renderSummaryModal();
+      summaryModal.classList.remove("hidden");
+    }
+
+    // Wire triggers & backdrop / Escape dismissal
+    const openBtn = $("open-menu-btn");
+    if (openBtn) openBtn.addEventListener("click", open);
+    $("um-close-btn").addEventListener("click", close);
+    drawer.addEventListener("click", (e) => {
+      if (e.target === drawer) close();
+    });
+    $("cs-close-btn").addEventListener("click", closeCustomSetup);
+    setupModal.addEventListener("click", (e) => {
+      if (e.target === setupModal) closeCustomSetup();
+    });
+    $("sum-close-btn").addEventListener("click", () => summaryModal.classList.add("hidden"));
+    summaryModal.addEventListener("click", (e) => {
+      if (e.target === summaryModal) summaryModal.classList.add("hidden");
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        close();
+        closeCustomSetup();
+        summaryModal.classList.add("hidden");
+      }
+    });
+
+    // Add Profile form
+    $("um-add-profile-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const rawName = $("um-new-profile-input").value.trim();
+      $("um-new-profile-input").value = "";
+      if (callbacks.onAddProfile) {
+        callbacks.onAddProfile(rawName);
+      } else {
+        const loaded = loadProfiles();
+        const newName = rawName || `Guest ${Math.floor(100 + Math.random() * 900)}`;
+        const newId = `p-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+        loaded.profiles.push({
+          id: newId,
+          name: newName,
+          lastUsed: Date.now(),
+          stats: emptyStats(),
+          dailyScore: 0,
+          dailyDate: todayKey(),
+          lastDailyScoredRoundId: null,
+        });
+        saveProfiles(loaded.profiles, newId);
+        showToast(`Created profile ${newName}`, "success");
+      }
+      render();
+    });
+
+    // Navigation actions
+    function goPlay(action) {
+      window.location.href = `/play?action=${encodeURIComponent(action)}`;
+    }
+
+    $("um-main-join-btn").addEventListener("click", () => {
+      close();
+      if (callbacks.onJoin) callbacks.onJoin();
+      else goPlay("join");
+    });
+    $("um-main-spectate-btn").addEventListener("click", () => {
+      close();
+      if (callbacks.onSpectate) callbacks.onSpectate();
+      else goPlay("spectate");
+    });
+    $("um-custom-create-btn").addEventListener("click", () => {
+      if (view === "play") openCustomSetup();
+      else goPlay("create-custom");
+    });
+    $("um-custom-join-btn").addEventListener("click", () => {
+      close();
+      if (callbacks.onJoin) callbacks.onJoin();
+      else goPlay("join");
+    });
+    $("um-custom-spectate-btn").addEventListener("click", () => {
+      close();
+      if (callbacks.onSpectate) callbacks.onSpectate();
+      else goPlay("spectate");
+    });
+    $("um-prev-summary-btn").addEventListener("click", openSummaryModal);
+    $("um-leave-room-btn").addEventListener("click", () => {
+      close();
+      if (callbacks.onLeave) callbacks.onLeave();
+    });
+
+    // Custom Game modal bindings
+    document.querySelectorAll(".um-preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        $("cs-q-duration").value = btn.dataset.q;
+        $("cs-r-duration").value = btn.dataset.r;
+      });
+    });
+    $("cs-start-btn").addEventListener("click", () => {
+      const qDur = Math.max(10, Math.min(60, parseInt($("cs-q-duration").value, 10) || 30));
+      const rDur = Math.max(3, Math.min(20, parseInt($("cs-r-duration").value, 10) || 10));
+      const qCount = parseInt($("cs-q-count").value, 10) || 10;
+      const cfg = {
+        question_duration: qDur,
+        reveal_duration: rDur,
+        question_count: qCount,
+        categories: Array.from(selectedCustomCategories),
+        early_reveal: $("cs-early-reveal").checked,
+      };
+      closeCustomSetup();
+      if (callbacks.onStartCustomGame) {
+        callbacks.onStartCustomGame(cfg);
+      }
+    });
+
+    return {
+      open,
+      close,
+      openCustomSetup,
+      setState(s) {
+        liveState = s;
+        if (s?.last_custom_summary) {
+          cachedSummary = s.last_custom_summary;
+          cacheSummary(s.last_custom_summary);
+        }
+        if (!drawer.classList.contains("hidden")) {
+          render();
+        }
+      },
+      refresh: render,
+    };
+  }
+
+  // ==================================================================
   // Main Display Controller (/)
   // ==================================================================
 
   function initDisplay() {
     let state = null;
+    const menu = createUnifiedMenu({ view: "display" });
 
     async function loadJoinInfo() {
       try {
@@ -239,7 +1053,8 @@
 
     function renderState(s) {
       state = s;
-      applyTheme(s.settings?.theme || "midnight");
+      applyEffectiveTheme(s.settings?.theme || "midnight");
+      menu.setState(s);
 
       const phaseBadge = $("phase-badge");
       const catBadge = $("category-badge");
@@ -389,60 +1204,8 @@
   }
 
   // ==================================================================
-  // Mobile Player Controller (/play) — v0.2 Profiles, Spectate & Menu
+  // Mobile Player Controller (/play)
   // ==================================================================
-
-  function loadProfiles() {
-    // Clear legacy pre-v0.2.4 test profiles & thousand-point scores once
-    try {
-      localStorage.removeItem(STORAGE_PLAYER_ID);
-      localStorage.removeItem(STORAGE_PLAYER_NAME);
-      localStorage.removeItem(STORAGE_PROFILES_V1);
-      localStorage.removeItem(STORAGE_ACTIVE_PROFILE_V1);
-    } catch {
-      // ignore storage errors
-    }
-
-    let profiles = [];
-    try {
-      const parsed = JSON.parse(localStorage.getItem(STORAGE_PROFILES) || "[]");
-      if (Array.isArray(parsed)) {
-        profiles = parsed
-          .filter((p) => p && typeof p.id === "string" && typeof p.name === "string")
-          .map((p) => ({
-            id: p.id,
-            name: p.name,
-            lastUsed: Number(p.lastUsed) || 0,
-            stats: normalizeStats(p.stats),
-          }));
-      }
-    } catch {
-      profiles = [];
-    }
-
-    let activeId = localStorage.getItem(STORAGE_ACTIVE_PROFILE) || null;
-    if (activeId && !profiles.some((p) => p.id === activeId)) {
-      activeId = null;
-    }
-    if (!activeId && profiles.length > 0) {
-      profiles.sort((a, b) => b.lastUsed - a.lastUsed);
-      activeId = profiles[0].id;
-    }
-    return { profiles, activeId };
-  }
-
-  function saveProfiles(profiles, activeId) {
-    try {
-      localStorage.setItem(STORAGE_PROFILES, JSON.stringify(profiles));
-      if (activeId) {
-        localStorage.setItem(STORAGE_ACTIVE_PROFILE, activeId);
-      } else {
-        localStorage.removeItem(STORAGE_ACTIVE_PROFILE);
-      }
-    } catch {
-      // ignore storage quota errors
-    }
-  }
 
   function initPlay() {
     let state = null;
@@ -451,10 +1214,15 @@
     let playerId = null;
     let playerName = "";
     let pendingCustomConfig = null;
-    let selectedCustomCategories = new Set();
+    let pendingAction = new URLSearchParams(window.location.search).get("action");
     let lastRoundId = null;
     let localSelectedChoice = null;
     let resolvedJoinUrl = `${window.location.origin}/play`;
+    let socketReady = false;
+
+    if (pendingAction) {
+      history.replaceState({}, "", "/play");
+    }
 
     function getActiveProfile() {
       if (!activeId) return null;
@@ -466,6 +1234,7 @@
       if (prof) {
         prof.name = name;
         prof.lastUsed = Date.now();
+        ensureDailyFresh(prof);
         if (statsObj) prof.stats = normalizeStats(statsObj);
       } else {
         prof = {
@@ -473,12 +1242,20 @@
           name,
           lastUsed: Date.now(),
           stats: normalizeStats(statsObj),
+          dailyScore: 0,
+          dailyDate: todayKey(),
+          lastDailyScoredRoundId: null,
         };
         profiles.push(prof);
       }
       activeId = id;
       saveProfiles(profiles, activeId);
       return prof;
+    }
+
+    function syncMyPlayerFromState(s) {
+      if (!playerId || mode !== "playing") return null;
+      return (s?.players || []).find((p) => p.id === playerId) || null;
     }
 
     function updateJoinProfilePreview() {
@@ -497,105 +1274,128 @@
       }
     }
 
-    function renderProfileList() {
-      const container = $("profile-list");
-      if (!container) return;
-      const sorted = [...profiles].sort((a, b) => b.lastUsed - a.lastUsed);
-      if (sorted.length === 0) {
-        container.innerHTML = `<div style="color: var(--text-muted); font-size: 0.88rem;">No saved profiles yet — Quick Start creates one automatically or add one below.</div>`;
-        return;
-      }
-      container.innerHTML = sorted
-        .map(
-          (p) => `
-          <div class="profile-item ${p.id === activeId ? "active" : ""}">
-            <div style="min-width: 0;">
-              <strong style="display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(p.name)}</strong>
-              <span class="profile-item-meta tabular">${p.stats.total_score} pts · ${p.stats.correct_count}/${p.stats.answered_count} right</span>
-            </div>
-            <button type="button" class="btn btn-sm ${p.id === activeId ? "btn-primary" : ""}" data-switch-profile="${escapeHtml(p.id)}">
-              ${p.id === activeId ? "Active" : "Switch"}
-            </button>
-          </div>`
-        )
-        .join("");
+    let socket = null;
 
-      container.querySelectorAll("[data-switch-profile]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const targetId = btn.dataset.switchProfile;
+    function performJoinProfile(profile, customCfg = null) {
+      pendingCustomConfig = customCfg;
+      const payload = profile
+        ? { type: "join", player_id: profile.id, name: profile.name, stats: profile.stats }
+        : { type: "join", player_id: null, name: "" };
+      if (!socket || !socket.send(payload)) {
+        showToast("Still connecting to server, please try again.", "error");
+      }
+    }
+
+    const menu = createUnifiedMenu({
+      view: "play",
+      callbacks: {
+        getProfileContext() {
+          return {
+            profiles,
+            activeId,
+            activeProfile: getActiveProfile(),
+            livePlayer: syncMyPlayerFromState(state),
+            playMode: mode,
+          };
+        },
+        onSwitchProfile(targetId) {
           const target = profiles.find((p) => p.id === targetId);
           if (!target) return;
           target.lastUsed = Date.now();
+          ensureDailyFresh(target);
           activeId = target.id;
           saveProfiles(profiles, activeId);
           updateJoinProfilePreview();
-          renderProfileList();
           if (mode === "playing") {
             performJoinProfile(target, null);
           } else {
             showToast(`Selected ${target.name}`, "success");
           }
-          renderMenuStats();
-        });
-      });
-    }
-
-    function syncMyPlayerFromState(s) {
-      if (!playerId || mode !== "playing") return null;
-      return (s?.players || []).find((p) => p.id === playerId) || null;
-    }
-
-    function renderMenuStats() {
-      const modeLbl = $("menu-stats-mode");
-      const me = syncMyPlayerFromState(state);
-      const prof = getActiveProfile();
-      const source = me
-        ? {
-            total_score: me.total_score ?? me.score ?? 0,
-            correct_count: me.correct_count ?? 0,
-            answered_count: me.answered_count ?? 0,
-            unanswered_count: me.unanswered_count ?? 0,
-            unanswered_offline_count: me.unanswered_offline_count ?? 0,
-            time_bonus: me.time_bonus ?? 0,
-          }
-        : prof?.stats || emptyStats();
-
-      if (modeLbl) {
-        modeLbl.textContent = mode === "spectating" ? "Spectating" : state?.mode === "custom" ? "Custom Match" : "Attract";
-      }
-      $("stat-total-score").textContent = String(source.total_score);
-      $("stat-correct-answered").textContent = `${source.correct_count} / ${source.answered_count}`;
-      $("stat-time-bonus").textContent = `+${source.time_bonus}`;
-      $("stat-unanswered").textContent = `${source.unanswered_count} / ${source.unanswered_offline_count}`;
-    }
-
-    function renderCategoryChips(categories) {
-      const container = $("custom-category-chips");
-      if (!container) return;
-      container.innerHTML = "";
-      (categories || []).forEach((cat) => {
-        if (cat.enabled_count === 0) return;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `chip-toggle ${selectedCustomCategories.has(cat.name) ? "active" : ""}`;
-        btn.textContent = `${cat.name} (${cat.enabled_count})`;
-        btn.addEventListener("click", () => {
-          if (selectedCustomCategories.has(cat.name)) {
-            selectedCustomCategories.delete(cat.name);
-            btn.classList.remove("active");
+        },
+        onAddProfile(rawName) {
+          if (mode === "playing" || rawName === "") {
+            if (!socket.send({ type: "join", player_id: null, name: rawName })) {
+              showToast("Still connecting to server, please try again.", "error");
+            } else {
+              menu.close();
+            }
           } else {
-            selectedCustomCategories.add(cat.name);
-            btn.classList.add("active");
+            const newId = `p-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+            upsertProfile(newId, rawName, emptyStats());
+            updateJoinProfilePreview();
+            showToast(`Created profile ${rawName}`, "success");
           }
-        });
-        container.appendChild(btn);
-      });
+        },
+        onDeleteProfile(delId) {
+          const wasActive = activeId === delId;
+          profiles = profiles.filter((p) => p.id !== delId);
+          profiles.sort((a, b) => b.lastUsed - a.lastUsed);
+          if (wasActive) {
+            const fallback = profiles[0] || null;
+            activeId = fallback ? fallback.id : null;
+            saveProfiles(profiles, activeId);
+            if (mode === "playing") {
+              performJoinProfile(fallback, null);
+            }
+          } else {
+            saveProfiles(profiles, activeId);
+          }
+          updateJoinProfilePreview();
+          showToast("Profile deleted.", "info");
+        },
+        onJoin() {
+          performJoinProfile(getActiveProfile(), null);
+        },
+        onSpectate() {
+          if (mode === "playing") {
+            socket.send({ type: "leave" });
+            playerId = null;
+            socket.playerId = null;
+          }
+          mode = "spectating";
+          localSelectedChoice = null;
+          if (state) renderPlayState(state);
+          showToast("Spectating — answers are just for fun!", "info");
+        },
+        onLeave() {
+          if (mode === "playing") {
+            socket.send({ type: "leave" });
+          }
+          mode = "landing";
+          playerId = null;
+          socket.playerId = null;
+          localSelectedChoice = null;
+          updateJoinProfilePreview();
+          if (state) renderPlayState(state);
+        },
+        onStartCustomGame(cfg) {
+          if (mode === "playing") {
+            socket.send({ type: "start_custom_game", config: cfg });
+          } else {
+            performJoinProfile(getActiveProfile(), cfg);
+          }
+        },
+      },
+    });
+
+    function runPendingAction() {
+      if (!pendingAction) return;
+      const action = pendingAction;
+      pendingAction = null;
+      if (action === "join") {
+        performJoinProfile(getActiveProfile(), null);
+      } else if (action === "spectate") {
+        mode = "spectating";
+        localSelectedChoice = null;
+        if (state) renderPlayState(state);
+      } else if (action === "create-custom") {
+        menu.openCustomSetup();
+      }
     }
 
     function renderPlayState(s) {
       state = s;
-      applyTheme(s.settings?.theme || "midnight");
-      renderCategoryChips(s.categories);
+      applyEffectiveTheme(s.settings?.theme || "midnight");
 
       if (s.round_id !== lastRoundId) {
         lastRoundId = s.round_id;
@@ -604,8 +1404,7 @@
 
       const me = syncMyPlayerFromState(s);
       if (me && s.mode === "attract") {
-        // Mirror Attract Mode stats locally so returning sessions keep progress
-        upsertProfile(me.id, me.name, {
+        const prof = upsertProfile(me.id, me.name, {
           total_score: me.total_score ?? me.score ?? 0,
           correct_count: me.correct_count ?? 0,
           answered_count: me.answered_count ?? 0,
@@ -614,24 +1413,31 @@
           time_bonus: me.time_bonus ?? 0,
           streak: me.streak ?? 0,
         });
+        if (
+          s.phase === "reveal" &&
+          me.last_points_earned > 0 &&
+          prof.lastDailyScoredRoundId !== s.round_id
+        ) {
+          ensureDailyFresh(prof);
+          prof.dailyScore += me.last_points_earned;
+          prof.lastDailyScoredRoundId = s.round_id;
+          saveProfiles(profiles, activeId);
+        }
       }
 
       renderActivePlayerList($("play-modal-player-list"), $("play-modal-player-count"), s.players);
 
       if (mode === "spectating") {
         $("play-score-badge").textContent = "Spectate";
-        $("menu-spectate-toggle-btn").textContent = "Join as Player";
       } else if (me) {
         $("play-score-badge").textContent = `${me.total_score ?? me.score ?? 0} pts`;
-        $("menu-spectate-toggle-btn").textContent = "Switch to Spectate";
       } else {
         const prof = getActiveProfile();
         $("play-score-badge").textContent = prof ? `${prof.stats.total_score} pts` : "0 pts";
-        $("menu-spectate-toggle-btn").textContent = "Spectate";
       }
 
       updateJoinProfilePreview();
-      renderMenuStats();
+      menu.setState(s);
 
       if (mode === "landing") {
         $("join-screen").classList.remove("hidden");
@@ -732,19 +1538,24 @@
       }
     }
 
-    const socket = new TriviaSocket({
+    socket = new TriviaSocket({
       role: "player",
       playerId: activeId,
       onStatus(online) {
+        socketReady = online;
         setConnDot(online);
-        if (online && mode === "playing" && playerId) {
-          const prof = getActiveProfile();
-          socket.send({
-            type: "join",
-            player_id: playerId,
-            name: playerName,
-            stats: prof?.stats || emptyStats(),
-          });
+        if (online) {
+          if (mode === "playing" && playerId) {
+            const prof = getActiveProfile();
+            socket.send({
+              type: "join",
+              player_id: playerId,
+              name: playerName,
+              stats: prof?.stats || emptyStats(),
+            });
+          } else if (pendingAction) {
+            runPendingAction();
+          }
         }
       },
       onMessage(msg) {
@@ -764,7 +1575,6 @@
           });
           localSelectedChoice = null;
           updateJoinProfilePreview();
-          renderProfileList();
           showToast(`Joined as ${playerName}`, "success");
           if (pendingCustomConfig) {
             const cfg = pendingCustomConfig;
@@ -788,26 +1598,6 @@
       },
     });
 
-    function performJoinProfile(profile, customCfg = null) {
-      pendingCustomConfig = customCfg;
-      const payload = profile
-        ? { type: "join", player_id: profile.id, name: profile.name, stats: profile.stats }
-        : { type: "join", player_id: null, name: "" };
-      if (!socket.send(payload)) {
-        showToast("Still connecting to server, please try again.", "error");
-      }
-    }
-
-    function openMenu() {
-      renderProfileList();
-      renderMenuStats();
-      $("play-menu-modal").classList.remove("hidden");
-    }
-
-    function closeMenu() {
-      $("play-menu-modal").classList.add("hidden");
-    }
-
     async function openQrModal() {
       $("play-qr-modal").classList.remove("hidden");
       if (state) {
@@ -818,13 +1608,10 @@
         if (res.ok) {
           const data = await res.json();
           resolvedJoinUrl = data.join_url;
-          const urlEl = $("play-qr-url");
-          if (urlEl) urlEl.textContent = data.join_url;
           $("play-qr-image").src = `${data.qr_url}?t=${Date.now()}`;
         }
       } catch {
-        const urlEl = $("play-qr-url");
-        if (urlEl) urlEl.textContent = resolvedJoinUrl;
+        // leave default /api/qr
       }
     }
 
@@ -832,27 +1619,13 @@
     $("quick-start-btn").addEventListener("click", () => {
       performJoinProfile(getActiveProfile(), null);
     });
-
     $("spectate-btn").addEventListener("click", () => {
       mode = "spectating";
       localSelectedChoice = null;
       if (state) renderPlayState(state);
       showToast("Spectating — answers are just for fun!", "info");
     });
-
-    const spectateJoinBtn = $("spectate-join-btn");
-    if (spectateJoinBtn) {
-      spectateJoinBtn.addEventListener("click", () => {
-        performJoinProfile(getActiveProfile(), null);
-      });
-    }
-
-    $("join-switch-profile-btn").addEventListener("click", openMenu);
-    $("open-menu-btn").addEventListener("click", openMenu);
-    $("close-menu-btn").addEventListener("click", closeMenu);
-    $("play-menu-modal").addEventListener("click", (e) => {
-      if (e.target === $("play-menu-modal")) closeMenu();
-    });
+    $("join-switch-profile-btn").addEventListener("click", () => menu.open());
 
     $("open-qr-modal-btn").addEventListener("click", openQrModal);
     $("close-qr-modal-btn").addEventListener("click", () => $("play-qr-modal").classList.add("hidden"));
@@ -866,82 +1639,6 @@
         showToast("Join link copied!", "success");
       } catch {
         showToast(resolvedJoinUrl, "info");
-      }
-    });
-
-    $("add-profile-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const rawName = $("new-profile-input").value.trim();
-      $("new-profile-input").value = "";
-      if (mode === "playing" || rawName === "") {
-        // Explicit player_id: null creates a fresh server-validated profile
-        if (!socket.send({ type: "join", player_id: null, name: rawName })) {
-          showToast("Still connecting to server, please try again.", "error");
-        } else {
-          closeMenu();
-        }
-      } else {
-        const newId = `p-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-        upsertProfile(newId, rawName, emptyStats());
-        updateJoinProfilePreview();
-        renderProfileList();
-        renderMenuStats();
-        showToast(`Created profile ${rawName}`, "success");
-      }
-    });
-
-    $("menu-spectate-toggle-btn").addEventListener("click", () => {
-      if (mode === "playing") {
-        socket.send({ type: "leave" });
-        playerId = null;
-        socket.playerId = null;
-        mode = "spectating";
-        localSelectedChoice = null;
-        closeMenu();
-        if (state) renderPlayState(state);
-        showToast("Switched to Spectate mode.", "info");
-      } else {
-        closeMenu();
-        performJoinProfile(getActiveProfile(), null);
-      }
-    });
-
-    $("leave-game-btn").addEventListener("click", () => {
-      if (mode === "playing") {
-        socket.send({ type: "leave" });
-      }
-      mode = "landing";
-      playerId = null;
-      socket.playerId = null;
-      localSelectedChoice = null;
-      closeMenu();
-      updateJoinProfilePreview();
-      if (state) renderPlayState(state);
-    });
-
-    document.querySelectorAll(".preset-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        $("custom-q-duration").value = btn.dataset.q;
-        $("custom-r-duration").value = btn.dataset.r;
-      });
-    });
-
-    $("start-custom-btn").addEventListener("click", () => {
-      const qDur = Math.max(10, Math.min(60, parseInt($("custom-q-duration").value, 10) || 30));
-      const rDur = Math.max(3, Math.min(20, parseInt($("custom-r-duration").value, 10) || 10));
-      const qCount = parseInt($("custom-q-count").value, 10) || 10;
-      const cfg = {
-        question_duration: qDur,
-        reveal_duration: rDur,
-        question_count: qCount,
-        categories: Array.from(selectedCustomCategories),
-        early_reveal: $("custom-early-reveal").checked,
-      };
-      closeMenu();
-      if (mode === "playing") {
-        socket.send({ type: "start_custom_game", config: cfg });
-      } else {
-        performJoinProfile(getActiveProfile(), cfg);
       }
     });
 
@@ -980,6 +1677,7 @@
 
     updateJoinProfilePreview();
     socket.connect();
+    if (socketReady && pendingAction) runPendingAction();
     requestAnimationFrame(tickPlayTimer);
   }
 
@@ -991,6 +1689,7 @@
     let adminPin = sessionStorage.getItem(STORAGE_ADMIN_PIN) || "";
     let questions = [];
     let liveState = null;
+    const menu = createUnifiedMenu({ view: "admin" });
 
     async function apiFetch(url, options = {}) {
       const headers = { ...(options.headers || {}) };
@@ -1013,7 +1712,8 @@
 
     function renderLiveState(s) {
       liveState = s;
-      applyTheme(s.settings?.theme || "midnight");
+      applyEffectiveTheme(s.settings?.theme || "midnight");
+      menu.setState(s);
 
       $("admin-mode-badge").textContent =
         s.mode === "custom" ? `Custom Q${s.question_index}/${s.total_questions}` : "Attract Mode";
@@ -1379,6 +2079,7 @@
   }
 
   // Boot view controller
+  applyEffectiveTheme("midnight");
   const view = document.body.getAttribute("data-view");
   if (view === "display") initDisplay();
   else if (view === "play") initPlay();

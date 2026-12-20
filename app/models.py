@@ -184,6 +184,16 @@ class ScoreboardEntry(BaseModel):
     connected: bool
 
 
+class CustomGameSummary(BaseModel):
+    completed_at: float
+    question_count: int
+    question_duration: int
+    reveal_duration: int
+    categories: list[str] = Field(default_factory=list)
+    early_reveal: bool = True
+    scoreboard: list[ScoreboardEntry] = Field(default_factory=list)
+
+
 class StateSnapshot(BaseModel):
     server_time: float
     mode: GameMode
@@ -204,3 +214,4 @@ class StateSnapshot(BaseModel):
     custom_config: CustomGameConfig | None = None
     categories: list[CategorySummary] = Field(default_factory=list)
     scoreboard: list[ScoreboardEntry] = Field(default_factory=list)
+    last_custom_summary: CustomGameSummary | None = None

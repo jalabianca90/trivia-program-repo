@@ -4,6 +4,18 @@ All notable changes to the **Persistent Trivia Program** are recorded here in re
 
 ---
 
+## [v0.3.0] — 2026-12-20
+### Added
+- **Unified Slide-Over Menu Drawer (`/`, `/play`, `/admin`):** Replaced fragmented nav links/modals with one shared drawer matching Section 10 of the spec:
+  - **Player:** Rolling Score, Daily Score (resets at local midnight), full stats + Accuracy %, and **Switch / Add / 2-tap Delete** profile management (auto-fallback when deleting active profile).
+  - **Main Game & Custom Lobby:** State-aware `Join` / `Spectate` / `Create` actions with `Active` badges; Custom Lobby overrides Main Game and automatically resumes Attract Mode afterward.
+  - **Previous Custom Game Summary (`CustomGameSummary`):** Backend (`app/models.py`, `app/state.py`) now captures `last_custom_summary` (question count, timers, Early Reveal, categories, completion time, ranked scoreboard) when a custom game finishes and retains it after returning to Attract Mode. In the menu, Custom Lobby's 3rd slot swaps **Spectate** for **Previous Game Summary** when no custom game is active (also cached in `localStorage`).
+  - **Settings & Views/Admin:** Per-device theme override (`Match Host` / `Midnight` / `Amber Studio` / `High Contrast`), Reduced Motion toggle, `"Sound & Haptics — Coming soon"` placeholder, and direct links to `/` and `/admin`.
+- **Multi-Device Responsiveness (`app/static/styles.css`):** Added safe-area insets and fluid scaling tuned for `390px` mobile, tablet, shorter laptop viewports (`max-height: 820px`), and TV/4K/ultrawide (`>= 1920px`).
+- Bumped asset query strings to `?v=0.3.0` and expanded `tests/verify_e2e.py` to test full custom game completion → `last_custom_summary` retention across returning to Attract Mode.
+
+---
+
 ## [v0.2.8] — 2026-12-20
 ### Added
 - **QR Join Tooltip (`/` & `/play` Players modal):** Added a persistent `.sidebar-tooltip` footer beneath `.sidebar-player-list` (`"Scan the QR code above to join on your phone!"`) so players always see how to join even when the player list is populated.

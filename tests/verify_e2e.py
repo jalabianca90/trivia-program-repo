@@ -66,18 +66,18 @@ async def run_all():
     assert status == 200 and json.loads(raw) == {"status": "ok"}, f"Bad health: {status} {raw}"
     print("[PASS] /health returned ok")
 
-    # 2. All three HTML views + v0.2 markers
+    # 2. All three HTML views + v0.3 unified menu markers
     for path, markers in [
-        ("/", ['data-view="display"', 'id="display-rail"', 'id="qr-dock"', 'id="display-player-sidebar"']),
-        ("/play", ['data-view="play"', 'id="play-brand-name"', 'id="quick-start-btn"', 'id="spectate-btn"', 'id="open-qr-modal-btn"', 'id="play-menu-modal"', 'id="play-modal-player-list"']),
-        ("/admin", ['data-view="admin"', 'id="setting-show-player-sidebar"', 'id="setting-allow-answer-changes"']),
+        ("/", ['data-view="display"', 'id="display-rail"', 'id="qr-dock"', 'id="display-player-sidebar"', 'id="open-menu-btn"', '?v=0.3.0']),
+        ("/play", ['data-view="play"', 'id="play-brand-name"', 'id="quick-start-btn"', 'id="spectate-btn"', 'id="open-qr-modal-btn"', 'id="open-menu-btn"', 'id="play-modal-player-list"', '?v=0.3.0']),
+        ("/admin", ['data-view="admin"', 'id="setting-show-player-sidebar"', 'id="setting-allow-answer-changes"', 'id="open-menu-btn"', '?v=0.3.0']),
     ]:
         status, _, raw = http_req(path)
         text = raw.decode("utf-8")
         assert status == 200, f"Bad status for {path}: {status}"
         for marker in markers:
             assert marker in text, f"Missing marker {marker} on {path}"
-    print("[PASS] /, /play, /admin views and v0.2 layout markers served")
+    print("[PASS] /, /play, /admin views and v0.3.0 unified menu markers served")
 
     # 3. QR code PNG & SVG + join-info
     status, _, png = http_req("/api/qr")
@@ -247,20 +247,36 @@ async def run_all():
         assert old_q1["answered_count"] == 0 and old_q1["unanswered_offline_count"] == 1 and old_q1["unanswered_count"] == 0
         print("[PASS] Expanded stats verified (answered_count, unanswered_count online vs offline)")
 
-        # Advance to Q2, then scoreboard, then force return to Attract Mode -> Alice's Attract stats restored!
+        # Advance to Q2, Q2 reveal, then Scoreboard -> verify last_custom_summary populated
         http_req("/api/admin/session/skip", method="POST")  # -> Q2 question
         q2 = await wait_for_event(
             ws_disp, lambda m: m.get("type") == "phase_change" and m["state"]["question_index"] == 2
         )
         assert q2["state"]["mode"] == "custom"
+        http_req("/api/admin/session/skip", method="POST")  # -> Q2 reveal
+        await wait_for_event(
+            ws_disp, lambda m: m.get("type") == "phase_change" and m["state"]["phase"] == "reveal" and m["state"]["question_index"] == 2
+        )
+        sb_snap = json.loads(http_req("/api/admin/session/skip", method="POST")[2])  # -> scoreboard
+        assert sb_snap["phase"] == "scoreboard", f"Expected scoreboard, got {sb_snap['phase']}"
+        summary = sb_snap.get("last_custom_summary")
+        assert summary is not None, "Expected last_custom_summary after custom game scoreboard!"
+        assert summary["question_count"] == 2
+        assert summary["question_duration"] == 10
+        assert summary["reveal_duration"] == 3
+        assert summary["early_reveal"] is False
+        assert len(summary["scoreboard"]) >= 2
+        print("[PASS] Custom Game scoreboard captured last_custom_summary with options and rankings")
 
-        # Enable early_reveal test via quick admin force back to attract and verify restored stats
+        # Force return to Attract Mode -> Alice's Attract stats restored AND last_custom_summary persists
         attract_snap = json.loads(http_req("/api/admin/session/attract", method="POST")[2])
         assert attract_snap["mode"] == "attract"
+        assert attract_snap.get("last_custom_summary") is not None, "last_custom_summary should persist in Attract Mode!"
+        assert attract_snap["last_custom_summary"]["question_count"] == 2
         alice_restored = _player_by_id(attract_snap, "seed-alice")
         assert alice_restored["total_score"] == 28, f"Expected Alice Attract stats restored, got {alice_restored}"
         assert alice_restored["correct_count"] == 2
-        print("[PASS] Returning to Attract Mode restores saved Attract Mode stats")
+        print("[PASS] Returning to Attract Mode restores saved stats and retains last_custom_summary")
 
     # 6. Admin API CRUD, 200-question bank integrity, import, category toggle, settings, skip, clear players
     status, _, raw = http_req("/api/admin/questions")

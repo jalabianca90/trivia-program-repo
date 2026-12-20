@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Trivia Admin — Control Panel</title>
-  <link rel="stylesheet" href="/static/styles.css?v=0.2.8" />
+  <link rel="stylesheet" href="/static/styles.css?v=0.3.0" />
 </head>
 <body data-view="admin">
   <main class="admin-shell">
@@ -17,9 +17,8 @@
         </div>
       </div>
       <div class="action-row">
-        <a class="btn btn-sm" href="/" target="_blank">Open Display</a>
-        <a class="btn btn-sm" href="/play" target="_blank">Open Player</a>
         <button type="button" class="btn btn-sm hidden" id="admin-logout-btn">Lock Panel</button>
+        <button type="button" class="btn btn-sm" id="open-menu-btn" aria-label="Open menu">☰ Menu</button>
       </div>
     </header>
 
@@ -239,6 +238,6 @@
   </div>
 
   <div class="toast hidden" id="toast"></div>
-  <script src="/static/app.js?v=0.2.8"></script>
+  <script src="/static/app.js?v=0.3.0"></script>
 </body>
 </html>

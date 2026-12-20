@@ -2,9 +2,9 @@
 <html lang="en" data-theme="midnight">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Play Trivia</title>
-  <link rel="stylesheet" href="/static/styles.css?v=0.2.8" />
+  <link rel="stylesheet" href="/static/styles.css?v=0.3.0" />
 </head>
 <body data-view="play">
   <main class="play-shell">
@@ -90,114 +90,6 @@
     </section>
   </main>
 
-  <!-- In-Game Menu Drawer / Modal -->
-  <div class="modal-backdrop hidden" id="play-menu-modal">
-    <div class="modal-card menu-modal-card">
-      <div class="menu-modal-header">
-        <h2 style="margin: 0;">Game Menu</h2>
-        <button type="button" class="btn btn-sm" id="close-menu-btn">Close</button>
-      </div>
-
-      <!-- Expanded Stats -->
-      <div class="menu-section" id="menu-stats-section">
-        <div class="field-label">My Stats (<span id="menu-stats-mode">Attract</span>)</div>
-        <div class="stats-grid">
-          <div class="stat-tile">
-            <div class="stat-tile-val tabular" id="stat-total-score">0</div>
-            <div class="stat-tile-lbl">Total Score</div>
-          </div>
-          <div class="stat-tile">
-            <div class="stat-tile-val tabular" id="stat-correct-answered">0 / 0</div>
-            <div class="stat-tile-lbl">Correct / Ans</div>
-          </div>
-          <div class="stat-tile">
-            <div class="stat-tile-val tabular" id="stat-time-bonus">+0</div>
-            <div class="stat-tile-lbl">Time Bonus</div>
-          </div>
-          <div class="stat-tile">
-            <div class="stat-tile-val tabular" id="stat-unanswered">0 / 0</div>
-            <div class="stat-tile-lbl">Missed (On / Off)</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- On-Device Player Profiles -->
-      <div class="menu-section">
-        <div class="field-label">On-Device Profiles</div>
-        <div class="profile-list" id="profile-list"></div>
-        <form id="add-profile-form" class="add-profile-row">
-          <input
-            id="new-profile-input"
-            class="input"
-            type="text"
-            maxlength="24"
-            placeholder="New player name (blank = random)"
-          />
-          <button type="submit" class="btn btn-primary btn-sm">Add</button>
-        </form>
-      </div>
-
-      <!-- New Room / Custom Game Setup -->
-      <div class="menu-section">
-        <details id="custom-game-details">
-          <summary class="menu-summary">New Room / Custom Game</summary>
-          <div class="form-grid" style="margin-top: 12px;">
-            <div>
-              <label class="field-label">Timer Preset (Question / Reveal)</label>
-              <div class="preset-row">
-                <button type="button" class="btn btn-sm preset-btn" data-q="20" data-r="5">20s / 5s</button>
-                <button type="button" class="btn btn-sm preset-btn" data-q="30" data-r="10">30s / 10s</button>
-                <button type="button" class="btn btn-sm preset-btn" data-q="50" data-r="10">50s / 10s</button>
-              </div>
-            </div>
-
-            <div class="form-row-2">
-              <div>
-                <label class="field-label" for="custom-q-duration">Question (s)</label>
-                <input id="custom-q-duration" class="input" type="number" min="10" max="60" value="30" />
-              </div>
-              <div>
-                <label class="field-label" for="custom-r-duration">Reveal (s)</label>
-                <input id="custom-r-duration" class="input" type="number" min="3" max="20" value="10" />
-              </div>
-            </div>
-
-            <div>
-              <label class="field-label" for="custom-q-count">Question Count</label>
-              <select id="custom-q-count" class="select">
-                <option value="5">5 Questions</option>
-                <option value="10" selected>10 Questions</option>
-                <option value="20">20 Questions</option>
-              </select>
-            </div>
-
-            <div>
-              <label class="field-label">Categories (none selected = all active)</label>
-              <div class="chip-grid" id="custom-category-chips"></div>
-            </div>
-
-            <div class="switch-row">
-              <label for="custom-early-reveal" style="font-weight: 600;">
-                Early Reveal when everyone answers
-              </label>
-              <input type="checkbox" id="custom-early-reveal" checked />
-            </div>
-
-            <button type="button" class="btn btn-primary btn-block" id="start-custom-btn">
-              Start Custom Game
-            </button>
-          </div>
-        </details>
-      </div>
-
-      <!-- Session Actions -->
-      <div class="menu-section action-row" style="border-bottom: none; padding-bottom: 0;">
-        <button type="button" class="btn btn-sm" id="menu-spectate-toggle-btn">Switch to Spectate</button>
-        <button type="button" class="btn btn-sm btn-danger" id="leave-game-btn">Leave Room</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Players & QR Code Modal (matches main display right-rail layout) -->
   <div class="modal-backdrop hidden" id="play-qr-modal">
     <div class="modal-card players-modal-card">
@@ -228,6 +120,6 @@
   </div>
 
   <div class="toast hidden" id="toast"></div>
-  <script src="/static/app.js?v=0.2.8"></script>
+  <script src="/static/app.js?v=0.3.0"></script>
 </body>
 </html>

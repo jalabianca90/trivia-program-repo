@@ -25,6 +25,7 @@ from app.models import (
     AttractSettings,
     CategorySummary,
     CustomGameConfig,
+    CustomGameSummary,
     GameMode,
     GamePhase,
     Player,
@@ -460,6 +461,7 @@ class GameEngine:
         self._attract_minute: int = -1
         self._custom_deck: list[Question] = []
         self._saved_attract_stats: dict[str, PlayerStatsSeed] = {}
+        self.last_custom_summary: CustomGameSummary | None = None
         self._scored_round_id: str | None = None
         self._last_activity_at: float = time.time()
         self._empty_since: float | None = None
@@ -618,6 +620,24 @@ class GameEngine:
         self.phase_ends_at = now + self.custom_config.reveal_duration
         self.phase_duration = float(self.custom_config.reveal_duration)
 
+    def _build_scoreboard_entries(self) -> list[ScoreboardEntry]:
+        ranked = sorted(self.players.values(), key=lambda x: (-x.score, -x.streak, x.name.casefold()))
+        return [
+            ScoreboardEntry(
+                rank=rank,
+                player_id=p.id,
+                name=p.name,
+                score=p.score,
+                total_score=p.total_score,
+                correct_count=p.correct_count,
+                answered_count=p.answered_count,
+                time_bonus=p.time_bonus,
+                streak=p.streak,
+                connected=p.connected,
+            )
+            for rank, p in enumerate(ranked, start=1)
+        ]
+
     def _enter_custom_scoreboard(self, now: float) -> None:
         self.phase = "scoreboard"
         self.phase_started_at = now
@@ -625,6 +645,16 @@ class GameEngine:
         next_top = math.ceil(min_end / 60.0) * 60.0
         self.phase_ends_at = next_top
         self.phase_duration = max(1.0, next_top - now)
+        if self.custom_config is not None:
+            self.last_custom_summary = CustomGameSummary(
+                completed_at=now,
+                question_count=self.total_questions,
+                question_duration=self.custom_config.question_duration,
+                reveal_duration=self.custom_config.reveal_duration,
+                categories=list(self.custom_config.categories),
+                early_reveal=self.custom_config.early_reveal,
+                scoreboard=self._build_scoreboard_entries(),
+            )
 
     def _advance_custom_after_reveal(self, now: float) -> None:
         assert self.custom_config is not None
@@ -715,22 +745,7 @@ class GameEngine:
 
         scoreboard: list[ScoreboardEntry] = []
         if self.phase == "scoreboard" or self.mode == "custom":
-            ranked = sorted(self.players.values(), key=lambda x: (-x.score, -x.streak, x.name.casefold()))
-            for rank, p in enumerate(ranked, start=1):
-                scoreboard.append(
-                    ScoreboardEntry(
-                        rank=rank,
-                        player_id=p.id,
-                        name=p.name,
-                        score=p.score,
-                        total_score=p.total_score,
-                        correct_count=p.correct_count,
-                        answered_count=p.answered_count,
-                        time_bonus=p.time_bonus,
-                        streak=p.streak,
-                        connected=p.connected,
-                    )
-                )
+            scoreboard = self._build_scoreboard_entries()
 
         remaining = max(0.0, self.phase_ends_at - ts)
 
@@ -754,6 +769,11 @@ class GameEngine:
             custom_config=self.custom_config.model_copy(deep=True) if self.custom_config else None,
             categories=self.repo.get_category_summaries(self.settings.disabled_categories),
             scoreboard=scoreboard,
+            last_custom_summary=(
+                self.last_custom_summary.model_copy(deep=True)
+                if self.last_custom_summary is not None
+                else None
+            ),
         )
 
     async def _broadcast_event(self, event_type: str, extra: dict[str, Any] | None = None) -> None:
