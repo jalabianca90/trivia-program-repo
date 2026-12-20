@@ -4,6 +4,17 @@ All notable changes to the **Persistent Trivia Program** are recorded here in re
 
 ---
 
+## [v0.2.1] — 2026-12-20
+### Changed
+- **Main Display 3-Equal-Column Layout (`/`):** Updated `.display-layout-grid` to `repeat(3, minmax(0, 1fr))` with `.display-main` spanning 2 columns (`grid-column: span 2`) and matching `18px` gaps, so both trivia answer columns and the QR/Players rail are equal width.
+- **Top Alignment on `/`:** Changed `.display-main`, `.display-stage`, and `.display-layout-grid` alignment to top (`flex-start` / `align-items: start`) so the question card aligns cleanly with the top of the QR card while the rail fills remaining height.
+- **Responsive QR Sizing:** Scaled `.qr-card img` cleanly inside the 1/3 rail column (`width: 100%; max-width: 240px; aspect-ratio: 1 / 1`).
+
+### Fixed
+- **Stale Cached CSS/JS on Cloud Run (`BUG-001`):** Added `Cache-Control: no-cache` middleware in `app/main.py` for `/`, `/play`, `/admin`, and `/static/*`, plus `?v=0.2.1` query strings on `styles.css` and `app.js` references.
+
+---
+
 ## [v0.2.0] — 2026-12-20
 ### Added
 - **Unified Right-Hand Rail on `/`:** Prominent QR join card positioned on top with a live active Players sidebar below (showing `total_score`, locked-in checkmark badge, and offline dim state). Added `show_player_sidebar` toggle in `/admin`.

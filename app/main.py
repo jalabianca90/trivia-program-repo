@@ -67,6 +67,15 @@ app = FastAPI(
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
+@app.middleware("http")
+async def add_cache_revalidation_headers(request: Request, call_next):
+    response = await call_next(request)
+    path = request.url.path
+    if path.startswith("/static/") or path in ("/", "/play", "/admin"):
+        response.headers.setdefault("Cache-Control", "no-cache")
+    return response
+
+
 # ------------------------------------------------------------------
 # Helpers & auth
 # ------------------------------------------------------------------
