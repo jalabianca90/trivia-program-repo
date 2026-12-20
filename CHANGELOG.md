@@ -4,6 +4,13 @@ All notable changes to the **Persistent Trivia Program** are recorded here in re
 
 ---
 
+## [v0.1.2] — 2026-12-20
+### Deployed
+- **Milestone 3 Complete:** Deployed to Google Cloud Run (`https://trivia-program-782176357235.us-central1.run.app/`) with GitHub continuous deployment on `main`.
+- Verified live HTTPS join URL auto-detection, `/api/qr` PNG generation, `wss://` WebSocket clock sync, and `/admin` `ADMIN_PIN` protection on the production Cloud Run service.
+
+---
+
 ## [v0.1.1] — 2026-12-20
 ### Added
 - Project documentation suite: `README.md`, `CHANGELOG.md`, `BUGLOG.md`, and `PLAN.md` to track milestones, bugs, operational notes, and architecture decisions heading into Milestone 3 (Cloud Run CD).

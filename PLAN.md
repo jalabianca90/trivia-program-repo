@@ -20,15 +20,12 @@ This document tracks project milestones, verification status, open architectural
 - [x] Verify Custom Game + Early Reveal + Scoreboard end-to-end inside Docker.
 - [x] Perform physical LAN phone scan test using `PUBLIC_BASE_URL=http://<lan-ip>:8080` and confirm mobile UX on physical device.
 
-### Milestone 3: GitHub & Google Cloud Run Continuous Deployment — **Next Up**
+### Milestone 3: GitHub & Google Cloud Run Continuous Deployment — **Completed (2026-12-20)**
 - [x] Initialize Git repository on `main` and push initial prototype to `https://github.com/jalabianca90/trivia-program-repo`.
 - [x] Add `README.md`, `CHANGELOG.md`, `BUGLOG.md`, and `PLAN.md`.
-- [ ] Connect GitHub repository to **Google Cloud Run** (Cloud Build trigger on push to `main`).
-- [ ] Configure Cloud Run service settings:
-  - **Concurrency / Instances:** Set `--max-instances=1` (and optionally `--min-instances=1` if ambient clock should stay warm) while state is in-memory so all WebSocket clients share a single room instance.
-  - **Session / Timeout:** Increase request timeout (e.g. `3600s`) so long-lived WebSocket connections stay open cleanly.
-  - **Env Vars:** Set `ADMIN_PIN` (via Secret Manager or env var); leave `PUBLIC_BASE_URL` empty (auto-detect) or set to the `https://...run.app` service URL.
-- [ ] Smoke-test live `https://...run.app` deployment (`wss://` WebSockets, QR code scan on cellular/Wi-Fi, `/admin` PIN gate).
+- [x] Connect GitHub repository to **Google Cloud Run** (Cloud Build trigger on push to `main`).
+- [x] Configure Cloud Run service settings (`--max-instances=1`, extended request timeout, `ADMIN_PIN`, auto-detected `https://...run.app` join URL).
+- [x] Smoke-test live deployment (`https://trivia-program-782176357235.us-central1.run.app/`): `/health`, `/`, `/play`, `/admin` PIN protection, `/api/qr`, Attract Mode clock sync, and `wss://` WebSockets all verified.
 
 ---
 
