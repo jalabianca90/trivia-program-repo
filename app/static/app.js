@@ -367,170 +367,236 @@
     let deleteConfirmId = null;
     let deleteConfirmTimer = null;
     let selectedCustomCategories = new Set();
+    let currentSubmenu = "root"; // "root" | "stats" | "profiles"
 
-    // Inject Drawer + Custom Setup Modal + Previous Custom Summary Modal once
+    // Inject left push-out Drawer (full-page modal on mobile) + Custom Setup & Summary Modals
     const wrapper = document.createElement("div");
     wrapper.innerHTML = `
-      <div class="menu-drawer-backdrop hidden" id="unified-menu-drawer" role="dialog" aria-modal="true" aria-label="Navigation menu">
-        <div class="menu-drawer">
-          <div class="menu-drawer-header">
-            <h2 class="menu-drawer-title">Menu</h2>
-            <button type="button" class="btn btn-sm" id="um-close-btn">Close</button>
+      <aside class="menu-drawer hidden" id="unified-menu-drawer" role="dialog" aria-label="Navigation menu">
+        <div class="menu-drawer-header">
+          <div class="menu-drawer-header-left">
+            <button type="button" class="btn btn-sm hidden" id="um-back-btn">← Back</button>
+            <h2 class="menu-drawer-title" id="um-drawer-title">Menu</h2>
           </div>
-          <div class="menu-drawer-body">
-            <!-- 1. Player Section -->
-            <section class="drawer-section">
-              <div class="drawer-section-title">
+          <button type="button" class="btn btn-sm" id="um-close-btn">Close</button>
+        </div>
+
+        <div class="menu-drawer-body">
+          <!-- ROOT MENU VIEW -->
+          <div id="um-view-root" class="drawer-view">
+            <!-- 1. Player Section (Collapsible, open by default) -->
+            <details class="drawer-section" open>
+              <summary class="drawer-section-summary">
                 <span>Player</span>
-                <span id="um-player-mode-label" style="color: var(--text-muted);"></span>
+                <span class="drawer-section-meta" id="um-player-mode-label"></span>
+              </summary>
+              <div class="drawer-section-content">
+                <div class="drawer-kv-list">
+                  <div class="drawer-kv-row">
+                    <span class="drawer-kv-label">Active Player</span>
+                    <strong class="drawer-kv-value" id="um-player-name">Guest</strong>
+                  </div>
+                  <div class="drawer-kv-row">
+                    <span class="drawer-kv-label">Rolling Score</span>
+                    <strong class="drawer-kv-value tabular accent" id="um-rolling-score">0</strong>
+                  </div>
+                  <div class="drawer-kv-row">
+                    <span class="drawer-kv-label">Daily Score</span>
+                    <strong class="drawer-kv-value tabular" id="um-daily-score">0</strong>
+                  </div>
+                </div>
+                <div class="drawer-nav-list">
+                  <button type="button" class="menu-nav-row" id="um-open-stats-btn">
+                    <span class="menu-nav-main">
+                      <span>Full Player Stats</span>
+                      <span class="menu-nav-sub" id="um-stats-summary-sub">Accuracy, bonus &amp; missed counts</span>
+                    </span>
+                    <span class="menu-chevron">›</span>
+                  </button>
+                  <button type="button" class="menu-nav-row" id="um-open-profiles-btn">
+                    <span class="menu-nav-main">
+                      <span>Manage Profiles</span>
+                      <span class="menu-nav-sub" id="um-profiles-count-sub">Switch, add, or delete players</span>
+                    </span>
+                    <span class="menu-chevron">›</span>
+                  </button>
+                </div>
               </div>
-              <div class="drawer-player-hero">
-                <span class="drawer-player-name" id="um-player-name">Guest</span>
-                <span class="badge tabular" id="um-accuracy-badge">— acc</span>
-              </div>
-              <div class="score-split-grid">
-                <div class="stat-tile highlight">
-                  <div class="stat-tile-val tabular" id="um-rolling-score">0</div>
-                  <div class="stat-tile-lbl">Rolling Score</div>
-                </div>
-                <div class="stat-tile">
-                  <div class="stat-tile-val tabular" id="um-daily-score">0</div>
-                  <div class="stat-tile-lbl">Daily Score</div>
-                </div>
-              </div>
-              <div class="stats-grid-3">
-                <div class="stat-tile">
-                  <div class="stat-tile-val tabular" id="um-correct-answered">0 / 0</div>
-                  <div class="stat-tile-lbl">Correct / Ans</div>
-                </div>
-                <div class="stat-tile">
-                  <div class="stat-tile-val tabular" id="um-time-bonus">+0</div>
-                  <div class="stat-tile-lbl">Time Bonus</div>
-                </div>
-                <div class="stat-tile">
-                  <div class="stat-tile-val tabular" id="um-unanswered">0 / 0</div>
-                  <div class="stat-tile-lbl">Miss (On/Off)</div>
-                </div>
-              </div>
-              <div class="field-label" style="margin-bottom: 6px;">On-Device Profiles</div>
-              <div class="profile-list" id="um-profile-list"></div>
-              <form id="um-add-profile-form" class="add-profile-row">
-                <input
-                  id="um-new-profile-input"
-                  class="input"
-                  type="text"
-                  maxlength="24"
-                  placeholder="Add player (blank = guest)"
-                />
-                <button type="submit" class="btn btn-primary btn-sm">Add</button>
-              </form>
-            </section>
+            </details>
 
-            <!-- 2. Main Game Section -->
-            <section class="drawer-section">
-              <div class="drawer-section-title">Main Game</div>
-              <div class="drawer-nav-list">
-                <button type="button" class="menu-nav-row" id="um-main-join-btn">
-                  <span class="menu-nav-main">
-                    <span>Join</span>
-                    <span class="menu-nav-sub" id="um-main-join-sub">Play the ongoing clock-synced trivia</span>
-                  </span>
-                  <span class="menu-badge-active hidden" id="um-main-join-badge">Active</span>
-                </button>
-                <button type="button" class="menu-nav-row" id="um-main-spectate-btn">
-                  <span class="menu-nav-main">
-                    <span>Spectate</span>
-                    <span class="menu-nav-sub" id="um-main-spectate-sub">Tap along unranked without scoring</span>
-                  </span>
-                  <span class="menu-badge-active hidden" id="um-main-spectate-badge">Active</span>
-                </button>
+            <!-- 2. Main Game Section (Collapsible, open by default) -->
+            <details class="drawer-section" open>
+              <summary class="drawer-section-summary"><span>Main Game</span></summary>
+              <div class="drawer-section-content">
+                <div class="drawer-nav-list">
+                  <button type="button" class="menu-nav-row" id="um-main-join-btn">
+                    <span class="menu-nav-main">
+                      <span>Join</span>
+                      <span class="menu-nav-sub" id="um-main-join-sub">Play the ongoing clock-synced trivia</span>
+                    </span>
+                    <span class="menu-badge-active hidden" id="um-main-join-badge">Active</span>
+                  </button>
+                  <button type="button" class="menu-nav-row" id="um-main-spectate-btn">
+                    <span class="menu-nav-main">
+                      <span>Spectate</span>
+                      <span class="menu-nav-sub" id="um-main-spectate-sub">Tap along unranked without scoring</span>
+                    </span>
+                    <span class="menu-badge-active hidden" id="um-main-spectate-badge">Active</span>
+                  </button>
+                </div>
               </div>
-            </section>
+            </details>
 
-            <!-- 3. Custom Lobby Section -->
-            <section class="drawer-section">
-              <div class="drawer-section-title">Custom Lobby</div>
-              <div class="drawer-nav-list">
-                <button type="button" class="menu-nav-row" id="um-custom-create-btn">
-                  <span class="menu-nav-main">
-                    <span>Create</span>
-                    <span class="menu-nav-sub">Start a custom round (overrides Main Game)</span>
-                  </span>
-                </button>
-                <button type="button" class="menu-nav-row" id="um-custom-join-btn">
-                  <span class="menu-nav-main">
-                    <span>Join</span>
-                    <span class="menu-nav-sub" id="um-custom-join-sub">No active custom room</span>
-                  </span>
-                  <span class="menu-badge-active hidden" id="um-custom-join-badge">Active</span>
-                </button>
-                <button type="button" class="menu-nav-row" id="um-custom-spectate-btn">
-                  <span class="menu-nav-main">
-                    <span>Spectate</span>
-                    <span class="menu-nav-sub">Watch &amp; tap along unranked</span>
-                  </span>
-                  <span class="menu-badge-active hidden" id="um-custom-spectate-badge">Active</span>
-                </button>
-                <button type="button" class="menu-nav-row hidden" id="um-prev-summary-btn">
-                  <span class="menu-nav-main">
-                    <span>Previous Game Summary</span>
-                    <span class="menu-nav-sub" id="um-prev-summary-sub">No previous custom game yet</span>
-                  </span>
-                </button>
+            <!-- 3. Custom Lobby Section (Collapsible, open by default) -->
+            <details class="drawer-section" open>
+              <summary class="drawer-section-summary"><span>Custom Lobby</span></summary>
+              <div class="drawer-section-content">
+                <div class="drawer-nav-list">
+                  <button type="button" class="menu-nav-row" id="um-custom-create-btn">
+                    <span class="menu-nav-main">
+                      <span>Create</span>
+                      <span class="menu-nav-sub">Start a custom round (overrides Main Game)</span>
+                    </span>
+                  </button>
+                  <button type="button" class="menu-nav-row" id="um-custom-join-btn">
+                    <span class="menu-nav-main">
+                      <span>Join</span>
+                      <span class="menu-nav-sub" id="um-custom-join-sub">No active custom room</span>
+                    </span>
+                    <span class="menu-badge-active hidden" id="um-custom-join-badge">Active</span>
+                  </button>
+                  <button type="button" class="menu-nav-row" id="um-custom-spectate-btn">
+                    <span class="menu-nav-main">
+                      <span>Spectate</span>
+                      <span class="menu-nav-sub">Watch &amp; tap along unranked</span>
+                    </span>
+                    <span class="menu-badge-active hidden" id="um-custom-spectate-badge">Active</span>
+                  </button>
+                  <button type="button" class="menu-nav-row hidden" id="um-prev-summary-btn">
+                    <span class="menu-nav-main">
+                      <span>Previous Game Summary</span>
+                      <span class="menu-nav-sub" id="um-prev-summary-sub">No previous custom game yet</span>
+                    </span>
+                  </button>
+                </div>
               </div>
-            </section>
+            </details>
 
-            <!-- 4. Settings Section -->
-            <section class="drawer-section">
-              <div class="drawer-section-title">Settings</div>
-              <div class="drawer-setting-row">
-                <label for="um-device-theme">Device Theme</label>
-                <select id="um-device-theme" class="select">
-                  <option value="host">Match Host</option>
-                  <option value="midnight">Midnight</option>
-                  <option value="amber-studio">Amber Studio</option>
-                  <option value="high-contrast">High Contrast</option>
-                </select>
+            <!-- 4. Settings Section (Collapsed by default) -->
+            <details class="drawer-section">
+              <summary class="drawer-section-summary"><span>Settings</span></summary>
+              <div class="drawer-section-content">
+                <div class="drawer-setting-row">
+                  <label for="um-device-theme">Device Theme</label>
+                  <select id="um-device-theme" class="select">
+                    <option value="host">Match Host</option>
+                    <option value="midnight">Midnight</option>
+                    <option value="amber-studio">Amber Studio</option>
+                    <option value="high-contrast">High Contrast</option>
+                  </select>
+                </div>
+                <div class="drawer-setting-row">
+                  <label for="um-reduced-motion">Reduced Motion</label>
+                  <input type="checkbox" id="um-reduced-motion" style="width: 20px; height: 20px; accent-color: var(--accent);" />
+                </div>
+                <div class="drawer-setting-row" style="opacity: 0.6;">
+                  <span>Sound &amp; Haptics</span>
+                  <span class="menu-badge-soon">Coming soon</span>
+                </div>
               </div>
-              <div class="drawer-setting-row">
-                <label for="um-reduced-motion">Reduced Motion</label>
-                <input type="checkbox" id="um-reduced-motion" style="width: 20px; height: 20px; accent-color: var(--accent);" />
-              </div>
-              <div class="drawer-setting-row" style="opacity: 0.6;">
-                <span>Sound &amp; Haptics</span>
-                <span class="menu-badge-soon">Coming soon</span>
-              </div>
-            </section>
+            </details>
 
-            <!-- 5. Views & Admin Section -->
-            <section class="drawer-section">
-              <div class="drawer-section-title">Views &amp; Admin</div>
-              <div class="drawer-nav-list">
-                <a class="menu-nav-row ${view === "display" ? "is-active" : ""}" href="/">
-                  <span class="menu-nav-main">
-                    <span>Main Display</span>
-                    <span class="menu-nav-sub">TV / ambient clock screen (/)</span>
-                  </span>
-                  ${view === "display" ? '<span class="menu-badge-active">Active</span>' : ""}
-                </a>
-                <a class="menu-nav-row ${view === "admin" ? "is-active" : ""}" href="/admin">
-                  <span class="menu-nav-main">
-                    <span>Admin Panel</span>
-                    <span class="menu-nav-sub">Host controls &amp; question bank (/admin)</span>
-                  </span>
-                  ${view === "admin" ? '<span class="menu-badge-active">Active</span>' : ""}
-                </a>
-                <button type="button" class="menu-nav-row hidden" id="um-leave-room-btn" style="border-color: var(--danger); background: var(--danger-soft);">
-                  <span class="menu-nav-main">
-                    <span>Leave Room</span>
-                    <span class="menu-nav-sub">Return to quick-join landing screen</span>
-                  </span>
-                </button>
+            <!-- 5. Views & Admin Section (Collapsed by default) -->
+            <details class="drawer-section">
+              <summary class="drawer-section-summary"><span>Views &amp; Admin</span></summary>
+              <div class="drawer-section-content">
+                <div class="drawer-nav-list">
+                  <a class="menu-nav-row ${view === "display" ? "is-active" : ""}" href="/">
+                    <span class="menu-nav-main">
+                      <span>Main Display</span>
+                      <span class="menu-nav-sub">TV / ambient clock screen (/)</span>
+                    </span>
+                    ${view === "display" ? '<span class="menu-badge-active">Active</span>' : ""}
+                  </a>
+                  <a class="menu-nav-row ${view === "admin" ? "is-active" : ""}" href="/admin">
+                    <span class="menu-nav-main">
+                      <span>Admin Panel</span>
+                      <span class="menu-nav-sub">Host controls &amp; question bank (/admin)</span>
+                    </span>
+                    ${view === "admin" ? '<span class="menu-badge-active">Active</span>' : ""}
+                  </a>
+                  <button type="button" class="menu-nav-row hidden" id="um-leave-room-btn" style="border-color: var(--danger); background: var(--danger-soft);">
+                    <span class="menu-nav-main">
+                      <span>Leave Room</span>
+                      <span class="menu-nav-sub">Return to quick-join landing screen</span>
+                    </span>
+                  </button>
+                </div>
               </div>
-            </section>
+            </details>
+          </div>
+
+          <!-- SUBMENU: FULL PLAYER STATS -->
+          <div id="um-view-stats" class="drawer-view hidden">
+            <div class="submenu-hero">
+              <strong id="um-stats-player-name" style="font-size: 1.25rem;">Guest</strong>
+              <span class="badge tabular" id="um-accuracy-badge">— acc</span>
+            </div>
+            <div class="stats-detail-list">
+              <div class="stats-detail-row">
+                <span>Rolling Score (All-Time)</span>
+                <strong class="tabular accent" id="um-stat-rolling">0 pts</strong>
+              </div>
+              <div class="stats-detail-row">
+                <span>Daily Score (Today)</span>
+                <strong class="tabular" id="um-stat-daily">0 pts</strong>
+              </div>
+              <div class="stats-detail-row">
+                <span>Accuracy</span>
+                <strong class="tabular" id="um-stat-accuracy">—</strong>
+              </div>
+              <div class="stats-detail-row">
+                <span>Correct Answers</span>
+                <strong class="tabular" id="um-stat-correct">0</strong>
+              </div>
+              <div class="stats-detail-row">
+                <span>Total Answered</span>
+                <strong class="tabular" id="um-stat-answered">0</strong>
+              </div>
+              <div class="stats-detail-row">
+                <span>Time Bonus Earned</span>
+                <strong class="tabular" id="um-stat-time-bonus">+0 pts</strong>
+              </div>
+              <div class="stats-detail-row">
+                <span>Missed (Online)</span>
+                <strong class="tabular" id="um-stat-miss-on">0</strong>
+              </div>
+              <div class="stats-detail-row">
+                <span>Missed (Offline)</span>
+                <strong class="tabular" id="um-stat-miss-off">0</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUBMENU: MANAGE PROFILES -->
+          <div id="um-view-profiles" class="drawer-view hidden">
+            <p class="menu-nav-sub" style="margin: 0 0 12px;">
+              Profiles are stored on this device. Deleting the active player switches to the next most recent profile or a guest.
+            </p>
+            <div class="profile-list submenu-profile-list" id="um-profile-list"></div>
+            <form id="um-add-profile-form" class="add-profile-row" style="margin-top: 12px;">
+              <input
+                id="um-new-profile-input"
+                class="input"
+                type="text"
+                maxlength="24"
+                placeholder="Add player (blank = guest)"
+              />
+              <button type="submit" class="btn btn-primary btn-sm">Add</button>
+            </form>
           </div>
         </div>
-      </div>
+      </aside>
 
       <!-- Custom Game Setup Modal -->
       <div class="modal-backdrop hidden" id="custom-setup-modal" role="dialog" aria-modal="true" aria-label="Create custom game">
@@ -659,10 +725,12 @@
 
       const rollingScore = active?.stats?.total_score ?? stats.total_score ?? 0;
       const dailyScore = active ? (ensureDailyFresh(active), active.dailyScore || 0) : 0;
-      const accuracy =
-        stats.answered_count > 0 ? `${Math.round((stats.correct_count / stats.answered_count) * 100)}% acc` : "— acc";
+      const accuracyVal =
+        stats.answered_count > 0 ? `${Math.round((stats.correct_count / stats.answered_count) * 100)}%` : "—";
+      const displayName = live?.name || active?.name || "Guest";
 
-      $("um-player-name").textContent = live?.name || active?.name || "Guest";
+      $("um-player-name").textContent = displayName;
+      $("um-stats-player-name").textContent = displayName;
       $("um-player-mode-label").textContent =
         ctx.playMode === "spectating"
           ? "Spectating"
@@ -671,12 +739,22 @@
               ? "Custom Match"
               : "Main Game"
             : "";
-      $("um-accuracy-badge").textContent = accuracy;
-      $("um-rolling-score").textContent = String(rollingScore);
-      $("um-daily-score").textContent = String(dailyScore);
-      $("um-correct-answered").textContent = `${stats.correct_count} / ${stats.answered_count}`;
-      $("um-time-bonus").textContent = `+${stats.time_bonus}`;
-      $("um-unanswered").textContent = `${stats.unanswered_count} / ${stats.unanswered_offline_count}`;
+      $("um-rolling-score").textContent = `${rollingScore} pts`;
+      $("um-daily-score").textContent = `${dailyScore} pts`;
+      $("um-stats-summary-sub").textContent = `${stats.correct_count}/${stats.answered_count} right · ${accuracyVal}`;
+      $("um-profiles-count-sub").textContent =
+        ctx.profiles.length === 1 ? "1 saved profile on this device" : `${ctx.profiles.length} saved profiles on this device`;
+
+      // Full Player Stats submenu fields
+      $("um-accuracy-badge").textContent = accuracyVal === "—" ? "— acc" : `${accuracyVal} acc`;
+      $("um-stat-rolling").textContent = `${rollingScore} pts`;
+      $("um-stat-daily").textContent = `${dailyScore} pts`;
+      $("um-stat-accuracy").textContent = accuracyVal;
+      $("um-stat-correct").textContent = String(stats.correct_count);
+      $("um-stat-answered").textContent = String(stats.answered_count);
+      $("um-stat-time-bonus").textContent = `+${stats.time_bonus} pts`;
+      $("um-stat-miss-on").textContent = String(stats.unanswered_count);
+      $("um-stat-miss-off").textContent = String(stats.unanswered_offline_count);
 
       const listEl = $("um-profile-list");
       const sorted = [...ctx.profiles].sort((a, b) => b.lastUsed - a.lastUsed);
@@ -872,6 +950,22 @@
       renderScoreboardList(listEl, summary.scoreboard || []);
     }
 
+    function setSubmenu(nextView) {
+      currentSubmenu = nextView;
+      $("um-view-root").classList.toggle("hidden", nextView !== "root");
+      $("um-view-stats").classList.toggle("hidden", nextView !== "stats");
+      $("um-view-profiles").classList.toggle("hidden", nextView !== "profiles");
+      $("um-back-btn").classList.toggle("hidden", nextView === "root");
+      const titleMap = {
+        root: "Menu",
+        stats: "Full Player Stats",
+        profiles: "Manage Profiles",
+      };
+      $("um-drawer-title").textContent = titleMap[nextView] || "Menu";
+      const body = drawer.querySelector(".menu-drawer-body");
+      if (body) body.scrollTop = 0;
+    }
+
     function render() {
       renderProfileSection();
       renderNavigationSections();
@@ -879,12 +973,15 @@
     }
 
     function open() {
+      setSubmenu("root");
       render();
       drawer.classList.remove("hidden");
+      document.body.classList.add("menu-open");
     }
 
     function close() {
       drawer.classList.add("hidden");
+      document.body.classList.remove("menu-open");
     }
 
     function openCustomSetup() {
@@ -903,13 +1000,24 @@
       summaryModal.classList.remove("hidden");
     }
 
-    // Wire triggers & backdrop / Escape dismissal
+    // Wire triggers & submenu / Escape dismissal
     const openBtn = $("open-menu-btn");
-    if (openBtn) openBtn.addEventListener("click", open);
-    $("um-close-btn").addEventListener("click", close);
-    drawer.addEventListener("click", (e) => {
-      if (e.target === drawer) close();
+    if (openBtn) {
+      openBtn.addEventListener("click", () => {
+        if (drawer.classList.contains("hidden")) open();
+        else close();
+      });
+    }
+    $("um-back-btn").addEventListener("click", () => setSubmenu("root"));
+    $("um-open-stats-btn").addEventListener("click", () => {
+      renderProfileSection();
+      setSubmenu("stats");
     });
+    $("um-open-profiles-btn").addEventListener("click", () => {
+      renderProfileSection();
+      setSubmenu("profiles");
+    });
+    $("um-close-btn").addEventListener("click", close);
     $("cs-close-btn").addEventListener("click", closeCustomSetup);
     setupModal.addEventListener("click", (e) => {
       if (e.target === setupModal) closeCustomSetup();
@@ -920,9 +1028,14 @@
     });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        close();
-        closeCustomSetup();
-        summaryModal.classList.add("hidden");
+        if (!setupModal.classList.contains("hidden")) {
+          closeCustomSetup();
+        } else if (!summaryModal.classList.contains("hidden")) {
+          summaryModal.classList.add("hidden");
+        } else if (!drawer.classList.contains("hidden")) {
+          if (currentSubmenu !== "root") setSubmenu("root");
+          else close();
+        }
       }
     });
 

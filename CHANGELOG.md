@@ -4,6 +4,15 @@ All notable changes to the **Persistent Trivia Program** are recorded here in re
 
 ---
 
+## [v0.3.1] — 2026-12-20
+### Changed
+- **Left Push-Out Menu Drawer (Desktop):** Anchored the unified menu drawer to the **left** edge (`width: clamp(360px, 28vw, 460px)`), removed the desktop blur/dim backdrop overlay, and pushed/resized `.display-shell`, `.play-shell`, and `.admin-shell` smoothly when `body.menu-open` is active. Moved `☰ Menu` to the left side of the `/` footer.
+- **Full-Page Menu Modal (Mobile):** On viewports `<= 768px`, the menu expands cleanly to a full-page (`100vw × 100dvh`) modal with background scroll lock.
+- **Collapsible Sections & In-Drawer Submenus (`app/static/app.js`):** Converted menu sections into collapsible `<details>` accordions (*Player*, *Main Game*, *Custom Lobby* open; *Settings* and *Views & Admin* collapsed by default). Displayed Active Player, **Rolling Score**, and **Daily Score** as clean rows inside *Player*, and moved **Full Player Stats** and **Manage Profiles** into spacious in-drawer submenus with `← Back` navigation (and `Escape` stepping back before closing).
+- Bumped asset query strings to `?v=0.3.1`.
+
+---
+
 ## [v0.3.0] — 2026-12-20
 ### Added
 - **Unified Slide-Over Menu Drawer (`/`, `/play`, `/admin`):** Replaced fragmented nav links/modals with one shared drawer matching Section 10 of the spec:

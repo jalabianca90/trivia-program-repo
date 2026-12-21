@@ -1426,8 +1426,12 @@ body[data-view="admin"] {
 }
 
 /* ==========================================================================
-   v0.3.0: Unified Slide-Over Menu Drawer, Summary Modal & Multi-Device Scaling
+   v0.3.1: Left Push-Out Menu (Desktop), Full-Page Modal (Mobile) & Submenus
    ========================================================================== */
+
+:root {
+  --menu-drawer-width: clamp(360px, 28vw, 460px);
+}
 
 [data-reduced-motion="true"] *,
 [data-reduced-motion="true"] *::before,
@@ -1438,27 +1442,22 @@ body[data-view="admin"] {
   scroll-behavior: auto !important;
 }
 
-/* Unified Slide-Over Menu Drawer */
-.menu-drawer-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(2, 6, 17, 0.72);
-  backdrop-filter: blur(4px);
-  display: flex;
-  justify-content: flex-end;
-  z-index: 950;
-}
-
+/* Left-anchored push-out drawer (no dim/blur overlay on desktop) */
 .menu-drawer {
-  width: min(400px, 100vw);
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--menu-drawer-width);
   height: 100dvh;
   background: var(--bg-elev);
-  border-left: 1px solid var(--border-strong);
-  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.55);
+  border-right: 1px solid var(--border-strong);
+  box-shadow: 8px 0 32px rgba(0, 0, 0, 0.35);
   display: flex;
   flex-direction: column;
   overflow: hidden;
   padding-bottom: env(safe-area-inset-bottom);
+  z-index: 950;
 }
 
 .menu-drawer-header {
@@ -1466,9 +1465,16 @@ body[data-view="admin"] {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 18px 20px;
+  padding: 16px 20px;
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
+}
+
+.menu-drawer-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
 }
 
 .menu-drawer-title {
@@ -1476,19 +1482,53 @@ body[data-view="admin"] {
   font-size: 1.25rem;
   font-weight: 900;
   letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .menu-drawer-body {
   flex: 1 1 auto;
   overflow-y: auto;
-  padding: 8px 20px 24px;
+  padding: 4px 20px 28px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
 }
 
+/* Push & resize main shells on desktop without blurring */
+@media (min-width: 769px) {
+  .display-shell,
+  .play-shell,
+  .admin-shell {
+    transition: margin-left 0.2s ease, width 0.2s ease;
+  }
+
+  body.menu-open .display-shell,
+  body.menu-open .play-shell,
+  body.menu-open .admin-shell {
+    margin-left: var(--menu-drawer-width);
+    width: calc(100% - var(--menu-drawer-width));
+    max-width: none;
+  }
+}
+
+/* Full-page modal on mobile */
+@media (max-width: 768px) {
+  .menu-drawer {
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    border-right: none;
+    box-shadow: none;
+  }
+
+  body.menu-open {
+    overflow: hidden;
+  }
+}
+
+/* Collapsible sections (<details>) */
 .drawer-section {
-  padding: 14px 0;
   border-bottom: 1px solid var(--border);
 }
 
@@ -1496,51 +1536,154 @@ body[data-view="admin"] {
   border-bottom: none;
 }
 
-.drawer-section-title {
+.drawer-section-summary {
+  list-style: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.76rem;
+  gap: 10px;
+  padding: 14px 0;
+  font-size: 0.78rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--accent);
-  margin-bottom: 10px;
+  cursor: pointer;
+  user-select: none;
 }
 
-.drawer-player-hero {
+.drawer-section-summary::-webkit-details-marker {
+  display: none;
+}
+
+.drawer-section-summary::before {
+  content: "▸";
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-right: 6px;
+  transition: transform 0.15s ease;
+  display: inline-block;
+}
+
+.drawer-section[open] > .drawer-section-summary::before {
+  transform: rotate(90deg);
+}
+
+.drawer-section-summary > span:first-child {
+  flex: 1 1 auto;
+}
+
+.drawer-section-meta {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.drawer-section-content {
+  padding-bottom: 14px;
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+  flex-direction: column;
   gap: 10px;
-  margin-bottom: 10px;
 }
 
-.drawer-player-name {
-  font-size: 1.2rem;
-  font-weight: 900;
+/* Key-Value rows for Active Player, Rolling Score & Daily Score */
+.drawer-kv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+}
+
+.drawer-kv-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.94rem;
+}
+
+.drawer-kv-label {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.drawer-kv-value {
+  font-weight: 800;
+  color: var(--text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.score-split-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-bottom: 8px;
+.drawer-kv-value.accent,
+.stats-detail-row strong.accent {
+  color: var(--accent);
 }
 
-.stats-grid-3 {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+.menu-chevron {
+  font-size: 1.35rem;
+  line-height: 1;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+/* Submenu views */
+.drawer-view {
+  padding-top: 10px;
+}
+
+.submenu-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
   margin-bottom: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
 }
 
-.stat-tile.highlight {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+.stats-detail-list {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.stats-detail-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.96rem;
+}
+
+.stats-detail-row:last-child {
+  border-bottom: none;
+}
+
+.stats-detail-row span {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.stats-detail-row strong {
+  font-weight: 800;
+  color: var(--text);
+}
+
+.submenu-profile-list {
+  max-height: none;
 }
 
 .drawer-nav-list {

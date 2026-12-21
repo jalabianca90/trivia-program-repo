@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Persistent Trivia — Live Display</title>
-  <link rel="stylesheet" href="/static/styles.css?v=0.3.0" />
+  <link rel="stylesheet" href="/static/styles.css?v=0.3.1" />
 </head>
 <body data-view="display">
   <main class="display-shell">
@@ -106,13 +106,13 @@
     <!-- Minimal Bottom Status Bar -->
     <footer class="display-footer">
       <div class="footer-left">
+        <button type="button" class="btn btn-sm" id="open-menu-btn" aria-label="Open menu">☰ Menu</button>
         <span><span class="conn-dot" id="conn-dot"></span><span id="conn-label">Connecting...</span></span>
       </div>
-      <button type="button" class="btn btn-sm" id="open-menu-btn" aria-label="Open menu">☰ Menu</button>
     </footer>
   </main>
 
   <div class="toast hidden" id="toast"></div>
-  <script src="/static/app.js?v=0.3.0"></script>
+  <script src="/static/app.js?v=0.3.1"></script>
 </body>
 </html>

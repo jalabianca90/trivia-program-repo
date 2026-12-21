@@ -68,9 +68,9 @@ async def run_all():
 
     # 2. All three HTML views + v0.3 unified menu markers
     for path, markers in [
-        ("/", ['data-view="display"', 'id="display-rail"', 'id="qr-dock"', 'id="display-player-sidebar"', 'id="open-menu-btn"', '?v=0.3.0']),
-        ("/play", ['data-view="play"', 'id="play-brand-name"', 'id="quick-start-btn"', 'id="spectate-btn"', 'id="open-qr-modal-btn"', 'id="open-menu-btn"', 'id="play-modal-player-list"', '?v=0.3.0']),
-        ("/admin", ['data-view="admin"', 'id="setting-show-player-sidebar"', 'id="setting-allow-answer-changes"', 'id="open-menu-btn"', '?v=0.3.0']),
+        ("/", ['data-view="display"', 'id="display-rail"', 'id="qr-dock"', 'id="display-player-sidebar"', 'id="open-menu-btn"', '?v=0.3.1']),
+        ("/play", ['data-view="play"', 'id="play-brand-name"', 'id="quick-start-btn"', 'id="spectate-btn"', 'id="open-qr-modal-btn"', 'id="open-menu-btn"', 'id="play-modal-player-list"', '?v=0.3.1']),
+        ("/admin", ['data-view="admin"', 'id="setting-show-player-sidebar"', 'id="setting-allow-answer-changes"', 'id="open-menu-btn"', '?v=0.3.1']),
     ]:
         status, _, raw = http_req(path)
         text = raw.decode("utf-8")
