@@ -1286,10 +1286,14 @@
     }
 
     catBadge.textContent = s.question?.category || "Trivia";
-    progressBadge.textContent = isCustom
-      ? `Question ${s.question_index} of ${s.total_questions}`
-      : "Synced to Wall Clock";
-    lockedBadge.textContent = `${s.locked_in_count ?? 0} Locked In`;
+    if (progressBadge) {
+      progressBadge.textContent = isCustom
+        ? `Question ${s.question_index} of ${s.total_questions}`
+        : "Synced to Wall Clock";
+    }
+    if (lockedBadge) {
+      lockedBadge.textContent = `${s.locked_in_count ?? 0} Locked In`;
+    }
 
     const qStage = $("question-stage");
     const sbStage = $("scoreboard-stage");

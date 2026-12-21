@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Persistent Trivia — Live Display</title>
-  <link rel="stylesheet" href="/static/styles.css?v=0.4.1" />
+  <link rel="stylesheet" href="/static/styles.css?v=0.4.2" />
 </head>
 <body data-view="display" data-surface="display">
   <main class="display-shell">
@@ -45,10 +45,6 @@
         <!-- Unified Interactive Question & Choices Stage -->
         <div id="question-stage" class="display-stage">
           <article class="question-card">
-            <div class="question-eyebrow">
-              <span class="badge" id="question-progress-badge">Synced to Wall Clock</span>
-              <span class="badge" id="locked-in-badge">0 Locked In</span>
-            </div>
             <h1 class="question-text" id="question-text">Connecting to trivia server...</h1>
           </article>
 
@@ -150,6 +146,6 @@
   </div>
 
   <div class="toast hidden" id="toast"></div>
-  <script src="/static/app.js?v=0.4.1"></script>
+  <script src="/static/app.js?v=0.4.2"></script>
 </body>
 </html>

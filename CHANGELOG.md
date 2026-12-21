@@ -4,6 +4,12 @@ All notable changes to the **Persistent Trivia Program** are recorded here in re
 
 ---
 
+## [v0.4.2] — 2026-12-20
+### Changed
+- **Removed Question Eyebrow (`/` & `/play`):** Removed `.question-eyebrow` (`#question-progress-badge` / `#locked-in-badge`) from the question card for a cleaner, more distraction-free display. Guarded nullable references in `app/static/app.js` and bumped asset query strings to `?v=0.4.2`.
+
+---
+
 ## [v0.4.1] — 2026-12-20
 ### Added
 - **Unselect Answer Toggle (`app/state.py`, `app/static/app.js`):** When `allow_answer_changes` is enabled, tapping your already-selected answer clears/unselects it (across `/`, Spectate, and Play). Backend broadcasts `answer_submitted` with `unselected: true` and returns `choice_index: null` in `answer_ack`.
