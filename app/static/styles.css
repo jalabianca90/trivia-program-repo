@@ -1950,6 +1950,20 @@ body {
   flex-shrink: 0;
 }
 
+.header-top-controls {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.players-modal-trigger-mobile {
+  display: none;
+  min-height: 44px;
+  padding: 10px 14px;
+  white-space: nowrap;
+}
+
 .menu-trigger-btn {
   flex-shrink: 0;
   align-self: stretch;
@@ -2198,6 +2212,13 @@ body.rail-collapsed .display-main {
 @media (max-width: 1024px) {
   .display-rail {
     display: none;
+  }
+  .rail-toggle-btn {
+    display: none;
+  }
+  .players-modal-trigger-mobile {
+    display: inline-flex;
+    align-self: stretch;
   }
   .rail-toggle-desktop {
     display: none;

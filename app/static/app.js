@@ -1212,6 +1212,11 @@
       });
     }
 
+    const mobilePlayersBtn = $("open-players-mobile-btn");
+    if (mobilePlayersBtn) {
+      mobilePlayersBtn.addEventListener("click", openQrModal);
+    }
+
     const closeQrBtn = $("close-qr-modal-btn");
     const qrModal = $("play-qr-modal");
     if (closeQrBtn && qrModal) {
@@ -1262,6 +1267,8 @@
 
     const toggleBtn = $("toggle-rail-btn");
     if (toggleBtn) toggleBtn.classList.toggle("hidden", !showQr && !showSidebar);
+    const mobilePlayersBtn = $("open-players-mobile-btn");
+    if (mobilePlayersBtn) mobilePlayersBtn.classList.toggle("hidden", !showQr && !showSidebar);
 
     if (showSidebar) {
       renderActivePlayerList($("display-player-list"), $("sidebar-player-count"), s.players);

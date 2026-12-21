@@ -4,6 +4,13 @@ All notable changes to the **Persistent Trivia Program** are recorded here in re
 
 ---
 
+## [v0.4.3] — 2026-12-20
+### Changed
+- **Mobile `Players` Button Placement (`/` & `/play`):** Placed `#open-players-mobile-btn` (`Players`) right next to `☰ Menu` in the top-left `.header-top-controls` group on mobile/tablet (`<= 1024px`), while hiding the desktop chevron `#toggle-rail-btn` on mobile. Desktop layout remains unchanged (`☰ Menu` on the left, chevron rail toggle right of countdown).
+- Bumped asset query strings to `?v=0.4.3`.
+
+---
+
 ## [v0.4.2] — 2026-12-20
 ### Changed
 - **Removed Question Eyebrow (`/` & `/play`):** Removed `.question-eyebrow` (`#question-progress-badge` / `#locked-in-badge`) from the question card for a cleaner, more distraction-free display. Guarded nullable references in `app/static/app.js` and bumped asset query strings to `?v=0.4.2`.

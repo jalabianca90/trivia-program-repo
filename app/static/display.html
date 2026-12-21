@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Persistent Trivia — Live Display</title>
-  <link rel="stylesheet" href="/static/styles.css?v=0.4.2" />
+  <link rel="stylesheet" href="/static/styles.css?v=0.4.3" />
 </head>
 <body data-view="display" data-surface="display">
   <main class="display-shell">
@@ -13,7 +13,10 @@
         <!-- Unified Header -->
         <header class="display-header">
           <div class="header-left">
-            <button type="button" class="btn btn-sm menu-trigger-btn" id="open-menu-btn" aria-label="Open menu">☰ Menu</button>
+            <div class="header-top-controls">
+              <button type="button" class="btn btn-sm menu-trigger-btn" id="open-menu-btn" aria-label="Open menu">☰ Menu</button>
+              <button type="button" class="btn btn-sm players-modal-trigger-mobile" id="open-players-mobile-btn" aria-label="Players and join QR code">Players</button>
+            </div>
 
             <div class="surface-identity">
               <div class="wall-clock tabular" id="wall-clock">--:--<span class="wall-clock-ampm" id="wall-clock-ampm"></span></div>
@@ -146,6 +149,6 @@
   </div>
 
   <div class="toast hidden" id="toast"></div>
-  <script src="/static/app.js?v=0.4.2"></script>
+  <script src="/static/app.js?v=0.4.3"></script>
 </body>
 </html>
