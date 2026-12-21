@@ -66,12 +66,12 @@ async def run_all():
     assert status == 200 and json.loads(raw) == {"status": "ok"}, f"Bad health: {status} {raw}"
     print("[PASS] /health returned ok")
 
-    # 2. All four HTML views + v0.5.0 Home & unified layout markers
+    # 2. All four HTML views + v0.6.0 Hidden Answers & unified layout markers
     for path, markers in [
-        ("/", ['data-view="display"', 'data-surface="display"', 'id="display-rail"', 'id="qr-dock"', 'id="display-player-sidebar"', 'id="open-menu-btn"', 'id="open-players-mobile-btn"', 'id="toggle-rail-btn"', 'id="selection-banner"', '?v=0.5.0']),
-        ("/home", ['data-view="home"', 'data-surface="home"', 'Trivia Night', 'home-ambient-bg', 'id="open-menu-btn"', 'id="home-player-name"', 'id="home-open-stats-btn"', 'id="home-open-profiles-btn"', 'id="home-live-pill"', 'home-tidbits-grid', '?v=0.5.0']),
-        ("/play", ['data-view="play"', 'id="play-brand-name"', 'id="play-header-stats"', 'id="join-name-input"', 'id="quick-start-btn"', 'id="spectate-btn"', 'id="open-menu-btn"', 'id="open-players-mobile-btn"', 'id="toggle-rail-btn"', 'id="display-rail"', 'id="play-modal-player-list"', '?v=0.5.0']),
-        ("/admin", ['data-view="admin"', 'id="setting-show-player-sidebar"', 'id="setting-allow-answer-changes"', 'id="open-menu-btn"', '?v=0.5.0']),
+        ("/", ['data-view="display"', 'data-surface="display"', 'id="display-rail"', 'id="qr-dock"', 'id="display-player-sidebar"', 'id="open-menu-btn"', 'id="open-players-mobile-btn"', 'id="toggle-rail-btn"', 'id="selection-banner"', '?v=0.6.0']),
+        ("/home", ['data-view="home"', 'data-surface="home"', 'Trivia Night', 'home-ambient-bg', 'id="open-menu-btn"', 'id="home-player-name"', 'id="home-open-stats-btn"', 'id="home-open-profiles-btn"', 'id="home-live-pill"', 'home-tidbits-grid', '?v=0.6.0']),
+        ("/play", ['data-view="play"', 'id="play-brand-name"', 'id="play-header-stats"', 'id="join-name-input"', 'id="quick-start-btn"', 'id="spectate-btn"', 'id="open-menu-btn"', 'id="open-players-mobile-btn"', 'id="toggle-rail-btn"', 'id="display-rail"', 'id="play-modal-player-list"', '?v=0.6.0']),
+        ("/admin", ['data-view="admin"', 'id="setting-show-player-sidebar"', 'id="setting-allow-answer-changes"', 'id="setting-hidden-answers"', 'id="open-menu-btn"', '?v=0.6.0']),
     ]:
         status, headers, raw = http_req(path)
         text = raw.decode("utf-8")
@@ -82,7 +82,7 @@ async def run_all():
             assert marker in text, f"Missing marker {marker} on {path}"
         if path == "/home":
             assert 'id="countdown-number"' not in text, "/home must not include a countdown timer!"
-    print("[PASS] /, /home, /play, /admin views, cache headers, and v0.5.0 markers verified")
+    print("[PASS] /, /home, /play, /admin views, cache headers, and v0.6.0 markers verified")
 
     # 3. QR code PNG & SVG + join-info
     status, _, png = http_req("/api/qr")
@@ -106,8 +106,12 @@ async def run_all():
         assert st["question"]["correct_index"] is None, "correct_index leaked during question phase!"
     else:
         assert st["phase_duration"] == 30.0, f"Expected 30s reveal duration, got {st['phase_duration']}"
-        assert st["question"]["correct_index"] in (0, 1, 2, 3), "correct_index missing during reveal!"
-    print(f"[PASS] Attract Mode 90s/30s clock sync verified (sec={sec_in_cycle}/120, phase={st['phase']}, remaining={st['remaining_seconds']:.1f}s)")
+        if st["settings"].get("hidden_answers"):
+            assert st["question"]["correct_index"] is None, "correct_index leaked on shared state with hidden_answers ON!"
+            assert st["answer_breakdown"] == [], "answer_breakdown leaked with hidden_answers ON!"
+        else:
+            assert st["question"]["correct_index"] in (0, 1, 2, 3), "correct_index missing during reveal!"
+    print(f"[PASS] Attract Mode 90s/30s clock sync verified (sec={sec_in_cycle}/120, phase={st['phase']}, remaining={st['remaining_seconds']:.1f}s, hidden_answers={st['settings'].get('hidden_answers')})")
 
     # 5. Live WebSocket sync, profile hydration, guest visibility, profile switch & expanded stats
     http_req("/api/admin/session/players/clear", method="POST")
@@ -123,6 +127,128 @@ async def run_all():
         await ws_p1.recv()
         await ws_p2.recv()
         await ws_p3.recv()
+
+        # 5a. Hidden Answers mode (default ON): private reveal, repeat lock, previous_answer summary, local_reveal
+        cur_q_id = init_disp["state"]["question"]["id"]
+        cur_round_id = init_disp["state"]["round_id"]
+
+        # Verify Spectate/Display local_reveal returns private unranked reveal without adding a player
+        await ws_disp.send(json.dumps({"type": "local_reveal", "round_id": cur_round_id, "choice_index": 1}))
+        disp_rev = await wait_for_event(ws_disp, lambda m: m.get("type") == "question_reveal")
+        assert disp_rev["unranked"] is True and disp_rev["correct_index"] in (0, 1, 2, 3)
+
+        # Player with pre-existing answer_history for the CURRENT question gets locked & flagged with previous_answer
+        await ws_p2.send(
+            json.dumps(
+                {
+                    "type": "join",
+                    "player_id": "seed-repeat",
+                    "name": "RepeatBob",
+                    "stats": {
+                        "total_score": 15,
+                        "correct_count": 1,
+                        "answered_count": 1,
+                        "unanswered_count": 0,
+                        "unanswered_offline_count": 0,
+                        "time_bonus": 5,
+                        "streak": 1,
+                        "answer_history": {
+                            cur_q_id: {
+                                "choice_index": 0,
+                                "correct": True,
+                                "points": 15,
+                                "time_bonus": 5,
+                                "correct_index": 0,
+                                "answered_at": time.time() - 3600,
+                            }
+                        },
+                    },
+                }
+            )
+        )
+        await wait_for_event(ws_p2, lambda m: m.get("type") == "joined" and m["player"]["id"] == "seed-repeat")
+        rep_rev = await wait_for_event(ws_p2, lambda m: m.get("type") == "question_reveal")
+        assert rep_rev["already_answered"] is True and rep_rev["points"] == 15 and rep_rev["correct"] is True
+        st_rep = json.loads(http_req("/api/state")[2])
+        rep_pub = _player_by_id(st_rep, "seed-repeat")
+        assert rep_pub["previous_answer"] == {"correct": True, "points": 15, "time_bonus": 5}
+        assert st_rep["question"]["correct_index"] is None, "Shared state must not leak correct_index!"
+        # Re-answering a previously answered question is rejected
+        if st_rep["phase"] == "question":
+            await ws_p2.send(json.dumps({"type": "submit_answer", "choice_index": 2}))
+            err_rep = await wait_for_event(ws_p2, lambda m: m.get("type") == "error" and m.get("code") == "already_answered")
+            assert "already answered" in err_rep["message"].lower()
+
+        # Verify immediate private reveal on submit_answer in hidden_answers mode (in a Custom Game so phase is always question!)
+        await ws_p1.send(
+            json.dumps(
+                {
+                    "type": "join",
+                    "player_id": "seed-alice",
+                    "name": "Alice",
+                    "stats": {
+                        "total_score": 28,
+                        "correct_count": 2,
+                        "answered_count": 3,
+                        "unanswered_count": 1,
+                        "unanswered_offline_count": 4,
+                        "time_bonus": 8,
+                        "streak": 2,
+                    },
+                }
+            )
+        )
+        j1 = await wait_for_event(ws_p1, lambda m: m.get("type") == "joined")
+        assert j1["player"]["total_score"] == 28
+        await ws_p1.send(
+            json.dumps(
+                {
+                    "type": "start_custom_game",
+                    "config": {
+                        "question_duration": 15,
+                        "reveal_duration": 3,
+                        "question_count": 1,
+                        "categories": [],
+                        "early_reveal": False,
+                    },
+                }
+            )
+        )
+        cg_hid = await wait_for_event(ws_disp, lambda m: m.get("type") == "phase_change" and m["state"]["mode"] == "custom")
+        assert cg_hid["state"]["question"]["correct_index"] is None
+        await ws_p1.send(json.dumps({"type": "submit_answer", "choice_index": 2}))
+        p1_rev = await wait_for_event(ws_p1, lambda m: m.get("type") == "question_reveal" and not m.get("already_answered"))
+        assert p1_rev["correct_index"] in (0, 1, 2, 3) and p1_rev["my_choice"] == 2 and p1_rev["unranked"] is False
+        # Attempting to change answer after private reveal is rejected
+        await ws_p1.send(json.dumps({"type": "submit_answer", "choice_index": 1}))
+        await wait_for_event(ws_p1, lambda m: m.get("type") == "error" and "locked in" in m.get("message", "").lower())
+        # Shared screen stays hidden even during reveal phase when hidden_answers=True
+        rev_hid = json.loads(http_req("/api/admin/session/skip", method="POST")[2])
+        assert rev_hid["phase"] == "reveal"
+        assert rev_hid["question"]["correct_index"] is None, "Shared state leaked correct_index during reveal!"
+        assert rev_hid["question"]["fun_fact"] is None, "Shared state leaked fun_fact during reveal!"
+        assert rev_hid["answer_breakdown"] == []
+        # Return to Attract Mode & confirm Alice's saved stats restored
+        http_req("/api/admin/session/attract", method="POST")
+        print("[PASS] Hidden answers verified (private reveal, lock-on-reveal, repeat lock, previous_answer badge, unranked local_reveal)")
+
+        # Switch hidden_answers=False to verify classic reveal & allow_answer_changes behavior too
+        http_req(
+            "/api/admin/settings",
+            method="PUT",
+            body={
+                "clock_format": "12h",
+                "theme": "midnight",
+                "show_fun_fact": True,
+                "show_player_guesses": True,
+                "show_qr_code": True,
+                "show_player_sidebar": True,
+                "allow_answer_changes": True,
+                "hidden_answers": False,
+                "disabled_categories": [],
+            },
+        )
+        http_req("/api/admin/session/players/clear", method="POST")
 
         # Player 1 joins with seeded Attract Mode stats (10-pt scale + 5/3/1/0 speed bonus)
         await ws_p1.send(
@@ -202,7 +328,14 @@ async def run_all():
             )
         )
         cg = await wait_for_event(
-            ws_disp, lambda m: m.get("type") == "phase_change" and m["state"]["mode"] == "custom" and m["state"]["question_index"] == 1
+            ws_disp,
+            lambda m: (
+                m.get("type") == "phase_change"
+                and m["state"]["mode"] == "custom"
+                and m["state"]["phase"] == "question"
+                and m["state"]["total_questions"] == 2
+                and m["state"]["question_index"] == 1
+            ),
         )
         assert cg["state"]["phase"] == "question"
         # Inside Custom Game, stats reset for the match
@@ -231,6 +364,7 @@ async def run_all():
                 "show_qr_code": True,
                 "show_player_sidebar": True,
                 "allow_answer_changes": False,
+                "hidden_answers": False,
                 "disabled_categories": [],
             },
         )
@@ -248,6 +382,7 @@ async def run_all():
                 "show_qr_code": True,
                 "show_player_sidebar": True,
                 "allow_answer_changes": True,
+                "hidden_answers": False,
                 "disabled_categories": [],
             },
         )
@@ -389,7 +524,7 @@ async def run_all():
         },
     )
     assert status == 200 and json.loads(raw)["show_player_sidebar"] is False
-    # Restore defaults
+    # Restore defaults (including hidden_answers=True on feature/hidden-answers)
     http_req(
         "/api/admin/settings",
         method="PUT",
@@ -401,6 +536,7 @@ async def run_all():
             "show_qr_code": True,
             "show_player_sidebar": True,
             "allow_answer_changes": True,
+            "hidden_answers": True,
             "disabled_categories": [],
         },
     )

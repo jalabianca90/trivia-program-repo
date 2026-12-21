@@ -89,6 +89,7 @@ class AttractSettings(BaseModel):
     show_qr_code: bool = True
     show_player_sidebar: bool = True
     allow_answer_changes: bool = True
+    hidden_answers: bool = True
     disabled_categories: list[str] = Field(default_factory=list)
 
 
@@ -101,6 +102,21 @@ class CustomGameConfig(BaseModel):
     idle_timeout_seconds: int = Field(default=180, ge=30, le=900)
 
 
+class AnsweredQuestionRecord(BaseModel):
+    choice_index: int = Field(ge=0, le=3)
+    correct: bool
+    points: int = Field(default=0, ge=0)
+    time_bonus: int = Field(default=0, ge=0)
+    correct_index: int = Field(ge=0, le=3)
+    answered_at: float = 0.0
+
+
+class PreviousAnswerSummary(BaseModel):
+    correct: bool
+    points: int = 0
+    time_bonus: int = 0
+
+
 class PlayerStatsSeed(BaseModel):
     total_score: int = Field(default=0, ge=0)
     correct_count: int = Field(default=0, ge=0)
@@ -109,6 +125,7 @@ class PlayerStatsSeed(BaseModel):
     unanswered_offline_count: int = Field(default=0, ge=0)
     time_bonus: int = Field(default=0, ge=0)
     streak: int = Field(default=0, ge=0)
+    answer_history: dict[str, AnsweredQuestionRecord] = Field(default_factory=dict)
 
 
 class Player(BaseModel):
@@ -127,7 +144,9 @@ class Player(BaseModel):
     connected: bool = True
     current_answer: int | None = None
     answered_round_id: str | None = None
+    scored_round_id: str | None = None
     answered_at: float | None = None
+    answer_history: dict[str, AnsweredQuestionRecord] = Field(default_factory=dict)
     last_seen: float = 0.0
 
 
@@ -147,6 +166,7 @@ class PublicPlayer(BaseModel):
     connected: bool
     locked_in: bool
     current_answer: int | None = None
+    previous_answer: PreviousAnswerSummary | None = None
 
 
 class PublicQuestion(BaseModel):

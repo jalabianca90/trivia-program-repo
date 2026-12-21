@@ -276,10 +276,26 @@ async def websocket_endpoint(websocket: WebSocket) -> None:
                             "unanswered_offline_count": player.unanswered_offline_count,
                             "time_bonus": player.time_bonus,
                             "streak": player.streak,
+                            "answer_history": {
+                                qid: rec.model_dump()
+                                for qid, rec in player.answer_history.items()
+                            },
                         },
                         "state": engine.build_snapshot().model_dump(),
                     },
                 )
+                initial_reveal = await engine.get_player_reveal(player.id)
+                if initial_reveal is not None:
+                    await engine.manager.send_to(websocket, initial_reveal)
+            elif msg_type == "local_reveal":
+                round_id = str(message.get("round_id") or "")
+                try:
+                    choice_index = int(message.get("choice_index"))
+                except (TypeError, ValueError):
+                    continue
+                reveal = await engine.get_local_reveal(round_id, choice_index)
+                if reveal is not None:
+                    await engine.manager.send_to(websocket, reveal)
             elif msg_type == "submit_answer":
                 if not player_id:
                     await engine.manager.send_to(
@@ -299,8 +315,16 @@ async def websocket_endpoint(websocket: WebSocket) -> None:
                 if not result.get("ok"):
                     await engine.manager.send_to(
                         websocket,
-                        {"type": "error", "message": result.get("error", "Answer rejected.")},
+                        {
+                            "type": "error",
+                            "code": result.get("code"),
+                            "message": result.get("error", "Answer rejected."),
+                        },
                     )
+                    if result.get("code") == "already_answered":
+                        prev_reveal = await engine.get_player_reveal(player_id)
+                        if prev_reveal is not None:
+                            await engine.manager.send_to(websocket, prev_reveal)
                 else:
                     await engine.manager.send_to(
                         websocket,

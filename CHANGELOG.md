@@ -4,6 +4,21 @@ All notable changes to the **Persistent Trivia Program** are recorded here in re
 
 ---
 
+## [v0.6.0 — `feature/hidden-answers`] — 2026-12-21
+### Added
+- **Hidden Answers Mode (`hidden_answers`, default ON on `feature/hidden-answers`):**
+  - Added host toggle `#setting-hidden-answers` in `/admin` (*"Hidden answers (reveal only after answering)"*) so hosts can switch between hidden-answer mode and classic reveal.
+  - When enabled, the shared `StateSnapshot` omits `question.correct_index`, `question.fun_fact`, `answer_breakdown`, and `public_player.current_answer` even during the `reveal` phase — keeping the shared screen spoiler-free.
+  - Joined players receive a private WebSocket `question_reveal` message immediately upon answering (locking their choice for that round and awarding points via per-player `scored_round_id` so reveal-time scoring never double-counts). Players who do not answer keep the answer hidden.
+  - Added `local_reveal` WebSocket message so tapping an option in **Spectate** or on the shared **Display (`/`)** reveals the answer privately on that single device (`unranked: true`) without affecting the shared state or other viewers.
+- **Per-Question Answer History & Repeat Lock (`app/models.py`, `app/state.py`, `app/static/app.js`):**
+  - Added `AnsweredQuestionRecord` / `answer_history` mirrored in on-device `localStorage` profiles and hydrated on join via `PlayerStatsSeed` (snapshotted and restored across Custom Games so Custom matches stay fresh).
+  - When a previously answered Attract Mode question comes back up, the player's screen immediately locks and displays their previous choice, right/wrong result, points/speed bonus, and fun fact (`already_answered: true`), and the server rejects re-submissions (`code: "already_answered"`) without incrementing missed counts or resetting streaks.
+  - Added spoiler-free `PreviousAnswerSummary` (`correct`, `points`, `time_bonus` — no `correct_index` or `choice_index`) on `PublicPlayer` so the shared **Players** sidebar and `/admin` player list display distinct **`Prev ✓ +15`** / **`Prev ✗ 0`** badges for players who already answered the current question.
+- Bumped asset query strings to `?v=0.6.0` across `/`, `/home`, `/play`, and `/admin` and expanded `tests/verify_e2e.py` to test hidden reveals, repeat lock, `previous_answer` badges, and unranked `local_reveal`.
+
+---
+
 ## [v0.5.0] — 2026-12-21
 ### Added
 - **Calm Home / Profile & Stats Hub (`/home`, `app/static/home.html`):**

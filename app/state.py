@@ -22,6 +22,7 @@ from fastapi import WebSocket
 
 from app.models import (
     AnswerBucket,
+    AnsweredQuestionRecord,
     AttractSettings,
     CategorySummary,
     CustomGameConfig,
@@ -30,6 +31,7 @@ from app.models import (
     GamePhase,
     Player,
     PlayerStatsSeed,
+    PreviousAnswerSummary,
     PublicPlayer,
     PublicQuestion,
     Question,
@@ -509,6 +511,7 @@ class GameEngine:
         for player in self.players.values():
             player.current_answer = None
             player.answered_round_id = None
+            player.scored_round_id = None
             player.answered_at = None
             player.last_points_earned = 0
             player.last_time_bonus = 0
@@ -523,6 +526,10 @@ class GameEngine:
                 unanswered_offline_count=player.unanswered_offline_count,
                 time_bonus=player.time_bonus,
                 streak=player.streak,
+                answer_history={
+                    qid: rec.model_copy(deep=True)
+                    for qid, rec in player.answer_history.items()
+                },
             )
 
     def _restore_attract_stats(self) -> None:
@@ -539,9 +546,65 @@ class GameEngine:
                 player.unanswered_offline_count = seed.unanswered_offline_count
                 player.time_bonus = seed.time_bonus
                 player.streak = seed.streak
+                player.answer_history = {
+                    qid: rec.model_copy(deep=True)
+                    for qid, rec in seed.answer_history.items()
+                }
                 player.last_points_earned = 0
                 player.last_time_bonus = 0
         self._saved_attract_stats.clear()
+
+    def _score_player_for_round(self, player: Player) -> None:
+        if player.scored_round_id == self.round_id:
+            return
+        player.scored_round_id = self.round_id
+        if self.current_question.id == FALLBACK_QUESTION.id:
+            return
+
+        correct_idx = self.current_question.correct_index
+        if player.answered_round_id == self.round_id and player.current_answer is not None:
+            player.answered_count += 1
+            answered_at = player.answered_at or self.phase_ends_at
+            is_correct = player.current_answer == correct_idx
+            if is_correct:
+                elapsed = max(0.0, answered_at - self.phase_started_at)
+                speed_bonus = compute_time_bonus(elapsed, self.phase_duration)
+                points = BASE_CORRECT_POINTS + speed_bonus
+                player.score += points
+                player.total_score = player.score
+                player.correct_count += 1
+                player.time_bonus += speed_bonus
+                player.last_points_earned = points
+                player.last_time_bonus = speed_bonus
+                player.streak += 1
+            else:
+                speed_bonus = 0
+                points = 0
+                player.last_points_earned = 0
+                player.last_time_bonus = 0
+                player.streak = 0
+
+            if self.mode == "attract":
+                player.answer_history[self.current_question.id] = AnsweredQuestionRecord(
+                    choice_index=player.current_answer,
+                    correct=is_correct,
+                    points=points,
+                    time_bonus=speed_bonus,
+                    correct_index=correct_idx,
+                    answered_at=answered_at,
+                )
+        elif self.mode == "attract" and self.current_question.id in player.answer_history:
+            # Previously answered question — keep streak & miss counts untouched.
+            player.last_points_earned = 0
+            player.last_time_bonus = 0
+        else:
+            player.last_points_earned = 0
+            player.last_time_bonus = 0
+            if player.connected:
+                player.unanswered_count += 1
+            else:
+                player.unanswered_offline_count += 1
+            player.streak = 0
 
     def _score_current_round(self) -> None:
         if self._scored_round_id == self.round_id:
@@ -550,33 +613,92 @@ class GameEngine:
         if self.current_question.id == FALLBACK_QUESTION.id:
             return
 
-        correct_idx = self.current_question.correct_index
         for player in self.players.values():
-            if player.answered_round_id == self.round_id:
-                player.answered_count += 1
-                if player.current_answer == correct_idx:
-                    elapsed = max(0.0, (player.answered_at or self.phase_ends_at) - self.phase_started_at)
-                    speed_bonus = compute_time_bonus(elapsed, self.phase_duration)
-                    points = BASE_CORRECT_POINTS + speed_bonus
-                    player.score += points
-                    player.total_score = player.score
-                    player.correct_count += 1
-                    player.time_bonus += speed_bonus
-                    player.last_points_earned = points
-                    player.last_time_bonus = speed_bonus
-                    player.streak += 1
-                else:
-                    player.last_points_earned = 0
-                    player.last_time_bonus = 0
-                    player.streak = 0
-            else:
-                player.last_points_earned = 0
-                player.last_time_bonus = 0
-                if player.connected:
-                    player.unanswered_count += 1
-                else:
-                    player.unanswered_offline_count += 1
-                player.streak = 0
+            self._score_player_for_round(player)
+
+    def _build_player_reveal_payload(self, player: Player) -> dict[str, Any] | None:
+        if self.current_question.id == FALLBACK_QUESTION.id:
+            return None
+        fun_fact = self.current_question.fun_fact if self.settings.show_fun_fact else ""
+        if player.answered_round_id == self.round_id and player.current_answer is not None:
+            if self.phase == "reveal" or self.settings.hidden_answers:
+                return {
+                    "type": "question_reveal",
+                    "round_id": self.round_id,
+                    "question_id": self.current_question.id,
+                    "correct_index": self.current_question.correct_index,
+                    "fun_fact": fun_fact,
+                    "my_choice": player.current_answer,
+                    "correct": player.current_answer == self.current_question.correct_index,
+                    "points": player.last_points_earned,
+                    "time_bonus": player.last_time_bonus,
+                    "already_answered": False,
+                    "unranked": False,
+                }
+            return None
+        if self.mode == "attract":
+            rec = player.answer_history.get(self.current_question.id)
+            if rec is not None:
+                return {
+                    "type": "question_reveal",
+                    "round_id": self.round_id,
+                    "question_id": self.current_question.id,
+                    "correct_index": self.current_question.correct_index,
+                    "fun_fact": fun_fact,
+                    "my_choice": rec.choice_index,
+                    "correct": rec.correct,
+                    "points": rec.points,
+                    "time_bonus": rec.time_bonus,
+                    "already_answered": True,
+                    "unranked": False,
+                }
+        return None
+
+    def _collect_reveal_messages(self) -> list[tuple[str, dict[str, Any]]]:
+        items: list[tuple[str, dict[str, Any]]] = []
+        for player in self.players.values():
+            payload = self._build_player_reveal_payload(player)
+            if payload is not None:
+                items.append((player.id, payload))
+        return items
+
+    async def _send_reveal_messages(self, items: list[tuple[str, dict[str, Any]]]) -> None:
+        if not items:
+            return
+        await asyncio.gather(
+            *(self.manager.send_to_player(pid, payload) for pid, payload in items),
+            return_exceptions=True,
+        )
+
+    async def get_player_reveal(self, player_id: str) -> dict[str, Any] | None:
+        async with self._lock:
+            player = self.players.get(player_id)
+            if not player:
+                return None
+            return self._build_player_reveal_payload(player)
+
+    async def get_local_reveal(self, round_id: str, choice_index: int) -> dict[str, Any] | None:
+        if choice_index not in (0, 1, 2, 3):
+            return None
+        async with self._lock:
+            if round_id != self.round_id or self.current_question.id == FALLBACK_QUESTION.id:
+                return None
+            if self.phase == "scoreboard":
+                return None
+            correct_idx = self.current_question.correct_index
+            return {
+                "type": "question_reveal",
+                "round_id": self.round_id,
+                "question_id": self.current_question.id,
+                "correct_index": correct_idx,
+                "fun_fact": (self.current_question.fun_fact if self.settings.show_fun_fact else ""),
+                "my_choice": choice_index,
+                "correct": choice_index == correct_idx,
+                "points": 0,
+                "time_bonus": 0,
+                "already_answered": False,
+                "unranked": True,
+            }
 
     def _sync_attract_clock(self, now: float, *, force_new_round: bool = False) -> bool:
         cycle_sec = int(self.ATTRACT_CYCLE_SECONDS)
@@ -707,6 +829,7 @@ class GameEngine:
     def build_snapshot(self, now: float | None = None) -> StateSnapshot:
         ts = time.time() if now is None else now
         is_reveal = self.phase == "reveal"
+        expose_public_reveal = is_reveal and not self.settings.hidden_answers
         show_guesses = self.settings.show_player_guesses or self.mode == "custom"
         show_fun_fact = self.settings.show_fun_fact
 
@@ -715,12 +838,16 @@ class GameEngine:
             category=self.current_question.category,
             prompt=self.current_question.prompt,
             choices=self.current_question.choices,
-            correct_index=self.current_question.correct_index if is_reveal else None,
-            fun_fact=(self.current_question.fun_fact if (is_reveal and show_fun_fact) else None),
+            correct_index=self.current_question.correct_index if expose_public_reveal else None,
+            fun_fact=(
+                self.current_question.fun_fact
+                if (expose_public_reveal and show_fun_fact)
+                else None
+            ),
         )
 
         buckets: list[AnswerBucket] = []
-        if is_reveal and show_guesses:
+        if expose_public_reveal and show_guesses:
             for idx in range(4):
                 voters = [
                     p.name
@@ -734,6 +861,11 @@ class GameEngine:
         connected_count = 0
         for p in sorted(self.players.values(), key=lambda x: (-x.score, x.name.casefold())):
             locked = p.answered_round_id == self.round_id
+            prev_rec = (
+                p.answer_history.get(self.current_question.id)
+                if (self.mode == "attract" and not locked)
+                else None
+            )
             if locked:
                 locked_in_count += 1
             if p.connected:
@@ -754,7 +886,18 @@ class GameEngine:
                     streak=p.streak,
                     connected=p.connected,
                     locked_in=locked,
-                    current_answer=(p.current_answer if (is_reveal and show_guesses and locked) else None),
+                    current_answer=(
+                        p.current_answer if (expose_public_reveal and show_guesses and locked) else None
+                    ),
+                    previous_answer=(
+                        PreviousAnswerSummary(
+                            correct=prev_rec.correct,
+                            points=prev_rec.points,
+                            time_bonus=prev_rec.time_bonus,
+                        )
+                        if prev_rec is not None
+                        else None
+                    ),
                 )
             )
 
@@ -820,6 +963,7 @@ class GameEngine:
                 await asyncio.sleep(self.TICK_INTERVAL)
                 now = time.time()
                 event_to_send: tuple[str, dict[str, Any]] | None = None
+                reveals_to_send: list[tuple[str, dict[str, Any]]] = []
 
                 async with self._lock:
                     if self.mode == "attract":
@@ -828,6 +972,7 @@ class GameEngine:
                                 "phase_change",
                                 {"state": self.build_snapshot(now).model_dump()},
                             )
+                            reveals_to_send = self._collect_reveal_messages()
                     else:
                         assert self.custom_config is not None
                         connected_count = sum(1 for p in self.players.values() if p.connected)
@@ -853,6 +998,7 @@ class GameEngine:
                                     "reason": "idle_return",
                                 },
                             )
+                            reveals_to_send = self._collect_reveal_messages()
                         elif now >= self.phase_ends_at:
                             if self.phase == "question":
                                 self._enter_custom_reveal(now)
@@ -864,6 +1010,7 @@ class GameEngine:
                                 "phase_change",
                                 {"state": self.build_snapshot(now).model_dump()},
                             )
+                            reveals_to_send = self._collect_reveal_messages()
 
                     if event_to_send is None and (now - self._last_heartbeat_at) >= self.HEARTBEAT_INTERVAL:
                         self._last_heartbeat_at = now
@@ -876,6 +1023,8 @@ class GameEngine:
                     evt_type, body = event_to_send
                     self._last_heartbeat_at = now
                     await self.manager.broadcast({"type": evt_type, **body})
+                    if reveals_to_send:
+                        await self._send_reveal_messages(reveals_to_send)
             except asyncio.CancelledError:
                 break
             except Exception:
@@ -903,6 +1052,9 @@ class GameEngine:
             if existing is not None:
                 if clean_name:
                     existing.name = clean_name
+                if stats_seed is not None and stats_seed.answer_history:
+                    for qid, rec in stats_seed.answer_history.items():
+                        existing.answer_history.setdefault(qid, rec.model_copy(deep=True))
                 existing.connected = True
                 existing.last_seen = now
                 player = existing
@@ -947,6 +1099,11 @@ class GameEngine:
                     unanswered_offline_count=seed.unanswered_offline_count if seed else 0,
                     time_bonus=seed.time_bonus if seed else 0,
                     streak=seed.streak if seed else 0,
+                    answer_history=(
+                        {qid: rec.model_copy(deep=True) for qid, rec in seed.answer_history.items()}
+                        if seed
+                        else {}
+                    ),
                     connected=True,
                     last_seen=now,
                 )
@@ -996,6 +1153,7 @@ class GameEngine:
                         "state": self.build_snapshot(now).model_dump(),
                     }
                 )
+                reveals_to_send = self._collect_reveal_messages()
             else:
                 events.append(
                     {
@@ -1003,9 +1161,12 @@ class GameEngine:
                         "state": self.build_snapshot(now).model_dump(),
                     }
                 )
+                reveals_to_send = []
 
         for evt in events:
             await self.manager.broadcast(evt)
+        if reveals_to_send:
+            await self._send_reveal_messages(reveals_to_send)
 
     async def leave_player(self, player_id: str) -> None:
         await self.kick_player(player_id, send_kicked_notice=False)
@@ -1016,6 +1177,8 @@ class GameEngine:
 
         now = time.time()
         early_reveal_triggered = False
+        personal_reveal: dict[str, Any] | None = None
+        reveals_to_send: list[tuple[str, dict[str, Any]]] = []
 
         async with self._lock:
             player = self.players.get(player_id)
@@ -1023,7 +1186,18 @@ class GameEngine:
                 return {"ok": False, "error": "Player session not found. Please join again."}
             if self.phase != "question":
                 return {"ok": False, "error": "Answers are closed for this phase."}
+            if self.mode == "attract" and self.current_question.id in player.answer_history and player.answered_round_id != self.round_id:
+                return {
+                    "ok": False,
+                    "code": "already_answered",
+                    "error": "You already answered this question previously.",
+                }
             if player.answered_round_id == self.round_id:
+                if player.scored_round_id == self.round_id:
+                    return {
+                        "ok": False,
+                        "error": "Answer already revealed and locked in for this question.",
+                    }
                 if not self.settings.allow_answer_changes:
                     return {"ok": False, "error": "Answer already locked in for this question."}
                 if player.current_answer == choice_index:
@@ -1062,6 +1236,10 @@ class GameEngine:
             player.connected = True
             self._last_activity_at = now
 
+            if self.settings.hidden_answers:
+                self._score_player_for_round(player)
+                personal_reveal = self._build_player_reveal_payload(player)
+
             answer_snapshot = self.build_snapshot(now).model_dump()
 
             if (
@@ -1073,6 +1251,7 @@ class GameEngine:
                 self._enter_custom_reveal(now)
                 early_reveal_triggered = True
                 reveal_snapshot = self.build_snapshot(now).model_dump()
+                reveals_to_send = self._collect_reveal_messages()
             else:
                 reveal_snapshot = None
 
@@ -1084,6 +1263,8 @@ class GameEngine:
                 "state": answer_snapshot,
             }
         )
+        if personal_reveal is not None:
+            await self.manager.send_to_player(player_id, personal_reveal)
         if early_reveal_triggered and reveal_snapshot is not None:
             await self.manager.broadcast(
                 {
@@ -1092,11 +1273,14 @@ class GameEngine:
                     "state": reveal_snapshot,
                 }
             )
+            if reveals_to_send:
+                await self._send_reveal_messages(reveals_to_send)
         return {
             "ok": True,
             "choice_index": choice_index,
             "changed": changed_answer,
             "early_reveal": early_reveal_triggered,
+            "revealed": personal_reveal is not None,
         }
 
     async def start_custom_game(self, config: CustomGameConfig) -> dict[str, Any]:
@@ -1146,6 +1330,7 @@ class GameEngine:
                 player.streak = 0
                 player.current_answer = None
                 player.answered_round_id = None
+                player.scored_round_id = None
                 player.answered_at = None
 
             snapshot = self.build_snapshot(now).model_dump()
@@ -1195,10 +1380,13 @@ class GameEngine:
                     self._sync_attract_clock(now, force_new_round=True)
 
             snapshot = self.build_snapshot(now)
+            reveals_to_send = self._collect_reveal_messages()
 
         await self.manager.broadcast(
             {"type": "phase_change", "reason": "admin_skip", "state": snapshot.model_dump()}
         )
+        if reveals_to_send:
+            await self._send_reveal_messages(reveals_to_send)
         return snapshot
 
     async def force_attract_mode(self) -> StateSnapshot:
@@ -1207,14 +1395,18 @@ class GameEngine:
             self._empty_since = None
             self._sync_attract_clock(now, force_new_round=True)
             snapshot = self.build_snapshot(now)
+            reveals_to_send = self._collect_reveal_messages()
         await self.manager.broadcast(
             {"type": "phase_change", "reason": "admin_attract", "state": snapshot.model_dump()}
         )
+        if reveals_to_send:
+            await self._send_reveal_messages(reveals_to_send)
         return snapshot
 
     async def kick_player(self, player_id: str, *, send_kicked_notice: bool = True) -> bool:
         now = time.time()
         early_reveal = False
+        reveals_to_send: list[tuple[str, dict[str, Any]]] = []
         async with self._lock:
             removed = self.players.pop(player_id, None)
             if removed is None:
@@ -1228,6 +1420,7 @@ class GameEngine:
             ):
                 self._enter_custom_reveal(now)
                 early_reveal = True
+                reveals_to_send = self._collect_reveal_messages()
             snapshot = self.build_snapshot(now).model_dump()
 
         if send_kicked_notice:
@@ -1240,6 +1433,8 @@ class GameEngine:
                 "state": snapshot,
             }
         )
+        if reveals_to_send:
+            await self._send_reveal_messages(reveals_to_send)
         return True
 
     async def clear_players(self) -> StateSnapshot:

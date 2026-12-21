@@ -1211,6 +1211,16 @@ body[data-view="admin"] {
   color: var(--accent);
 }
 
+.sidebar-player-row.prev-correct {
+  border-color: rgba(34, 197, 94, 0.55);
+  background: rgba(34, 197, 94, 0.1);
+}
+
+.sidebar-player-row.prev-wrong {
+  border-color: rgba(239, 68, 68, 0.5);
+  background: rgba(239, 68, 68, 0.09);
+}
+
 .lock-pill {
   display: inline-flex;
   align-items: center;
@@ -1222,6 +1232,31 @@ body[data-view="admin"] {
   color: #05160b;
   font-size: 0.72rem;
   font-weight: 900;
+}
+
+.prev-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.prev-pill-correct {
+  background: var(--success-soft);
+  border: 1px solid var(--success);
+  color: var(--success);
+}
+
+.prev-pill-wrong {
+  background: var(--danger-soft);
+  border: 1px solid var(--danger);
+  color: var(--danger);
 }
 
 /* Mobile /play v0.2 additions */

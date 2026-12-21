@@ -214,6 +214,27 @@
     return base;
   }
 
+  function normalizeAnswerHistory(raw) {
+    const out = {};
+    if (!raw || typeof raw !== "object") return out;
+    for (const [qid, rec] of Object.entries(raw)) {
+      if (!qid || !rec || typeof rec !== "object") continue;
+      const choiceIdx = Number(rec.choice_index);
+      const correctIdx = Number(rec.correct_index);
+      if (!Number.isInteger(choiceIdx) || choiceIdx < 0 || choiceIdx > 3) continue;
+      if (!Number.isInteger(correctIdx) || correctIdx < 0 || correctIdx > 3) continue;
+      out[qid] = {
+        choice_index: choiceIdx,
+        correct: Boolean(rec.correct),
+        points: Math.max(0, Math.floor(Number(rec.points) || 0)),
+        time_bonus: Math.max(0, Math.floor(Number(rec.time_bonus) || 0)),
+        correct_index: correctIdx,
+        answered_at: Number(rec.answered_at) || 0,
+      };
+    }
+    return out;
+  }
+
   function ensureDailyFresh(profile) {
     const today = todayKey();
     if (profile.dailyDate !== today) {
@@ -252,6 +273,7 @@
               name: p.name,
               lastUsed: Number(p.lastUsed) || 0,
               stats: normalizeStats(p.stats),
+              answerHistory: normalizeAnswerHistory(p.answerHistory),
               dailyScore: Number.isFinite(Number(p.dailyScore)) ? Math.max(0, Math.floor(Number(p.dailyScore))) : 0,
               dailyDate: typeof p.dailyDate === "string" ? p.dailyDate : todayKey(),
               lastDailyScoredRoundId: typeof p.lastDailyScoredRoundId === "string" ? p.lastDailyScoredRoundId : null,
@@ -439,14 +461,25 @@
       .map((p) => {
         const score = p.total_score ?? p.score ?? 0;
         const classes = ["sidebar-player-row"];
-        if (p.locked_in) classes.push("locked");
+        let statusHtml = "";
+        if (p.locked_in) {
+          classes.push("locked");
+          statusHtml = `<span class="lock-pill" title="Answered this round">✓</span>`;
+        } else if (p.previous_answer) {
+          if (p.previous_answer.correct) {
+            classes.push("prev-correct");
+            statusHtml = `<span class="prev-pill prev-pill-correct" title="Previously answered correctly (+${p.previous_answer.points} pts)">Prev ✓ +${p.previous_answer.points}</span>`;
+          } else {
+            classes.push("prev-wrong");
+            statusHtml = `<span class="prev-pill prev-pill-wrong" title="Previously answered incorrectly (0 pts)">Prev ✗ 0</span>`;
+          }
+        }
         if (!p.connected) classes.push("offline");
-        const lockHtml = p.locked_in ? `<span class="lock-pill" title="Locked in">✓</span>` : "";
         return `
         <div class="${classes.join(" ")}">
           <span class="sidebar-player-name">${escapeHtml(p.name)}</span>
           <span class="sidebar-player-meta tabular">
-            ${lockHtml}
+            ${statusHtml}
             <span>${score}</span>
           </span>
         </div>`;
@@ -1423,7 +1456,7 @@
     return { refreshQr, openQrModal };
   }
 
-  function renderUnifiedGameStage(s, { surface, localSelectedChoice, livePlayer }) {
+  function renderUnifiedGameStage(s, { surface, localSelectedChoice, livePlayer, privateReveal = null }) {
     const showQr = s.settings?.show_qr_code !== false;
     const showSidebar = s.settings?.show_player_sidebar !== false;
     const qrDock = $("qr-dock");
@@ -1498,18 +1531,63 @@
     $("question-text").textContent = s.question?.prompt || "";
 
     const isReveal = s.phase === "reveal";
-    const correctIdx = s.question?.correct_index;
+    const hiddenMode = Boolean(s.settings?.hidden_answers);
+    const activeReveal =
+      privateReveal && privateReveal.round_id === s.round_id && typeof privateReveal.correct_index === "number"
+        ? privateReveal
+        : null;
+    const isPublicReveal = isReveal && !hiddenMode && typeof s.question?.correct_index === "number";
+    const shouldRevealChoices = isPublicReveal || Boolean(activeReveal);
+    const correctIdx = activeReveal
+      ? activeReveal.correct_index
+      : isPublicReveal
+        ? s.question.correct_index
+        : null;
     const allowChanges = s.settings?.allow_answer_changes !== false;
     const isPlaying = surface === "play";
     const hasAnswered = isPlaying
-      ? Boolean(livePlayer?.locked_in) || localSelectedChoice !== null
-      : localSelectedChoice !== null;
-    const myAnswer = isPlaying ? (livePlayer?.current_answer ?? localSelectedChoice) : localSelectedChoice;
+      ? Boolean(livePlayer?.locked_in) || localSelectedChoice !== null || Boolean(activeReveal?.already_answered)
+      : localSelectedChoice !== null || Boolean(activeReveal);
+    const myAnswer = activeReveal
+      ? activeReveal.my_choice
+      : isPlaying
+        ? (livePlayer?.current_answer ?? localSelectedChoice)
+        : localSelectedChoice;
+    const lockedByReveal = Boolean(activeReveal);
 
     const banner = $("selection-banner");
     if (banner) {
       banner.className = "locked-banner hidden";
-      if (isReveal && typeof correctIdx === "number") {
+      if (activeReveal && typeof correctIdx === "number") {
+        banner.classList.remove("hidden");
+        const pts = Number(activeReveal.points) || 0;
+        const bonus = Number(activeReveal.time_bonus) || 0;
+        const bonusText = bonus ? ` (+${bonus} speed)` : "";
+        if (activeReveal.correct) {
+          banner.classList.add("correct");
+          if (activeReveal.already_answered) {
+            banner.textContent = `Previously answered — Correct! +${pts} pts${bonusText}`;
+          } else if (activeReveal.unranked) {
+            banner.textContent = `Correct! You picked ${CHOICE_LABELS[myAnswer]} (unranked)`;
+          } else {
+            banner.textContent = `Correct! +${pts} pts${bonusText}`;
+          }
+        } else {
+          banner.classList.add("wrong");
+          if (activeReveal.already_answered) {
+            banner.textContent = `Previously answered — Not quite (0 pts) · answer was ${CHOICE_LABELS[correctIdx]}`;
+          } else if (activeReveal.unranked) {
+            banner.textContent = `Not quite — answer was ${CHOICE_LABELS[correctIdx]} (unranked)`;
+          } else {
+            banner.textContent = `Not quite — answer was ${CHOICE_LABELS[correctIdx]}`;
+          }
+        }
+      } else if (isReveal && hiddenMode) {
+        banner.classList.remove("hidden");
+        banner.textContent = isPlaying
+          ? "Time's up — answer stayed hidden since you didn't pick an option."
+          : "Answer hidden — pick an option to reveal it on this screen!";
+      } else if (isPublicReveal && typeof correctIdx === "number") {
         if (myAnswer !== null || isPlaying) {
           banner.classList.remove("hidden");
           if (myAnswer === null) {
@@ -1551,10 +1629,10 @@
       if (!btn || !textEl) continue;
 
       textEl.textContent = s.question?.choices?.[i] ?? "—";
-      btn.disabled = s.phase !== "question" || (hasAnswered && !allowChanges);
+      btn.disabled = s.phase !== "question" || lockedByReveal || (hasAnswered && !allowChanges);
       btn.classList.remove("selected", "correct", "wrong", "dimmed");
 
-      if (isReveal && typeof correctIdx === "number") {
+      if (shouldRevealChoices && typeof correctIdx === "number") {
         if (i === correctIdx) {
           btn.classList.add("correct");
         } else if (i === myAnswer) {
@@ -1562,7 +1640,7 @@
         } else {
           btn.classList.add("dimmed");
         }
-      } else if (hasAnswered) {
+      } else if (hasAnswered && myAnswer !== null) {
         if (i === myAnswer) {
           btn.classList.add("selected");
         } else {
@@ -1571,7 +1649,7 @@
       }
 
       if (votersEl) {
-        if (isReveal && s.settings?.show_player_guesses !== false) {
+        if (isPublicReveal && s.settings?.show_player_guesses !== false) {
           const voters = breakdownMap.get(i) || [];
           votersEl.innerHTML = voters.map((v) => `<span class="voter-chip">${escapeHtml(v)}</span>`).join("");
         } else {
@@ -1582,9 +1660,10 @@
 
     const ffBanner = $("fun-fact-banner");
     const ffText = $("fun-fact-text");
+    const effectiveFunFact = activeReveal ? activeReveal.fun_fact : isPublicReveal ? s.question?.fun_fact : "";
     if (ffBanner && ffText) {
-      if (isReveal && s.settings?.show_fun_fact !== false && s.question?.fun_fact) {
-        ffText.textContent = s.question.fun_fact;
+      if (shouldRevealChoices && s.settings?.show_fun_fact !== false && effectiveFunFact) {
+        ffText.textContent = effectiveFunFact;
         ffBanner.classList.remove("hidden");
       } else {
         ffBanner.classList.add("hidden");
@@ -1647,6 +1726,7 @@
     let state = null;
     let lastRoundId = null;
     let localSelectedChoice = null;
+    let privateReveal = null;
     const menu = createUnifiedMenu({ view: "display" });
     setupRailAndQrModal(() => state);
 
@@ -1656,20 +1736,46 @@
       if (s.round_id !== lastRoundId) {
         lastRoundId = s.round_id;
         localSelectedChoice = null;
+        privateReveal = null;
       }
       menu.setState(s);
       renderUnifiedGameStage(s, {
         surface: "display",
         localSelectedChoice,
         livePlayer: null,
+        privateReveal,
       });
     }
+
+    const socket = new TriviaSocket({
+      role: "display",
+      onStatus(online) {
+        setConnDot(online, online ? "Live · Clock Synced" : "Reconnecting...");
+      },
+      onMessage(msg) {
+        if (msg.type === "question_reveal") {
+          if (!state || msg.round_id === state.round_id) {
+            privateReveal = msg;
+            if (state) renderState(state);
+          }
+        }
+        if (msg.state) renderState(msg.state);
+      },
+    });
 
     document.querySelectorAll(".display-choice").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (!state || state.phase !== "question") return;
+        const hiddenMode = Boolean(state.settings?.hidden_answers);
         const allowChanges = state.settings?.allow_answer_changes !== false;
         const idx = parseInt(btn.dataset.choice, 10);
+        if (hiddenMode) {
+          if (privateReveal && privateReveal.round_id === state.round_id) return;
+          localSelectedChoice = idx;
+          socket.send({ type: "local_reveal", round_id: state.round_id, choice_index: idx });
+          renderState(state);
+          return;
+        }
         if (localSelectedChoice !== null) {
           if (!allowChanges) return;
           localSelectedChoice = localSelectedChoice === idx ? null : idx;
@@ -1678,16 +1784,6 @@
         }
         renderState(state);
       });
-    });
-
-    const socket = new TriviaSocket({
-      role: "display",
-      onStatus(online) {
-        setConnDot(online, online ? "Live · Clock Synced" : "Reconnecting...");
-      },
-      onMessage(msg) {
-        if (msg.state) renderState(msg.state);
-      },
     });
 
     function loop() {
@@ -1713,6 +1809,7 @@
     let pendingAction = new URLSearchParams(window.location.search).get("action");
     let lastRoundId = null;
     let localSelectedChoice = null;
+    let privateReveal = null;
     let socketReady = false;
     let socket = null;
 
@@ -1727,19 +1824,26 @@
       return profiles.find((p) => p.id === activeId) || null;
     }
 
-    function upsertProfile(id, name, statsObj = null) {
+    function upsertProfile(id, name, statsObj = null, answerHistoryObj = null) {
       let prof = profiles.find((p) => p.id === id);
       if (prof) {
         prof.name = name;
         prof.lastUsed = Date.now();
         ensureDailyFresh(prof);
         if (statsObj) prof.stats = normalizeStats(statsObj);
+        if (answerHistoryObj) {
+          prof.answerHistory = {
+            ...(prof.answerHistory || {}),
+            ...normalizeAnswerHistory(answerHistoryObj),
+          };
+        }
       } else {
         prof = {
           id,
           name,
           lastUsed: Date.now(),
           stats: normalizeStats(statsObj),
+          answerHistory: normalizeAnswerHistory(answerHistoryObj),
           dailyScore: 0,
           dailyDate: todayKey(),
           lastDailyScoredRoundId: null,
@@ -1759,6 +1863,7 @@
     function showJoinScreen() {
       mode = "landing";
       localSelectedChoice = null;
+      privateReveal = null;
       updateSurfaceChrome();
       if (state) renderPlayState(state);
     }
@@ -1814,7 +1919,15 @@
     function performJoinProfile(profile, customCfg = null) {
       pendingCustomConfig = customCfg;
       const payload = profile
-        ? { type: "join", player_id: profile.id, name: profile.name, stats: profile.stats }
+        ? {
+            type: "join",
+            player_id: profile.id,
+            name: profile.name,
+            stats: {
+              ...profile.stats,
+              answer_history: profile.answerHistory || {},
+            },
+          }
         : { type: "join", player_id: null, name: "" };
       if (!socket || !socket.send(payload)) {
         showToast("Still connecting to server, please try again.", "error");
@@ -1933,6 +2046,7 @@
           }
           mode = "spectating";
           localSelectedChoice = null;
+          privateReveal = null;
           if (state) renderPlayState(state);
           showToast("Spectating — answers are just for fun!", "info");
         },
@@ -1976,6 +2090,9 @@
       if (s.round_id !== lastRoundId) {
         lastRoundId = s.round_id;
         localSelectedChoice = null;
+        if (privateReveal && privateReveal.round_id !== s.round_id) {
+          privateReveal = null;
+        }
       }
 
       const me = syncMyPlayerFromState(s);
@@ -2009,6 +2126,7 @@
         surface: mode === "playing" ? "play" : mode === "spectating" ? "spectate" : "landing",
         localSelectedChoice,
         livePlayer: me,
+        privateReveal,
       });
     }
 
@@ -2025,7 +2143,10 @@
               type: "join",
               player_id: playerId,
               name: playerName,
-              stats: prof?.stats || emptyStats(),
+              stats: {
+                ...(prof?.stats || emptyStats()),
+                answer_history: prof?.answerHistory || {},
+              },
             });
           } else if (pendingAction) {
             runPendingAction();
@@ -2038,22 +2159,66 @@
           playerName = msg.player.name;
           socket.playerId = playerId;
           mode = "playing";
-          upsertProfile(playerId, playerName, {
-            total_score: msg.player.total_score ?? msg.player.score ?? 0,
-            correct_count: msg.player.correct_count ?? 0,
-            answered_count: msg.player.answered_count ?? 0,
-            unanswered_count: msg.player.unanswered_count ?? 0,
-            unanswered_offline_count: msg.player.unanswered_offline_count ?? 0,
-            time_bonus: msg.player.time_bonus ?? 0,
-            streak: msg.player.streak ?? 0,
-          });
+          upsertProfile(
+            playerId,
+            playerName,
+            {
+              total_score: msg.player.total_score ?? msg.player.score ?? 0,
+              correct_count: msg.player.correct_count ?? 0,
+              answered_count: msg.player.answered_count ?? 0,
+              unanswered_count: msg.player.unanswered_count ?? 0,
+              unanswered_offline_count: msg.player.unanswered_offline_count ?? 0,
+              time_bonus: msg.player.time_bonus ?? 0,
+              streak: msg.player.streak ?? 0,
+            },
+            msg.player.answer_history || null
+          );
           localSelectedChoice = null;
+          privateReveal = null;
           showToast(`Joined as ${playerName}`, "success");
           if (pendingCustomConfig) {
             const cfg = pendingCustomConfig;
             pendingCustomConfig = null;
             socket.send({ type: "start_custom_game", config: cfg });
           }
+        } else if (msg.type === "question_reveal") {
+          if (!state || msg.round_id === state.round_id) {
+            privateReveal = msg;
+            if (typeof msg.my_choice === "number") {
+              localSelectedChoice = msg.my_choice;
+            }
+          }
+          if (
+            mode === "playing" &&
+            !msg.unranked &&
+            state?.mode === "attract" &&
+            msg.question_id &&
+            typeof msg.my_choice === "number"
+          ) {
+            const prof = getActiveProfile();
+            if (prof) {
+              prof.answerHistory = prof.answerHistory || {};
+              prof.answerHistory[msg.question_id] = {
+                choice_index: msg.my_choice,
+                correct: Boolean(msg.correct),
+                points: Math.max(0, Math.floor(Number(msg.points) || 0)),
+                time_bonus: Math.max(0, Math.floor(Number(msg.time_bonus) || 0)),
+                correct_index: msg.correct_index,
+                answered_at: Date.now() / 1000,
+              };
+              if (
+                !msg.already_answered &&
+                msg.points > 0 &&
+                prof.lastDailyScoredRoundId !== msg.round_id
+              ) {
+                ensureDailyFresh(prof);
+                prof.dailyScore += msg.points;
+                prof.lastDailyScoredRoundId = msg.round_id;
+              }
+              saveProfiles(profiles, activeId);
+            }
+          }
+          if (state) renderPlayState(state);
         } else if (msg.type === "answer_ack") {
           localSelectedChoice = msg.choice_index;
           if (state) renderPlayState(state);
@@ -2130,6 +2295,7 @@
     $("spectate-btn").addEventListener("click", () => {
       mode = "spectating";
       localSelectedChoice = null;
+      privateReveal = null;
       if (state) renderPlayState(state);
       showToast("Spectating — answers are just for fun!", "info");
     });
@@ -2143,8 +2309,27 @@
     document.querySelectorAll(".display-choice").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (mode === "landing" || !state || state.phase !== "question") return;
+        const hiddenMode = Boolean(state.settings?.hidden_answers);
         const allowChanges = state.settings?.allow_answer_changes !== false;
         const choiceIdx = parseInt(btn.dataset.choice, 10);
+        const lockedByPrev = Boolean(
+          privateReveal && privateReveal.round_id === state.round_id && privateReveal.already_answered
+        );
+        if (lockedByPrev) return;
+        if (hiddenMode && privateReveal && privateReveal.round_id === state.round_id) return;
+
+        if (mode === "spectating" && hiddenMode) {
+          localSelectedChoice = choiceIdx;
+          socket.send({ type: "local_reveal", round_id: state.round_id, choice_index: choiceIdx });
+          renderPlayState(state);
+          return;
+        }
+        if (mode === "playing" && hiddenMode) {
+          localSelectedChoice = choiceIdx;
+          socket.send({ type: "submit_answer", choice_index: choiceIdx });
+          renderPlayState(state);
+          return;
+        }
         if (localSelectedChoice !== null && !allowChanges) return;
         if (localSelectedChoice === choiceIdx) {
           localSelectedChoice = null;
@@ -2222,13 +2407,18 @@
             const bonus = p.time_bonus ?? 0;
             const missOn = p.unanswered_count ?? 0;
             const missOff = p.unanswered_offline_count ?? 0;
+            const prevLabel = p.previous_answer
+              ? p.previous_answer.correct
+                ? ` · prev ✓ +${p.previous_answer.points}`
+                : ` · prev ✗ 0`
+              : "";
             return `
           <div class="player-item">
             <div style="min-width: 0;">
               <strong>${escapeHtml(p.name)}</strong>
               <span style="color: var(--text-muted); font-size: 0.82rem; display: block;">
                 ${total} pts · ${correct}/${answered} right · +${bonus} spd · miss ${missOn}/${missOff}
-                ${p.locked_in ? " · locked" : ""}${p.connected ? "" : " · offline"}
+                ${p.locked_in ? " · locked" : prevLabel}${p.connected ? "" : " · offline"}
               </span>
             </div>
             <button type="button" class="btn btn-sm btn-danger" data-kick="${escapeHtml(p.id)}">Kick</button>
@@ -2369,6 +2559,7 @@
       $("setting-show-qr").checked = settings.show_qr_code !== false;
       $("setting-show-player-sidebar").checked = settings.show_player_sidebar !== false;
       $("setting-allow-answer-changes").checked = settings.allow_answer_changes !== false;
+      $("setting-hidden-answers").checked = Boolean(settings.hidden_answers);
     }
 
     async function loadAdminData() {
@@ -2474,6 +2665,7 @@
         show_qr_code: $("setting-show-qr").checked,
         show_player_sidebar: $("setting-show-player-sidebar").checked,
         allow_answer_changes: $("setting-allow-answer-changes").checked,
+        hidden_answers: $("setting-hidden-answers").checked,
         disabled_categories: liveState?.settings?.disabled_categories || [],
       };
       try {
