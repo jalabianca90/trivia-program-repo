@@ -4,6 +4,13 @@ All notable changes to the **Persistent Trivia Program** are recorded here in re
 
 ---
 
+## [v0.4.4] — 2026-12-20
+### Changed
+- **Full-Screen Mobile Players `<aside>` (`/` & `/play`):** Converted `.players-modal-card` to a semantic `<aside role="dialog" aria-modal="true">` that fills the full mobile viewport (`100vw × 100dvh`, matching the mobile Menu modal) with equal-height (`flex: 1 1 0`) QR code and Active Players sections plus background scroll lock (`body.players-modal-open`).
+- Bumped asset query strings to `?v=0.4.4`.
+
+---
+
 ## [v0.4.3] — 2026-12-20
 ### Changed
 - **Mobile `Players` Button Placement (`/` & `/play`):** Placed `#open-players-mobile-btn` (`Players`) right next to `☰ Menu` in the top-left `.header-top-controls` group on mobile/tablet (`<= 1024px`), while hiding the desktop chevron `#toggle-rail-btn` on mobile. Desktop layout remains unchanged (`☰ Menu` on the left, chevron rail toggle right of countdown).

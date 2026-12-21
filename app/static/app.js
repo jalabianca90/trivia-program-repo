@@ -1197,6 +1197,12 @@
       }
       refreshQr();
       $("play-qr-modal")?.classList.remove("hidden");
+      document.body.classList.add("players-modal-open");
+    }
+
+    function closeQrModal() {
+      $("play-qr-modal")?.classList.add("hidden");
+      document.body.classList.remove("players-modal-open");
     }
 
     const toggleBtn = $("toggle-rail-btn");
@@ -1220,9 +1226,9 @@
     const closeQrBtn = $("close-qr-modal-btn");
     const qrModal = $("play-qr-modal");
     if (closeQrBtn && qrModal) {
-      closeQrBtn.addEventListener("click", () => qrModal.classList.add("hidden"));
+      closeQrBtn.addEventListener("click", closeQrModal);
       qrModal.addEventListener("click", (e) => {
-        if (e.target === qrModal) qrModal.classList.add("hidden");
+        if (e.target === qrModal) closeQrModal();
       });
     }
 
@@ -1240,7 +1246,7 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && qrModal && !qrModal.classList.contains("hidden")) {
-        qrModal.classList.add("hidden");
+        closeQrModal();
       }
     });
 
