@@ -77,7 +77,16 @@ This document tracks project milestones, verification status, open architectural
 
 ---
 
-## Backlog & Future Enhancements (v0.3+)
+## Milestone 6: Unified Display/Spectate/Play Layout & Accordion Menu (`v0.4.0`) — **Completed (2026-12-20)**
+- [x] Move `☰ Menu` to the top-left corner of `/`, `/play`, and `/admin`.
+- [x] Single-open menu accordion with button-style open/closed section summaries.
+- [x] Show Join/Entry screen (with name input) instead of silently auto-generating a guest when clicking **Join** without an active profile.
+- [x] Unify Main Display (`/`), Spectator, and Play (`/play`) into one shared interactive layout with distinct visual cues per surface (prominent player name, score, and stats on Play; selectable answers across all views).
+- [x] Equal-height 50/50 right sidebar (QR + Players) collapsible on desktop (`#toggle-rail-btn`) and opening as a modal on mobile.
+
+---
+
+## Backlog & Future Enhancements (v0.4+)
 
 ### 1. Persistent Question & Settings Storage
 Currently `QuestionRepository` persists edits to `data/questions.json`. On Cloud Run, container filesystem writes are ephemeral and reset on new revisions or cold starts.

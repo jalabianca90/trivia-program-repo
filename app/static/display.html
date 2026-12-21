@@ -2,36 +2,47 @@
 <html lang="en" data-theme="midnight">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Persistent Trivia — Live Display</title>
-  <link rel="stylesheet" href="/static/styles.css?v=0.3.1" />
+  <link rel="stylesheet" href="/static/styles.css?v=0.4.0" />
 </head>
-<body data-view="display">
+<body data-view="display" data-surface="display">
   <main class="display-shell">
-    <!-- Main 3-Equal-Column Layout: Main (2 cols) + Right Rail (1 col: QR Top / Players Below) -->
     <section class="display-layout-grid" id="display-layout-grid">
       <div class="display-main">
-        <!-- Header: Clock aligned left, Countdown aligned right -->
+        <!-- Unified Header -->
         <header class="display-header">
-          <div class="clock-group">
-            <div class="wall-clock tabular" id="wall-clock">--:--<span class="wall-clock-ampm" id="wall-clock-ampm"></span></div>
-            <div class="meta-badges">
-              <span class="badge" id="phase-badge">Question</span>
-              <span class="badge" id="category-badge">Loading...</span>
+          <div class="header-left">
+            <button type="button" class="btn btn-sm menu-trigger-btn" id="open-menu-btn" aria-label="Open menu">☰ Menu</button>
+
+            <div class="surface-identity">
+              <div class="wall-clock tabular" id="wall-clock">--:--<span class="wall-clock-ampm" id="wall-clock-ampm"></span></div>
+              <div class="meta-badges">
+                <span class="badge surface-badge" id="surface-badge">TV Display</span>
+                <span class="badge" id="phase-badge">Question</span>
+                <span class="badge" id="category-badge">Loading...</span>
+              </div>
             </div>
           </div>
 
-          <div class="countdown-box" id="countdown-box">
-            <div class="countdown-number tabular" id="countdown-number">90</div>
-            <div class="countdown-label" id="countdown-label">Seconds Left</div>
+          <div class="header-right">
+            <button type="button" class="btn btn-sm rail-toggle-btn" id="toggle-rail-btn" aria-label="Toggle sidebar">
+              <span class="rail-toggle-desktop">Hide Sidebar</span>
+              <span class="rail-toggle-mobile">Players</span>
+            </button>
+            <div class="countdown-box" id="countdown-box">
+              <div class="countdown-number tabular" id="countdown-number">90</div>
+              <div class="countdown-label" id="countdown-label">Seconds Left</div>
+            </div>
           </div>
         </header>
 
-        <!-- Progress bar shrinks toward the right (toward countdown timer) -->
+        <!-- Reversed progress bar shrinks toward countdown timer -->
         <div class="progress-track" aria-label="Time remaining">
           <div class="progress-fill" id="progress-fill"></div>
         </div>
 
+        <!-- Unified Interactive Question & Choices Stage -->
         <div id="question-stage" class="display-stage">
           <article class="question-card">
             <div class="question-eyebrow">
@@ -41,35 +52,37 @@
             <h1 class="question-text" id="question-text">Connecting to trivia server...</h1>
           </article>
 
+          <div id="selection-banner" class="locked-banner hidden"></div>
+
           <div class="choices-grid" id="display-choices">
-            <div class="display-choice choice-0" data-choice="0">
+            <button type="button" class="display-choice choice-0" data-choice="0">
               <div class="display-choice-main">
                 <span class="choice-tag">A ●</span>
                 <span class="display-choice-text" id="choice-text-0">—</span>
               </div>
               <div class="choice-voters" id="choice-voters-0"></div>
-            </div>
-            <div class="display-choice choice-1" data-choice="1">
+            </button>
+            <button type="button" class="display-choice choice-1" data-choice="1">
               <div class="display-choice-main">
                 <span class="choice-tag">B ◆</span>
                 <span class="display-choice-text" id="choice-text-1">—</span>
               </div>
               <div class="choice-voters" id="choice-voters-1"></div>
-            </div>
-            <div class="display-choice choice-2" data-choice="2">
+            </button>
+            <button type="button" class="display-choice choice-2" data-choice="2">
               <div class="display-choice-main">
                 <span class="choice-tag">C ▲</span>
                 <span class="display-choice-text" id="choice-text-2">—</span>
               </div>
               <div class="choice-voters" id="choice-voters-2"></div>
-            </div>
-            <div class="display-choice choice-3" data-choice="3">
+            </button>
+            <button type="button" class="display-choice choice-3" data-choice="3">
               <div class="display-choice-main">
                 <span class="choice-tag">D ■</span>
                 <span class="display-choice-text" id="choice-text-3">—</span>
               </div>
               <div class="choice-voters" id="choice-voters-3"></div>
-            </div>
+            </button>
           </div>
 
           <div class="fun-fact-banner hidden" id="fun-fact-banner">
@@ -84,7 +97,7 @@
         </div>
       </div>
 
-      <!-- Unified Right-Hand Rail: Prominent QR Code on Top, Player List Below -->
+      <!-- Equal-Height Collapsible Right Rail: QR Code (50%) + Active Players (50%) -->
       <aside class="display-rail" id="display-rail" aria-label="Join code and active players">
         <div class="qr-card" id="qr-dock">
           <img id="qr-image" src="/api/qr" alt="Scan to join trivia" />
@@ -103,16 +116,40 @@
       </aside>
     </section>
 
-    <!-- Minimal Bottom Status Bar -->
     <footer class="display-footer">
       <div class="footer-left">
-        <button type="button" class="btn btn-sm" id="open-menu-btn" aria-label="Open menu">☰ Menu</button>
         <span><span class="conn-dot" id="conn-dot"></span><span id="conn-label">Connecting...</span></span>
       </div>
     </footer>
   </main>
 
+  <!-- Mobile Players & QR Modal -->
+  <div class="modal-backdrop hidden" id="play-qr-modal">
+    <div class="modal-card players-modal-card">
+      <div class="menu-modal-header">
+        <h2 style="margin: 0;">Players</h2>
+        <button type="button" class="btn btn-sm" id="close-qr-modal-btn">Close</button>
+      </div>
+      <div class="qr-card players-modal-qr">
+        <img id="play-qr-image" src="/api/qr" alt="Scan to join game" />
+      </div>
+      <div class="player-sidebar players-modal-list-wrap">
+        <div class="player-sidebar-header">
+          <span>Active Players</span>
+          <span class="badge tabular" id="play-modal-player-count">0</span>
+        </div>
+        <div class="sidebar-player-list" id="play-modal-player-list">
+          <div class="sidebar-empty">No players yet</div>
+        </div>
+        <div class="sidebar-tooltip">Scan the QR code above to join on your phone!</div>
+      </div>
+      <button type="button" class="btn btn-sm btn-block" id="copy-join-url-btn" style="margin-top: 4px;">
+        Copy Join Link
+      </button>
+    </div>
+  </div>
+
   <div class="toast hidden" id="toast"></div>
-  <script src="/static/app.js?v=0.3.1"></script>
+  <script src="/static/app.js?v=0.4.0"></script>
 </body>
 </html>

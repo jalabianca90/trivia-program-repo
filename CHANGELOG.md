@@ -4,6 +4,23 @@ All notable changes to the **Persistent Trivia Program** are recorded here in re
 
 ---
 
+## [v0.4.0] — 2026-12-20
+### Added
+- **Unified Display, Spectator & Play Layout (`/` & `/play`):** All three surfaces now share the exact same 3-equal-column layout (`display-shell`, `display-layout-grid`, `display-main`, `display-rail`) with distinct visual cues (`data-surface="display" | "play" | "spectate"`):
+  - **Display (`/`):** Large wall clock + `TV DISPLAY` badge.
+  - **Play (`/play`):** Prominent player name, score pill, live stats strip (`correct/answered right · +speed`), emerald surface highlight, and `PLAYING` badge.
+  - **Spectate (`/play`):** Amber `SPECTATING · Unranked` badge, wall clock, and quick `Join Game` header button.
+- **Selectable Answers on All Views:** Converted answer tiles to interactive `<button class="display-choice">` elements across `/`, Spectate, and Play (local-only unranked feedback on Display/Spectate; live scored submission on Play).
+- **Collapsible Equal-Height Right Sidebar:** Split `.display-rail` into two equal-height (`1fr / 1fr`) cards on desktop with a **`Hide Sidebar` / `Show Sidebar`** toggle (`#toggle-rail-btn`). On mobile (`<= 1024px`), `#toggle-rail-btn` opens the **Players & QR modal** (`Players`).
+
+### Changed
+- **Top-Left `☰ Menu` Button Everywhere:** Placed `#open-menu-btn` in the top-left corner of `/`, `/play`, and `/admin`.
+- **Single-Open Button Accordion Menu:** Only one menu section expands at a time (defaulting to *Player*), with tactile button-style `.drawer-section-summary` headers featuring distinct closed and open states.
+- **Explicit Join Flow (No Silent Auto-Guest):** Clicking **Join** with no active profile now opens the QR Entry / Join Screen (with an inline nickname input and **Join Game** / **Spectate** buttons) instead of silently generating a guest name.
+- Bumped asset query strings to `?v=0.4.0`.
+
+---
+
 ## [v0.3.1] — 2026-12-20
 ### Changed
 - **Left Push-Out Menu Drawer (Desktop):** Anchored the unified menu drawer to the **left** edge (`width: clamp(360px, 28vw, 460px)`), removed the desktop blur/dim backdrop overlay, and pushed/resized `.display-shell`, `.play-shell`, and `.admin-shell` smoothly when `body.menu-open` is active. Moved `☰ Menu` to the left side of the `/` footer.

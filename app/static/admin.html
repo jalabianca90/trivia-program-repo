@@ -4,21 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Trivia Admin — Control Panel</title>
-  <link rel="stylesheet" href="/static/styles.css?v=0.3.1" />
+  <link rel="stylesheet" href="/static/styles.css?v=0.4.0" />
 </head>
 <body data-view="admin">
   <main class="admin-shell">
     <header class="admin-header">
-      <div>
-        <h1 class="admin-title">Trivia Control Panel</h1>
-        <div style="color: var(--text-muted); font-size: 0.92rem; margin-top: 4px;">
-          <span class="conn-dot" id="conn-dot"></span>
-          <span id="admin-live-summary">Connecting...</span>
+      <div class="admin-header-left">
+        <button type="button" class="btn btn-sm menu-trigger-btn" id="open-menu-btn" aria-label="Open menu">☰ Menu</button>
+        <div>
+          <h1 class="admin-title">Trivia Control Panel</h1>
+          <div style="color: var(--text-muted); font-size: 0.92rem; margin-top: 4px;">
+            <span class="conn-dot" id="conn-dot"></span>
+            <span id="admin-live-summary">Connecting...</span>
+          </div>
         </div>
       </div>
       <div class="action-row">
         <button type="button" class="btn btn-sm hidden" id="admin-logout-btn">Lock Panel</button>
-        <button type="button" class="btn btn-sm" id="open-menu-btn" aria-label="Open menu">☰ Menu</button>
       </div>
     </header>
 
@@ -238,6 +240,6 @@
   </div>
 
   <div class="toast hidden" id="toast"></div>
-  <script src="/static/app.js?v=0.3.1"></script>
+  <script src="/static/app.js?v=0.4.0"></script>
 </body>
 </html>

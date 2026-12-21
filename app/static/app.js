@@ -384,8 +384,8 @@
         <div class="menu-drawer-body">
           <!-- ROOT MENU VIEW -->
           <div id="um-view-root" class="drawer-view">
-            <!-- 1. Player Section (Collapsible, open by default) -->
-            <details class="drawer-section" open>
+            <!-- 1. Player Section (Single-open accordion; open by default) -->
+            <details class="drawer-section" name="um-accordion" open>
               <summary class="drawer-section-summary">
                 <span>Player</span>
                 <span class="drawer-section-meta" id="um-player-mode-label"></span>
@@ -424,8 +424,8 @@
               </div>
             </details>
 
-            <!-- 2. Main Game Section (Collapsible, open by default) -->
-            <details class="drawer-section" open>
+            <!-- 2. Main Game Section -->
+            <details class="drawer-section" name="um-accordion">
               <summary class="drawer-section-summary"><span>Main Game</span></summary>
               <div class="drawer-section-content">
                 <div class="drawer-nav-list">
@@ -447,8 +447,8 @@
               </div>
             </details>
 
-            <!-- 3. Custom Lobby Section (Collapsible, open by default) -->
-            <details class="drawer-section" open>
+            <!-- 3. Custom Lobby Section -->
+            <details class="drawer-section" name="um-accordion">
               <summary class="drawer-section-summary"><span>Custom Lobby</span></summary>
               <div class="drawer-section-content">
                 <div class="drawer-nav-list">
@@ -482,8 +482,8 @@
               </div>
             </details>
 
-            <!-- 4. Settings Section (Collapsed by default) -->
-            <details class="drawer-section">
+            <!-- 4. Settings Section -->
+            <details class="drawer-section" name="um-accordion">
               <summary class="drawer-section-summary"><span>Settings</span></summary>
               <div class="drawer-section-content">
                 <div class="drawer-setting-row">
@@ -506,8 +506,8 @@
               </div>
             </details>
 
-            <!-- 5. Views & Admin Section (Collapsed by default) -->
-            <details class="drawer-section">
+            <!-- 5. Views & Admin Section -->
+            <details class="drawer-section" name="um-accordion">
               <summary class="drawer-section-summary"><span>Views &amp; Admin</span></summary>
               <div class="drawer-section-content">
                 <div class="drawer-nav-list">
@@ -671,6 +671,17 @@
     const drawer = $("unified-menu-drawer");
     const setupModal = $("custom-setup-modal");
     const summaryModal = $("custom-summary-modal");
+
+    // Enforce single-open accordion behavior across all browsers
+    const accordionSections = Array.from(drawer.querySelectorAll("details.drawer-section"));
+    accordionSections.forEach((sec) => {
+      sec.addEventListener("toggle", () => {
+        if (!sec.open) return;
+        accordionSections.forEach((other) => {
+          if (other !== sec && other.open) other.open = false;
+        });
+      });
+    });
 
     // Initialize Device Settings controls
     const ds = loadDeviceSettings();
@@ -1143,108 +1154,232 @@
   }
 
   // ==================================================================
-  // Main Display Controller (/)
+  // Shared Unified Stage, Collapsible Rail & Players Modal (/, /play)
   // ==================================================================
 
-  function initDisplay() {
-    let state = null;
-    const menu = createUnifiedMenu({ view: "display" });
+  function setupRailAndQrModal(getState) {
+    let resolvedJoinUrl = `${window.location.origin}/play`;
+    let railCollapsed = false;
 
-    async function loadJoinInfo() {
+    async function refreshQr() {
       try {
         const res = await fetch("/api/join-info");
         if (!res.ok) return;
         const data = await res.json();
-        const urlEl = $("qr-join-url");
-        if (urlEl) urlEl.textContent = data.join_url;
-        const img = $("qr-image");
-        if (img) img.src = `${data.qr_url}?t=${Date.now()}`;
+        resolvedJoinUrl = data.join_url;
+        const stamp = `${data.qr_url}?t=${Date.now()}`;
+        const railImg = $("qr-image");
+        const modalImg = $("play-qr-image");
+        if (railImg) railImg.src = stamp;
+        if (modalImg) modalImg.src = stamp;
       } catch {
         // leave default /api/qr
       }
     }
 
-    function renderState(s) {
-      state = s;
-      applyEffectiveTheme(s.settings?.theme || "midnight");
-      menu.setState(s);
-
-      const phaseBadge = $("phase-badge");
-      const catBadge = $("category-badge");
-      const progressBadge = $("question-progress-badge");
-      const lockedBadge = $("locked-in-badge");
-      const playerStatVal = $("player-count-stat");
-      const playerStatLabel = $("player-count-label");
-
-      const showQr = s.settings?.show_qr_code !== false;
-      const showSidebar = s.settings?.show_player_sidebar !== false;
-      const qrDock = $("qr-dock");
-      const sidebar = $("display-player-sidebar");
-      const rail = $("display-rail");
-      const layoutGrid = $("display-layout-grid");
-
-      if (qrDock) qrDock.classList.toggle("hidden", !showQr);
-      if (sidebar) sidebar.classList.toggle("hidden", !showSidebar);
-      if (rail) rail.classList.toggle("hidden", !showQr && !showSidebar);
-      if (layoutGrid) layoutGrid.classList.toggle("no-rail", !showQr && !showSidebar);
-
-      if (showSidebar) {
-        renderActivePlayerList($("display-player-list"), $("sidebar-player-count"), s.players);
+    function updateRailToggleLabel() {
+      const deskLbl = document.querySelector("#toggle-rail-btn .rail-toggle-desktop");
+      if (deskLbl) {
+        deskLbl.textContent = railCollapsed ? "Show Sidebar" : "Hide Sidebar";
       }
+    }
 
-      const isCustom = s.mode === "custom";
-
-      if (s.phase === "question") {
-        phaseBadge.textContent = "Answer Now";
-        phaseBadge.className = "badge";
-      } else if (s.phase === "reveal") {
-        phaseBadge.textContent = "Answer Reveal";
-        phaseBadge.className = "badge reveal";
-      } else {
-        phaseBadge.textContent = "Scoreboard";
-        phaseBadge.className = "badge custom";
+    function openQrModal() {
+      const s = getState();
+      if (s) {
+        renderActivePlayerList($("play-modal-player-list"), $("play-modal-player-count"), s.players);
       }
+      refreshQr();
+      $("play-qr-modal")?.classList.remove("hidden");
+    }
 
-      catBadge.textContent = s.question?.category || "Trivia";
-      progressBadge.textContent = isCustom
-        ? `Question ${s.question_index} of ${s.total_questions}`
-        : "Synced to Wall Clock";
-
-      if (playerStatVal) playerStatVal.textContent = String(s.connected_player_count ?? 0);
-      if (playerStatLabel) playerStatLabel.textContent = s.connected_player_count === 1 ? "Player In" : "Players In";
-      lockedBadge.textContent = `${s.locked_in_count ?? 0} Locked In`;
-
-      const qStage = $("question-stage");
-      const sbStage = $("scoreboard-stage");
-
-      if (s.phase === "scoreboard") {
-        qStage.classList.add("hidden");
-        sbStage.classList.remove("hidden");
-        renderScoreboardList($("display-scoreboard-list"), s.scoreboard);
-        return;
-      }
-
-      sbStage.classList.add("hidden");
-      qStage.classList.remove("hidden");
-
-      $("question-text").textContent = s.question?.prompt || "";
-
-      const isReveal = s.phase === "reveal";
-      const correctIdx = s.question?.correct_index;
-      const breakdownMap = new Map();
-      (s.answer_breakdown || []).forEach((b) => breakdownMap.set(b.choice_index, b.players || []));
-
-      for (let i = 0; i < 4; i++) {
-        const card = document.querySelector(`.display-choice[data-choice="${i}"]`);
-        const textEl = $(`choice-text-${i}`);
-        const votersEl = $(`choice-voters-${i}`);
-        textEl.textContent = s.question?.choices?.[i] ?? "—";
-
-        card.classList.remove("correct", "dimmed");
-        if (isReveal && typeof correctIdx === "number") {
-          card.classList.add(i === correctIdx ? "correct" : "dimmed");
+    const toggleBtn = $("toggle-rail-btn");
+    if (toggleBtn) {
+      toggleBtn.addEventListener("click", () => {
+        if (window.innerWidth <= 1024) {
+          openQrModal();
+        } else {
+          railCollapsed = !railCollapsed;
+          document.body.classList.toggle("rail-collapsed", railCollapsed);
+          updateRailToggleLabel();
         }
+      });
+    }
 
+    const closeQrBtn = $("close-qr-modal-btn");
+    const qrModal = $("play-qr-modal");
+    if (closeQrBtn && qrModal) {
+      closeQrBtn.addEventListener("click", () => qrModal.classList.add("hidden"));
+      qrModal.addEventListener("click", (e) => {
+        if (e.target === qrModal) qrModal.classList.add("hidden");
+      });
+    }
+
+    const copyBtn = $("copy-join-url-btn");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(resolvedJoinUrl);
+          showToast("Join link copied!", "success");
+        } catch {
+          showToast(resolvedJoinUrl, "info");
+        }
+      });
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && qrModal && !qrModal.classList.contains("hidden")) {
+        qrModal.classList.add("hidden");
+      }
+    });
+
+    updateRailToggleLabel();
+    refreshQr();
+    return { refreshQr, openQrModal };
+  }
+
+  function renderUnifiedGameStage(s, { surface, localSelectedChoice, livePlayer }) {
+    const showQr = s.settings?.show_qr_code !== false;
+    const showSidebar = s.settings?.show_player_sidebar !== false;
+    const qrDock = $("qr-dock");
+    const sidebar = $("display-player-sidebar");
+    const rail = $("display-rail");
+    const layoutGrid = $("display-layout-grid");
+
+    if (qrDock) qrDock.classList.toggle("hidden", !showQr);
+    if (sidebar) sidebar.classList.toggle("hidden", !showSidebar);
+    if (rail) {
+      rail.classList.toggle("hidden", !showQr && !showSidebar);
+      rail.classList.toggle("single-card", showQr !== showSidebar);
+    }
+    if (layoutGrid) layoutGrid.classList.toggle("no-rail", !showQr && !showSidebar);
+
+    const toggleBtn = $("toggle-rail-btn");
+    if (toggleBtn) toggleBtn.classList.toggle("hidden", !showQr && !showSidebar);
+
+    if (showSidebar) {
+      renderActivePlayerList($("display-player-list"), $("sidebar-player-count"), s.players);
+    }
+    renderActivePlayerList($("play-modal-player-list"), $("play-modal-player-count"), s.players);
+
+    const phaseBadge = $("phase-badge");
+    const catBadge = $("category-badge");
+    const progressBadge = $("question-progress-badge");
+    const lockedBadge = $("locked-in-badge");
+    const isCustom = s.mode === "custom";
+
+    if (s.phase === "question") {
+      phaseBadge.textContent = "Answer Now";
+      phaseBadge.className = "badge";
+    } else if (s.phase === "reveal") {
+      phaseBadge.textContent = "Answer Reveal";
+      phaseBadge.className = "badge reveal";
+    } else {
+      phaseBadge.textContent = "Scoreboard";
+      phaseBadge.className = "badge custom";
+    }
+
+    catBadge.textContent = s.question?.category || "Trivia";
+    progressBadge.textContent = isCustom
+      ? `Question ${s.question_index} of ${s.total_questions}`
+      : "Synced to Wall Clock";
+    lockedBadge.textContent = `${s.locked_in_count ?? 0} Locked In`;
+
+    const qStage = $("question-stage");
+    const sbStage = $("scoreboard-stage");
+
+    if (surface === "landing") {
+      qStage.classList.add("hidden");
+      sbStage.classList.add("hidden");
+      return;
+    }
+
+    if (s.phase === "scoreboard") {
+      qStage.classList.add("hidden");
+      sbStage.classList.remove("hidden");
+      renderScoreboardList($("display-scoreboard-list"), s.scoreboard);
+      return;
+    }
+
+    sbStage.classList.add("hidden");
+    qStage.classList.remove("hidden");
+
+    $("question-text").textContent = s.question?.prompt || "";
+
+    const isReveal = s.phase === "reveal";
+    const correctIdx = s.question?.correct_index;
+    const allowChanges = s.settings?.allow_answer_changes !== false;
+    const isPlaying = surface === "play";
+    const hasAnswered = isPlaying
+      ? Boolean(livePlayer?.locked_in) || localSelectedChoice !== null
+      : localSelectedChoice !== null;
+    const myAnswer = isPlaying ? (livePlayer?.current_answer ?? localSelectedChoice) : localSelectedChoice;
+
+    const banner = $("selection-banner");
+    if (banner) {
+      banner.className = "locked-banner hidden";
+      if (isReveal && typeof correctIdx === "number") {
+        if (myAnswer !== null || isPlaying) {
+          banner.classList.remove("hidden");
+          if (myAnswer === null) {
+            banner.textContent = `Time's up! Correct answer: ${CHOICE_LABELS[correctIdx]}`;
+          } else if (myAnswer === correctIdx) {
+            banner.classList.add("correct");
+            if (isPlaying && livePlayer?.last_points_earned) {
+              const bonusText = livePlayer.last_time_bonus ? ` (+${livePlayer.last_time_bonus} speed)` : "";
+              banner.textContent = `Correct! +${livePlayer.last_points_earned} pts${bonusText}`;
+            } else {
+              banner.textContent = `Correct! You picked ${CHOICE_LABELS[myAnswer]}`;
+            }
+          } else {
+            banner.classList.add("wrong");
+            banner.textContent = `Not quite — answer was ${CHOICE_LABELS[correctIdx]}`;
+          }
+        }
+      } else if (hasAnswered && myAnswer !== null) {
+        banner.classList.remove("hidden");
+        if (!isPlaying) {
+          banner.textContent = allowChanges
+            ? `Your guess: ${CHOICE_LABELS[myAnswer]} (unranked — tap to change)`
+            : `Your guess: ${CHOICE_LABELS[myAnswer]} (unranked)`;
+        } else if (allowChanges) {
+          banner.textContent = `Selected: ${CHOICE_LABELS[myAnswer]} — tap another to change (updates time bonus)`;
+        } else {
+          banner.textContent = `Locked in: ${CHOICE_LABELS[myAnswer]} — waiting for reveal...`;
+        }
+      }
+    }
+
+    const breakdownMap = new Map();
+    (s.answer_breakdown || []).forEach((b) => breakdownMap.set(b.choice_index, b.players || []));
+
+    for (let i = 0; i < 4; i++) {
+      const btn = document.querySelector(`.display-choice[data-choice="${i}"]`);
+      const textEl = $(`choice-text-${i}`);
+      const votersEl = $(`choice-voters-${i}`);
+      if (!btn || !textEl) continue;
+
+      textEl.textContent = s.question?.choices?.[i] ?? "—";
+      btn.disabled = s.phase !== "question" || (hasAnswered && !allowChanges);
+      btn.classList.remove("selected", "correct", "wrong", "dimmed");
+
+      if (isReveal && typeof correctIdx === "number") {
+        if (i === correctIdx) {
+          btn.classList.add("correct");
+        } else if (i === myAnswer) {
+          btn.classList.add("wrong");
+        } else {
+          btn.classList.add("dimmed");
+        }
+      } else if (hasAnswered) {
+        if (i === myAnswer) {
+          btn.classList.add("selected");
+        } else {
+          btn.classList.add("dimmed");
+        }
+      }
+
+      if (votersEl) {
         if (isReveal && s.settings?.show_player_guesses !== false) {
           const voters = breakdownMap.get(i) || [];
           votersEl.innerHTML = voters.map((v) => `<span class="voter-chip">${escapeHtml(v)}</span>`).join("");
@@ -1252,9 +1387,11 @@
           votersEl.innerHTML = "";
         }
       }
+    }
 
-      const ffBanner = $("fun-fact-banner");
-      const ffText = $("fun-fact-text");
+    const ffBanner = $("fun-fact-banner");
+    const ffText = $("fun-fact-text");
+    if (ffBanner && ffText) {
       if (isReveal && s.settings?.show_fun_fact !== false && s.question?.fun_fact) {
         ffText.textContent = s.question.fun_fact;
         ffBanner.classList.remove("hidden");
@@ -1262,6 +1399,91 @@
         ffBanner.classList.add("hidden");
       }
     }
+  }
+
+  function tickUnifiedVisuals(socket, getState) {
+    const serverNow = socket.serverNowSeconds();
+    const state = getState();
+    const clockEl = $("wall-clock");
+    const ampmEl = $("wall-clock-ampm");
+    if (clockEl && clockEl.firstChild && ampmEl) {
+      const clockFmt = state?.settings?.clock_format || "12h";
+      const { main, ampm } = formatClockParts(serverNow * 1000, clockFmt);
+      clockEl.firstChild.textContent = main;
+      ampmEl.textContent = ampm;
+    }
+
+    if (state) {
+      const remaining = Math.max(0, state.phase_ends_at - serverNow);
+      const duration = Math.max(1, state.phase_duration || 1);
+      const ratio = Math.min(1, Math.max(0, remaining / duration));
+      const displaySeconds = Math.ceil(remaining);
+
+      const numEl = $("countdown-number");
+      const box = $("countdown-box");
+      const fill = $("progress-fill");
+      const label = $("countdown-label");
+
+      if (numEl) numEl.textContent = String(displaySeconds);
+      if (box) {
+        box.classList.toggle("reveal", state.phase === "reveal");
+        box.classList.toggle("urgent", state.phase === "question" && remaining <= 10);
+      }
+      if (fill) {
+        fill.classList.toggle("reveal", state.phase === "reveal");
+        fill.classList.toggle("urgent", state.phase === "question" && remaining <= 10);
+        fill.style.transform = `scaleX(${ratio})`;
+      }
+      if (label) {
+        if (state.phase === "reveal") {
+          label.textContent = "Next Question";
+        } else if (state.phase === "scoreboard") {
+          label.textContent = "Attract Mode";
+          const sub = $("scoreboard-subtitle");
+          if (sub) sub.textContent = `Returning to clock-synced Attract Mode in ${displaySeconds}s`;
+        } else {
+          label.textContent = "Seconds Left";
+        }
+      }
+    }
+  }
+
+  // ==================================================================
+  // Main Display Controller (/)
+  // ==================================================================
+
+  function initDisplay() {
+    let state = null;
+    let lastRoundId = null;
+    let localSelectedChoice = null;
+    const menu = createUnifiedMenu({ view: "display" });
+    setupRailAndQrModal(() => state);
+
+    function renderState(s) {
+      state = s;
+      applyEffectiveTheme(s.settings?.theme || "midnight");
+      if (s.round_id !== lastRoundId) {
+        lastRoundId = s.round_id;
+        localSelectedChoice = null;
+      }
+      menu.setState(s);
+      renderUnifiedGameStage(s, {
+        surface: "display",
+        localSelectedChoice,
+        livePlayer: null,
+      });
+    }
+
+    document.querySelectorAll(".display-choice").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (!state || state.phase !== "question") return;
+        const allowChanges = state.settings?.allow_answer_changes !== false;
+        const idx = parseInt(btn.dataset.choice, 10);
+        if (localSelectedChoice !== null && (!allowChanges || localSelectedChoice === idx)) return;
+        localSelectedChoice = idx;
+        renderState(state);
+      });
+    });
 
     const socket = new TriviaSocket({
       role: "display",
@@ -1273,51 +1495,17 @@
       },
     });
 
-    function tickVisuals() {
-      const serverNow = socket.serverNowSeconds();
-      const clockFmt = state?.settings?.clock_format || "12h";
-      const { main, ampm } = formatClockParts(serverNow * 1000, clockFmt);
-      $("wall-clock").firstChild.textContent = main;
-      $("wall-clock-ampm").textContent = ampm;
-
-      if (state) {
-        const remaining = Math.max(0, state.phase_ends_at - serverNow);
-        const duration = Math.max(1, state.phase_duration || 1);
-        const ratio = Math.min(1, Math.max(0, remaining / duration));
-        const displaySeconds = Math.ceil(remaining);
-
-        $("countdown-number").textContent = String(displaySeconds);
-        const box = $("countdown-box");
-        const fill = $("progress-fill");
-        const label = $("countdown-label");
-
-        box.classList.toggle("reveal", state.phase === "reveal");
-        box.classList.toggle("urgent", state.phase === "question" && remaining <= 10);
-        fill.classList.toggle("reveal", state.phase === "reveal");
-        fill.classList.toggle("urgent", state.phase === "question" && remaining <= 10);
-        fill.style.transform = `scaleX(${ratio})`;
-
-        if (state.phase === "reveal") {
-          label.textContent = "Next Question";
-        } else if (state.phase === "scoreboard") {
-          label.textContent = "Attract Mode";
-          const sub = $("scoreboard-subtitle");
-          if (sub) sub.textContent = `Returning to clock-synced Attract Mode in ${displaySeconds}s`;
-        } else {
-          label.textContent = "Seconds Left";
-        }
-      }
-
-      requestAnimationFrame(tickVisuals);
+    function loop() {
+      tickUnifiedVisuals(socket, () => state);
+      requestAnimationFrame(loop);
     }
 
-    loadJoinInfo();
     socket.connect();
-    requestAnimationFrame(tickVisuals);
+    requestAnimationFrame(loop);
   }
 
   // ==================================================================
-  // Mobile Player Controller (/play)
+  // Unified Player / Spectator Controller (/play)
   // ==================================================================
 
   function initPlay() {
@@ -1330,12 +1518,14 @@
     let pendingAction = new URLSearchParams(window.location.search).get("action");
     let lastRoundId = null;
     let localSelectedChoice = null;
-    let resolvedJoinUrl = `${window.location.origin}/play`;
     let socketReady = false;
+    let socket = null;
 
     if (pendingAction) {
       history.replaceState({}, "", "/play");
     }
+
+    setupRailAndQrModal(() => state);
 
     function getActiveProfile() {
       if (!activeId) return null;
@@ -1371,23 +1561,60 @@
       return (s?.players || []).find((p) => p.id === playerId) || null;
     }
 
-    function updateJoinProfilePreview() {
-      const prof = getActiveProfile();
-      const lbl = $("join-active-profile-label");
-      if (lbl) lbl.textContent = prof ? prof.name : "New Guest";
-      const brand = $("play-brand-name");
-      if (brand) {
-        if (mode === "spectating") {
-          brand.textContent = "Spectator";
-        } else if (mode === "playing" && playerName) {
-          brand.textContent = playerName;
-        } else {
-          brand.textContent = prof ? prof.name : "Guest";
-        }
-      }
+    function showJoinScreen() {
+      mode = "landing";
+      localSelectedChoice = null;
+      updateSurfaceChrome();
+      if (state) renderPlayState(state);
     }
 
-    let socket = null;
+    function updateSurfaceChrome() {
+      const prof = getActiveProfile();
+      const me = syncMyPlayerFromState(state);
+      const surface = mode === "playing" ? "play" : "spectate";
+      document.body.setAttribute("data-surface", surface);
+
+      const identityStrip = $("play-identity-strip");
+      const clockEl = $("wall-clock");
+      const surfaceBadge = $("surface-badge");
+      const quickJoinBtn = $("spectate-quick-join-btn");
+
+      if (mode === "playing") {
+        identityStrip.classList.remove("hidden");
+        clockEl.classList.add("hidden");
+        surfaceBadge.textContent = "Playing";
+        quickJoinBtn.classList.add("hidden");
+        $("play-brand-name").textContent = me?.name || playerName || prof?.name || "Player";
+        const score = me ? (me.total_score ?? me.score ?? 0) : (prof?.stats?.total_score ?? 0);
+        const correct = me ? (me.correct_count ?? 0) : (prof?.stats?.correct_count ?? 0);
+        const answered = me ? (me.answered_count ?? 0) : (prof?.stats?.answered_count ?? 0);
+        const bonus = me ? (me.time_bonus ?? 0) : (prof?.stats?.time_bonus ?? 0);
+        $("play-score-badge").textContent = `${score} pts`;
+        $("play-header-stats").textContent = `${correct}/${answered} right · +${bonus} spd`;
+      } else if (mode === "spectating") {
+        identityStrip.classList.add("hidden");
+        clockEl.classList.remove("hidden");
+        surfaceBadge.textContent = "Spectating · Unranked";
+        quickJoinBtn.classList.remove("hidden");
+      } else {
+        identityStrip.classList.add("hidden");
+        clockEl.classList.remove("hidden");
+        surfaceBadge.textContent = "Join Trivia";
+        quickJoinBtn.classList.add("hidden");
+      }
+
+      // Join screen controls: show existing profile pill OR new-name input prominently
+      const existingWrap = $("join-existing-profile");
+      const newNameWrap = $("join-new-name-wrap");
+      if (prof) {
+        existingWrap.classList.remove("hidden");
+        $("join-active-profile-label").textContent = prof.name;
+        newNameWrap.classList.add("hidden");
+      } else {
+        existingWrap.classList.add("hidden");
+        newNameWrap.classList.remove("hidden");
+      }
+    }
 
     function performJoinProfile(profile, customCfg = null) {
       pendingCustomConfig = customCfg;
@@ -1397,6 +1624,17 @@
       if (!socket || !socket.send(payload)) {
         showToast("Still connecting to server, please try again.", "error");
       }
+    }
+
+    function handleJoinRequest(customCfg = null) {
+      const prof = getActiveProfile();
+      if (!prof) {
+        // Never silently auto-generate a guest on Join — let them choose a name or hit Join Game
+        pendingCustomConfig = customCfg;
+        showJoinScreen();
+        return;
+      }
+      performJoinProfile(prof, customCfg);
     }
 
     const menu = createUnifiedMenu({
@@ -1418,7 +1656,7 @@
           ensureDailyFresh(target);
           activeId = target.id;
           saveProfiles(profiles, activeId);
-          updateJoinProfilePreview();
+          updateSurfaceChrome();
           if (mode === "playing") {
             performJoinProfile(target, null);
           } else {
@@ -1435,7 +1673,7 @@
           } else {
             const newId = `p-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
             upsertProfile(newId, rawName, emptyStats());
-            updateJoinProfilePreview();
+            updateSurfaceChrome();
             showToast(`Created profile ${rawName}`, "success");
           }
         },
@@ -1448,16 +1686,23 @@
             activeId = fallback ? fallback.id : null;
             saveProfiles(profiles, activeId);
             if (mode === "playing") {
-              performJoinProfile(fallback, null);
+              if (fallback) {
+                performJoinProfile(fallback, null);
+              } else {
+                socket.send({ type: "leave" });
+                playerId = null;
+                socket.playerId = null;
+                showJoinScreen();
+              }
             }
           } else {
             saveProfiles(profiles, activeId);
           }
-          updateJoinProfilePreview();
+          updateSurfaceChrome();
           showToast("Profile deleted.", "info");
         },
         onJoin() {
-          performJoinProfile(getActiveProfile(), null);
+          handleJoinRequest(null);
         },
         onSpectate() {
           if (mode === "playing") {
@@ -1474,18 +1719,15 @@
           if (mode === "playing") {
             socket.send({ type: "leave" });
           }
-          mode = "landing";
           playerId = null;
           socket.playerId = null;
-          localSelectedChoice = null;
-          updateJoinProfilePreview();
-          if (state) renderPlayState(state);
+          showJoinScreen();
         },
         onStartCustomGame(cfg) {
           if (mode === "playing") {
             socket.send({ type: "start_custom_game", config: cfg });
           } else {
-            performJoinProfile(getActiveProfile(), cfg);
+            handleJoinRequest(cfg);
           }
         },
       },
@@ -1496,7 +1738,7 @@
       const action = pendingAction;
       pendingAction = null;
       if (action === "join") {
-        performJoinProfile(getActiveProfile(), null);
+        handleJoinRequest(null);
       } else if (action === "spectate") {
         mode = "spectating";
         localSelectedChoice = null;
@@ -1538,117 +1780,15 @@
         }
       }
 
-      renderActivePlayerList($("play-modal-player-list"), $("play-modal-player-count"), s.players);
-
-      if (mode === "spectating") {
-        $("play-score-badge").textContent = "Spectate";
-      } else if (me) {
-        $("play-score-badge").textContent = `${me.total_score ?? me.score ?? 0} pts`;
-      } else {
-        const prof = getActiveProfile();
-        $("play-score-badge").textContent = prof ? `${prof.stats.total_score} pts` : "0 pts";
-      }
-
-      updateJoinProfilePreview();
+      updateSurfaceChrome();
       menu.setState(s);
 
-      if (mode === "landing") {
-        $("join-screen").classList.remove("hidden");
-        $("controller-screen").classList.add("hidden");
-        return;
-      }
-
-      $("join-screen").classList.add("hidden");
-      $("controller-screen").classList.remove("hidden");
-
-      $("play-category-badge").textContent = s.question?.category || "Trivia";
-
-      const isScoreboard = s.phase === "scoreboard";
-      const isReveal = s.phase === "reveal";
-      const correctIdx = s.question?.correct_index;
-
-      $("play-choices").classList.toggle("hidden", isScoreboard);
-      $("play-scoreboard-card").classList.toggle("hidden", !isScoreboard);
-
-      if (isScoreboard) {
-        $("play-question-text").textContent = "Round Complete!";
-        $("play-locked-banner").classList.add("hidden");
-        $("play-fun-fact-card").classList.add("hidden");
-        renderScoreboardList($("play-scoreboard-list"), s.scoreboard);
-        return;
-      }
-
-      $("play-question-text").textContent = s.question?.prompt || "";
-
-      const allowChanges = s.settings?.allow_answer_changes !== false;
-      const hasAnswered =
-        mode === "playing"
-          ? Boolean(me?.locked_in) || localSelectedChoice !== null
-          : localSelectedChoice !== null;
-      const myAnswer = mode === "playing" ? (me?.current_answer ?? localSelectedChoice) : localSelectedChoice;
-      const banner = $("play-locked-banner");
-
-      banner.className = "locked-banner hidden";
-      if (isReveal && typeof correctIdx === "number") {
-        banner.classList.remove("hidden");
-        if (myAnswer === null) {
-          banner.textContent = `Time's up! Correct answer: ${CHOICE_LABELS[correctIdx]}`;
-        } else if (myAnswer === correctIdx) {
-          banner.classList.add("correct");
-          if (mode === "playing" && me?.last_points_earned) {
-            const bonusText = me.last_time_bonus ? ` (+${me.last_time_bonus} speed)` : "";
-            banner.textContent = `Correct! +${me.last_points_earned} pts${bonusText}`;
-          } else {
-            banner.textContent = `Correct! You picked ${CHOICE_LABELS[myAnswer]}`;
-          }
-        } else {
-          banner.classList.add("wrong");
-          banner.textContent = `Not quite — answer was ${CHOICE_LABELS[correctIdx]}`;
-        }
-      } else if (hasAnswered && myAnswer !== null) {
-        banner.classList.remove("hidden");
-        if (mode === "spectating") {
-          banner.textContent = allowChanges
-            ? `Your guess: ${CHOICE_LABELS[myAnswer]} (unranked — tap to change)`
-            : `Your guess: ${CHOICE_LABELS[myAnswer]} (unranked)`;
-        } else if (allowChanges) {
-          banner.textContent = `Selected: ${CHOICE_LABELS[myAnswer]} — tap another to change (updates time bonus)`;
-        } else {
-          banner.textContent = `Locked in: ${CHOICE_LABELS[myAnswer]} — waiting for reveal...`;
-        }
-      }
-
-      for (let i = 0; i < 4; i++) {
-        const btn = document.querySelector(`.play-choice-btn[data-choice="${i}"]`);
-        const txt = $(`play-choice-text-${i}`);
-        txt.textContent = s.question?.choices?.[i] ?? "—";
-        btn.disabled = s.phase !== "question" || (hasAnswered && !allowChanges);
-        btn.classList.remove("selected", "correct", "wrong", "dimmed");
-
-        if (isReveal && typeof correctIdx === "number") {
-          if (i === correctIdx) {
-            btn.classList.add("correct");
-          } else if (i === myAnswer) {
-            btn.classList.add("wrong");
-          } else {
-            btn.classList.add("dimmed");
-          }
-        } else if (hasAnswered) {
-          if (i === myAnswer) {
-            btn.classList.add("selected");
-          } else {
-            btn.classList.add("dimmed");
-          }
-        }
-      }
-
-      const ffCard = $("play-fun-fact-card");
-      if (isReveal && s.settings?.show_fun_fact !== false && s.question?.fun_fact) {
-        $("play-fun-fact-text").textContent = s.question.fun_fact;
-        ffCard.classList.remove("hidden");
-      } else {
-        ffCard.classList.add("hidden");
-      }
+      $("join-screen").classList.toggle("hidden", mode !== "landing");
+      renderUnifiedGameStage(s, {
+        surface: mode === "playing" ? "play" : mode === "spectating" ? "spectate" : "landing",
+        localSelectedChoice,
+        livePlayer: me,
+      });
     }
 
     socket = new TriviaSocket({
@@ -1656,7 +1796,7 @@
       playerId: activeId,
       onStatus(online) {
         socketReady = online;
-        setConnDot(online);
+        setConnDot(online, online ? "Live · Connected" : "Reconnecting...");
         if (online) {
           if (mode === "playing" && playerId) {
             const prof = getActiveProfile();
@@ -1687,7 +1827,6 @@
             streak: msg.player.streak ?? 0,
           });
           localSelectedChoice = null;
-          updateJoinProfilePreview();
           showToast(`Joined as ${playerName}`, "success");
           if (pendingCustomConfig) {
             const cfg = pendingCustomConfig;
@@ -1698,11 +1837,9 @@
           localSelectedChoice = msg.choice_index;
           if (state) renderPlayState(state);
         } else if (msg.type === "kicked") {
-          mode = "landing";
           playerId = null;
-          localSelectedChoice = null;
           showToast(msg.reason || "Removed from session.", "error");
-          if (state) renderPlayState(state);
+          showJoinScreen();
         } else if (msg.type === "error") {
           showToast(msg.message || "Action failed.", "error");
         }
@@ -1711,58 +1848,39 @@
       },
     });
 
-    async function openQrModal() {
-      $("play-qr-modal").classList.remove("hidden");
-      if (state) {
-        renderActivePlayerList($("play-modal-player-list"), $("play-modal-player-count"), state.players);
-      }
-      try {
-        const res = await fetch("/api/join-info");
-        if (res.ok) {
-          const data = await res.json();
-          resolvedJoinUrl = data.join_url;
-          $("play-qr-image").src = `${data.qr_url}?t=${Date.now()}`;
-        }
-      } catch {
-        // leave default /api/qr
-      }
-    }
-
     // Event bindings
     $("quick-start-btn").addEventListener("click", () => {
-      performJoinProfile(getActiveProfile(), null);
+      const prof = getActiveProfile();
+      if (prof) {
+        performJoinProfile(prof, pendingCustomConfig);
+      } else {
+        const chosenName = ($("join-name-input")?.value || "").trim();
+        if ($("join-name-input")) $("join-name-input").value = "";
+        if (!socket.send({ type: "join", player_id: null, name: chosenName })) {
+          showToast("Still connecting to server, please try again.", "error");
+        }
+      }
     });
+
     $("spectate-btn").addEventListener("click", () => {
       mode = "spectating";
       localSelectedChoice = null;
       if (state) renderPlayState(state);
       showToast("Spectating — answers are just for fun!", "info");
     });
+
+    $("spectate-quick-join-btn").addEventListener("click", () => {
+      handleJoinRequest(null);
+    });
+
     $("join-switch-profile-btn").addEventListener("click", () => menu.open());
 
-    $("open-qr-modal-btn").addEventListener("click", openQrModal);
-    $("close-qr-modal-btn").addEventListener("click", () => $("play-qr-modal").classList.add("hidden"));
-    $("play-qr-modal").addEventListener("click", (e) => {
-      if (e.target === $("play-qr-modal")) $("play-qr-modal").classList.add("hidden");
-    });
-
-    $("copy-join-url-btn").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(resolvedJoinUrl);
-        showToast("Join link copied!", "success");
-      } catch {
-        showToast(resolvedJoinUrl, "info");
-      }
-    });
-
-    document.querySelectorAll(".play-choice-btn").forEach((btn) => {
+    document.querySelectorAll(".display-choice").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (mode === "landing" || !state || state.phase !== "question") return;
         const allowChanges = state.settings?.allow_answer_changes !== false;
         const choiceIdx = parseInt(btn.dataset.choice, 10);
-        if (localSelectedChoice !== null) {
-          if (!allowChanges || localSelectedChoice === choiceIdx) return;
-        }
+        if (localSelectedChoice !== null && (!allowChanges || localSelectedChoice === choiceIdx)) return;
         localSelectedChoice = choiceIdx;
         if (mode === "playing") {
           socket.send({ type: "submit_answer", choice_index: choiceIdx });
@@ -1771,27 +1889,15 @@
       });
     });
 
-    function tickPlayTimer() {
-      if (state) {
-        const remaining = Math.max(0, state.phase_ends_at - socket.serverNowSeconds());
-        const duration = Math.max(1, state.phase_duration || 1);
-        const ratio = Math.min(1, Math.max(0, remaining / duration));
-        const fill = $("play-progress-fill");
-        const timerText = $("play-timer-text");
-        if (timerText) timerText.textContent = `${Math.ceil(remaining)}s`;
-        if (fill) {
-          fill.style.transform = `scaleX(${ratio})`;
-          fill.classList.toggle("reveal", state.phase === "reveal");
-          fill.classList.toggle("urgent", state.phase === "question" && remaining <= 10);
-        }
-      }
-      requestAnimationFrame(tickPlayTimer);
+    function loop() {
+      tickUnifiedVisuals(socket, () => state);
+      requestAnimationFrame(loop);
     }
 
-    updateJoinProfilePreview();
+    updateSurfaceChrome();
     socket.connect();
     if (socketReady && pendingAction) runPendingAction();
-    requestAnimationFrame(tickPlayTimer);
+    requestAnimationFrame(loop);
   }
 
   // ==================================================================

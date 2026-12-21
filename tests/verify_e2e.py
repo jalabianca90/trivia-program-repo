@@ -66,18 +66,18 @@ async def run_all():
     assert status == 200 and json.loads(raw) == {"status": "ok"}, f"Bad health: {status} {raw}"
     print("[PASS] /health returned ok")
 
-    # 2. All three HTML views + v0.3 unified menu markers
+    # 2. All three HTML views + v0.4.0 unified layout markers
     for path, markers in [
-        ("/", ['data-view="display"', 'id="display-rail"', 'id="qr-dock"', 'id="display-player-sidebar"', 'id="open-menu-btn"', '?v=0.3.1']),
-        ("/play", ['data-view="play"', 'id="play-brand-name"', 'id="quick-start-btn"', 'id="spectate-btn"', 'id="open-qr-modal-btn"', 'id="open-menu-btn"', 'id="play-modal-player-list"', '?v=0.3.1']),
-        ("/admin", ['data-view="admin"', 'id="setting-show-player-sidebar"', 'id="setting-allow-answer-changes"', 'id="open-menu-btn"', '?v=0.3.1']),
+        ("/", ['data-view="display"', 'data-surface="display"', 'id="display-rail"', 'id="qr-dock"', 'id="display-player-sidebar"', 'id="open-menu-btn"', 'id="toggle-rail-btn"', 'id="selection-banner"', '?v=0.4.0']),
+        ("/play", ['data-view="play"', 'id="play-brand-name"', 'id="play-header-stats"', 'id="join-name-input"', 'id="quick-start-btn"', 'id="spectate-btn"', 'id="open-menu-btn"', 'id="toggle-rail-btn"', 'id="display-rail"', 'id="play-modal-player-list"', '?v=0.4.0']),
+        ("/admin", ['data-view="admin"', 'id="setting-show-player-sidebar"', 'id="setting-allow-answer-changes"', 'id="open-menu-btn"', '?v=0.4.0']),
     ]:
         status, _, raw = http_req(path)
         text = raw.decode("utf-8")
         assert status == 200, f"Bad status for {path}: {status}"
         for marker in markers:
             assert marker in text, f"Missing marker {marker} on {path}"
-    print("[PASS] /, /play, /admin views and v0.3.0 unified menu markers served")
+    print("[PASS] /, /play, /admin views and v0.4.0 unified layout markers served")
 
     # 3. QR code PNG & SVG + join-info
     status, _, png = http_req("/api/qr")

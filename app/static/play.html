@@ -4,104 +4,181 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Play Trivia</title>
-  <link rel="stylesheet" href="/static/styles.css?v=0.3.1" />
+  <link rel="stylesheet" href="/static/styles.css?v=0.4.0" />
 </head>
-<body data-view="play">
-  <main class="play-shell">
-    <header class="play-topbar">
-      <div class="play-brand-group">
-        <div class="play-brand" id="play-brand-name">Guest</div>
-        <span class="badge tabular" id="play-score-badge">0 pts</span>
-      </div>
-      <div class="play-topbar-actions">
-        <button type="button" class="btn btn-sm" id="open-qr-modal-btn" title="Players and join QR code">Players</button>
-        <button type="button" class="btn btn-sm" id="open-menu-btn" aria-label="Open game menu">☰ Menu</button>
-        <span class="conn-dot" id="conn-dot" style="margin-right: 0;"></span>
-      </div>
-    </header>
+<body data-view="play" data-surface="spectate">
+  <main class="display-shell">
+    <section class="display-layout-grid" id="display-layout-grid">
+      <div class="display-main">
+        <!-- Unified Header (shared layout across Display, Spectate & Play) -->
+        <header class="display-header">
+          <div class="header-left">
+            <button type="button" class="btn btn-sm menu-trigger-btn" id="open-menu-btn" aria-label="Open menu">☰ Menu</button>
 
-    <!-- Streamlined Join Screen -->
-    <section id="join-screen" class="card join-card">
-      <div class="join-profile-pill">
-        <div>
-          <div class="field-label" style="margin-bottom: 2px;">Active Profile</div>
-          <strong id="join-active-profile-label" style="font-size: 1.15rem;">New Guest</strong>
+            <div class="surface-identity">
+              <!-- Shown prominently in Play mode -->
+              <div class="play-identity-strip hidden" id="play-identity-strip">
+                <span class="play-identity-name" id="play-brand-name">Guest</span>
+                <span class="badge tabular play-identity-score" id="play-score-badge">0 pts</span>
+                <span class="play-identity-stats tabular" id="play-header-stats">0/0 right</span>
+              </div>
+
+              <!-- Shown in Spectate & Landing modes -->
+              <div class="wall-clock tabular" id="wall-clock">--:--<span class="wall-clock-ampm" id="wall-clock-ampm"></span></div>
+
+              <div class="meta-badges">
+                <span class="badge surface-badge" id="surface-badge">Spectating · Unranked</span>
+                <button type="button" class="btn btn-sm btn-primary hidden" id="spectate-quick-join-btn">Join Game</button>
+                <span class="badge" id="phase-badge">Question</span>
+                <span class="badge" id="category-badge">Loading...</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="header-right">
+            <button type="button" class="btn btn-sm rail-toggle-btn" id="toggle-rail-btn" aria-label="Toggle sidebar">
+              <span class="rail-toggle-desktop">Hide Sidebar</span>
+              <span class="rail-toggle-mobile">Players</span>
+            </button>
+            <div class="countdown-box" id="countdown-box">
+              <div class="countdown-number tabular" id="countdown-number">90</div>
+              <div class="countdown-label" id="countdown-label">Seconds Left</div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Reversed progress bar shrinks toward countdown timer -->
+        <div class="progress-track" aria-label="Time remaining">
+          <div class="progress-fill" id="progress-fill"></div>
         </div>
-        <button type="button" class="btn btn-sm" id="join-switch-profile-btn">Switch / Edit</button>
+
+        <!-- QR Entry / Join Screen (shown when no profile joined yet or after Leave) -->
+        <section id="join-screen" class="card join-card">
+          <div class="join-profile-pill hidden" id="join-existing-profile">
+            <div>
+              <div class="field-label" style="margin-bottom: 2px;">Active Profile</div>
+              <strong id="join-active-profile-label" style="font-size: 1.15rem;">Guest</strong>
+            </div>
+            <button type="button" class="btn btn-sm" id="join-switch-profile-btn">Switch / Edit</button>
+          </div>
+
+          <div id="join-new-name-wrap">
+            <label class="field-label" for="join-name-input">Choose a Player Name (optional)</label>
+            <input
+              id="join-name-input"
+              class="input"
+              type="text"
+              maxlength="24"
+              placeholder="Enter a name, or leave blank for a random guest"
+              autocomplete="nickname"
+            />
+          </div>
+
+          <p class="join-hint">
+            Jump straight into the live game to track your score, or spectate and tap answers just for fun.
+          </p>
+
+          <div class="join-actions">
+            <button type="button" class="btn btn-primary btn-block" id="quick-start-btn">
+              Join Game
+            </button>
+            <button type="button" class="btn btn-block" id="spectate-btn">
+              Spectate
+            </button>
+          </div>
+        </section>
+
+        <!-- Unified Interactive Question & Choices Stage -->
+        <div id="question-stage" class="display-stage hidden">
+          <article class="question-card">
+            <div class="question-eyebrow">
+              <span class="badge" id="question-progress-badge">Synced to Wall Clock</span>
+              <span class="badge" id="locked-in-badge">0 Locked In</span>
+            </div>
+            <h1 class="question-text" id="question-text">Connecting to trivia server...</h1>
+          </article>
+
+          <div id="selection-banner" class="locked-banner hidden"></div>
+
+          <div class="choices-grid" id="display-choices">
+            <button type="button" class="display-choice choice-0" data-choice="0">
+              <div class="display-choice-main">
+                <span class="choice-tag">A ●</span>
+                <span class="display-choice-text" id="choice-text-0">—</span>
+              </div>
+              <div class="choice-voters" id="choice-voters-0"></div>
+            </button>
+            <button type="button" class="display-choice choice-1" data-choice="1">
+              <div class="display-choice-main">
+                <span class="choice-tag">B ◆</span>
+                <span class="display-choice-text" id="choice-text-1">—</span>
+              </div>
+              <div class="choice-voters" id="choice-voters-1"></div>
+            </button>
+            <button type="button" class="display-choice choice-2" data-choice="2">
+              <div class="display-choice-main">
+                <span class="choice-tag">C ▲</span>
+                <span class="display-choice-text" id="choice-text-2">—</span>
+              </div>
+              <div class="choice-voters" id="choice-voters-2"></div>
+            </button>
+            <button type="button" class="display-choice choice-3" data-choice="3">
+              <div class="display-choice-main">
+                <span class="choice-tag">D ■</span>
+                <span class="display-choice-text" id="choice-text-3">—</span>
+              </div>
+              <div class="choice-voters" id="choice-voters-3"></div>
+            </button>
+          </div>
+
+          <div class="fun-fact-banner hidden" id="fun-fact-banner">
+            <strong>Fun Fact:</strong><span id="fun-fact-text"></span>
+          </div>
+        </div>
+
+        <div id="scoreboard-stage" class="scoreboard-panel hidden">
+          <h1 class="scoreboard-title">Final Scoreboard</h1>
+          <p class="scoreboard-subtitle" id="scoreboard-subtitle">Returning to Attract Mode shortly...</p>
+          <div class="scoreboard-list" id="display-scoreboard-list"></div>
+        </div>
       </div>
 
-      <p class="join-hint">
-        Jump straight into the live game on screen, or watch and tap answers just for fun.
-      </p>
+      <!-- Equal-Height Collapsible Right Rail: QR Code (50%) + Active Players (50%) -->
+      <aside class="display-rail" id="display-rail" aria-label="Join code and active players">
+        <div class="qr-card" id="qr-dock">
+          <img id="qr-image" src="/api/qr" alt="Scan to join trivia" />
+        </div>
 
-      <div class="join-actions">
-        <button type="button" class="btn btn-primary btn-block" id="quick-start-btn">
-          Quick Start
-        </button>
-        <button type="button" class="btn btn-block" id="spectate-btn">
-          Spectate
-        </button>
-      </div>
+        <div class="player-sidebar" id="display-player-sidebar">
+          <div class="player-sidebar-header">
+            <span>Players</span>
+            <span class="badge tabular" id="sidebar-player-count">0</span>
+          </div>
+          <div class="sidebar-player-list" id="display-player-list">
+            <div class="sidebar-empty">No players yet</div>
+          </div>
+          <div class="sidebar-tooltip">Scan the QR code above to join on your phone!</div>
+        </div>
+      </aside>
     </section>
 
-    <!-- Active Controller Screen (Player or Spectator) -->
-    <section id="controller-screen" class="hidden controller-stack">
-      <div class="card">
-        <div class="play-status-bar">
-          <span class="badge" id="play-category-badge">—</span>
-          <span class="tabular" id="play-timer-text" style="font-weight: 900; font-size: 1.1rem; color: var(--text);">90s</span>
-        </div>
-        <div class="progress-track" style="height: 8px; margin-top: 10px;">
-          <div class="progress-fill" id="play-progress-fill"></div>
-        </div>
-        <h2 class="play-question-text" id="play-question-text">Waiting for question...</h2>
+    <footer class="display-footer">
+      <div class="footer-left">
+        <span><span class="conn-dot" id="conn-dot"></span><span id="conn-label">Connecting...</span></span>
       </div>
-
-      <div id="play-locked-banner" class="locked-banner hidden"></div>
-
-      <div class="play-choices" id="play-choices">
-        <button type="button" class="play-choice-btn choice-0" data-choice="0">
-          <span class="choice-tag">A ●</span>
-          <span class="play-choice-text" id="play-choice-text-0">—</span>
-        </button>
-        <button type="button" class="play-choice-btn choice-1" data-choice="1">
-          <span class="choice-tag">B ◆</span>
-          <span class="play-choice-text" id="play-choice-text-1">—</span>
-        </button>
-        <button type="button" class="play-choice-btn choice-2" data-choice="2">
-          <span class="choice-tag">C ▲</span>
-          <span class="play-choice-text" id="play-choice-text-2">—</span>
-        </button>
-        <button type="button" class="play-choice-btn choice-3" data-choice="3">
-          <span class="choice-tag">D ■</span>
-          <span class="play-choice-text" id="play-choice-text-3">—</span>
-        </button>
-      </div>
-
-      <div class="card hidden" id="play-fun-fact-card" style="border-color: var(--accent); background: var(--accent-soft);">
-        <strong style="color: var(--accent);">Fun Fact:</strong>
-        <span id="play-fun-fact-text"></span>
-      </div>
-
-      <div class="card hidden" id="play-scoreboard-card">
-        <h3 style="margin: 0 0 10px;">Final Standings</h3>
-        <div class="scoreboard-list" id="play-scoreboard-list"></div>
-      </div>
-    </section>
+    </footer>
   </main>
 
-  <!-- Players & QR Code Modal (matches main display right-rail layout) -->
+  <!-- Mobile Players & QR Modal -->
   <div class="modal-backdrop hidden" id="play-qr-modal">
     <div class="modal-card players-modal-card">
       <div class="menu-modal-header">
         <h2 style="margin: 0;">Players</h2>
         <button type="button" class="btn btn-sm" id="close-qr-modal-btn">Close</button>
       </div>
-
       <div class="qr-card players-modal-qr">
         <img id="play-qr-image" src="/api/qr" alt="Scan to join game" />
       </div>
-
       <div class="player-sidebar players-modal-list-wrap">
         <div class="player-sidebar-header">
           <span>Active Players</span>
@@ -112,14 +189,13 @@
         </div>
         <div class="sidebar-tooltip">Scan the QR code above to join on your phone!</div>
       </div>
-
-      <button type="button" class="btn btn-sm btn-block" id="copy-join-url-btn" style="margin-top: 12px;">
+      <button type="button" class="btn btn-sm btn-block" id="copy-join-url-btn" style="margin-top: 4px;">
         Copy Join Link
       </button>
     </div>
   </div>
 
   <div class="toast hidden" id="toast"></div>
-  <script src="/static/app.js?v=0.3.1"></script>
+  <script src="/static/app.js?v=0.4.0"></script>
 </body>
 </html>
