@@ -481,6 +481,14 @@
         <div class="menu-drawer-body">
           <!-- ROOT MENU VIEW -->
           <div id="um-view-root" class="drawer-view">
+            <a class="menu-nav-row menu-home-row ${view === "home" ? "is-active" : ""}" href="/home">
+              <span class="menu-nav-main">
+                <span>Trivia Night Home</span>
+                <span class="menu-nav-sub">Timer-free hub, profile &amp; how it works</span>
+              </span>
+              ${view === "home" ? '<span class="menu-badge-active">Active</span>' : '<span class="menu-chevron">›</span>'}
+            </a>
+
             <!-- 1. Player Section (Single-open accordion; open by default) -->
             <details class="drawer-section" name="um-accordion" open>
               <summary class="drawer-section-summary">
@@ -905,6 +913,7 @@
             target.lastUsed = Date.now();
             saveProfiles(loaded.profiles, target.id);
             showToast(`Active profile set to ${target.name}`, "success");
+            if (callbacks.onProfileChange) callbacks.onProfileChange();
           }
           render();
         });
@@ -934,6 +943,7 @@
             const nextId = loaded.activeId === id ? (remaining[0]?.id || null) : loaded.activeId;
             saveProfiles(remaining, nextId);
             showToast("Profile deleted.", "info");
+            if (callbacks.onProfileChange) callbacks.onProfileChange();
           }
           render();
         });
@@ -1087,6 +1097,13 @@
       document.body.classList.add("menu-open");
     }
 
+    function openSubmenu(submenuName) {
+      render();
+      setSubmenu(submenuName || "root");
+      drawer.classList.remove("hidden");
+      document.body.classList.add("menu-open");
+    }
+
     function close() {
       drawer.classList.add("hidden");
       document.body.classList.remove("menu-open");
@@ -1166,6 +1183,7 @@
         });
         saveProfiles(loaded.profiles, newId);
         showToast(`Created profile ${newName}`, "success");
+        if (callbacks.onProfileChange) callbacks.onProfileChange();
       }
       render();
     }
@@ -1192,6 +1210,7 @@
           saveProfiles(loaded.profiles, existingPlayer.id);
         }
         showToast(`Selected ${existingPlayer.name}`, "success");
+        if (callbacks.onProfileChange) callbacks.onProfileChange();
       }
       render();
     }
@@ -1285,6 +1304,7 @@
 
     return {
       open,
+      openSubmenu,
       close,
       openCustomSetup,
       setState(s) {
@@ -2546,10 +2566,107 @@
     bootstrapAuth();
   }
 
+  // ==================================================================
+  // HOME / LOBBY HUB VIEW (/home) — Calm, Timer-Free Profile & Guide
+  // ==================================================================
+
+  function initHome() {
+    let state = null;
+
+    function renderHomeProfile() {
+      const loaded = loadProfiles();
+      const active = loaded.profiles.find((p) => p.id === loaded.activeId) || null;
+      const stats = active?.stats || emptyStats();
+      const rolling = stats.total_score || 0;
+      const daily = active ? (ensureDailyFresh(active), active.dailyScore || 0) : 0;
+      const accuracy =
+        stats.answered_count > 0 ? `${Math.round((stats.correct_count / stats.answered_count) * 100)}%` : "—";
+
+      $("home-player-name").textContent = active?.name || "Guest";
+      const countBadge = $("home-profiles-badge");
+      if (loaded.profiles.length === 0) {
+        countBadge.textContent = "No saved profile yet";
+      } else if (loaded.profiles.length === 1) {
+        countBadge.textContent = "1 saved profile";
+      } else {
+        countBadge.textContent = `${loaded.profiles.length} saved profiles`;
+      }
+
+      $("home-stat-rolling").textContent = `${rolling} pts`;
+      $("home-stat-daily").textContent = `${daily} pts`;
+      $("home-stat-accuracy").textContent = accuracy;
+      $("home-stat-record").textContent = `${stats.correct_count} / ${stats.answered_count}`;
+      $("home-stat-bonus").textContent = `+${stats.time_bonus} pts`;
+    }
+
+    function renderHomeState(nextState) {
+      state = nextState;
+      if (state.settings?.theme) {
+        applyEffectiveTheme(state.settings.theme);
+      }
+      unifiedMenu.setState(state);
+
+      const onlinePlayers = (state.players || []).filter((p) => p.connected).length;
+      const playerLabel =
+        onlinePlayers === 0
+          ? "Lobby open"
+          : onlinePlayers === 1
+            ? "1 player online"
+            : `${onlinePlayers} players online`;
+
+      const modeLabel = state.mode === "custom" ? "Custom Match Live" : "Main Game Active";
+      $("home-live-status-text").textContent = `${modeLabel} · ${playerLabel}`;
+
+      const joinCta = $("home-join-cta");
+      if (joinCta) {
+        joinCta.textContent = state.mode === "custom" ? "Join Custom Game" : "Join Live Game";
+      }
+
+      const cats = (state.categories || []).filter((c) => c.enabled_count > 0);
+      const totalQuestions = cats.reduce((sum, c) => sum + (c.enabled_count || 0), 0);
+      if (totalQuestions > 0 && cats.length > 0) {
+        $("home-bank-summary").textContent =
+          `${totalQuestions} active questions across ${cats.length} ${cats.length === 1 ? "category" : "categories"}`;
+      }
+    }
+
+    const unifiedMenu = createUnifiedMenu({
+      view: "home",
+      callbacks: {
+        onProfileChange: renderHomeProfile,
+      },
+    });
+
+    $("home-open-stats-btn").addEventListener("click", () => {
+      unifiedMenu.openSubmenu("stats");
+    });
+    $("home-open-profiles-btn").addEventListener("click", () => {
+      unifiedMenu.openSubmenu("profiles");
+    });
+
+    renderHomeProfile();
+
+    const socket = new TriviaSocket({
+      role: "home",
+      onStatus(online) {
+        setConnDot(online);
+        if (!online && !state) {
+          $("home-live-status-text").textContent = "Reconnecting to lobby...";
+        }
+      },
+      onMessage(msg) {
+        if (msg.state) renderHomeState(msg.state);
+      },
+    });
+
+    socket.connect();
+  }
+
   // Boot view controller
   applyEffectiveTheme("midnight");
   const view = document.body.getAttribute("data-view");
   if (view === "display") initDisplay();
+  else if (view === "home") initHome();
   else if (view === "play") initPlay();
   else if (view === "admin") initAdmin();
 })();

@@ -71,7 +71,7 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 async def add_cache_revalidation_headers(request: Request, call_next):
     response = await call_next(request)
     path = request.url.path
-    if path.startswith("/static/") or path in ("/", "/play", "/admin"):
+    if path.startswith("/static/") or path in ("/", "/home", "/play", "/admin"):
         response.headers.setdefault("Cache-Control", "no-cache")
     return response
 
@@ -115,6 +115,11 @@ def resolve_join_url(request: Request) -> str:
 @app.get("/", include_in_schema=False)
 async def display_page() -> FileResponse:
     return FileResponse(STATIC_DIR / "display.html")
+
+
+@app.get("/home", include_in_schema=False)
+async def home_page() -> FileResponse:
+    return FileResponse(STATIC_DIR / "home.html")
 
 
 @app.get("/play", include_in_schema=False)

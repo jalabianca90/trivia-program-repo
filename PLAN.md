@@ -77,16 +77,25 @@ This document tracks project milestones, verification status, open architectural
 
 ---
 
-## Milestone 6: Unified Display/Spectate/Play Layout & Accordion Menu (`v0.4.0`) — **Completed (2026-12-20)**
+## Milestone 6: Unified Display/Spectate/Play Layout & Accordion Menu (`v0.4.0`–`v0.4.5`) — **Completed (2026-12-20)**
 - [x] Move `☰ Menu` to the top-left corner of `/`, `/play`, and `/admin`.
 - [x] Single-open menu accordion with button-style open/closed section summaries.
 - [x] Show Join/Entry screen (with name input) instead of silently auto-generating a guest when clicking **Join** without an active profile.
 - [x] Unify Main Display (`/`), Spectator, and Play (`/play`) into one shared interactive layout with distinct visual cues per surface (prominent player name, score, and stats on Play; selectable answers across all views).
-- [x] Equal-height 50/50 right sidebar (QR + Players) collapsible on desktop (`#toggle-rail-btn`) and opening as a modal on mobile.
+- [x] Equal-height 50/50 right sidebar (QR + Players) collapsible on desktop (`#toggle-rail-btn`) and opening as a full-screen `<aside>` modal on mobile (triggered from header `Players` button).
+- [x] Allow unselecting an answer when `allow_answer_changes` is enabled, remove question eyebrow clutter, and enforce exact/similar player name conflict safeguards.
 
 ---
 
-## Backlog & Future Enhancements (v0.4+)
+## Milestone 7: Calm Home / Profile & Stats Hub (`v0.5.0`) — **Completed (2026-12-21)**
+- [x] Add `/home` (`app/static/home.html`) with **Trivia Night** hero title, soothing ambient CSS orb animation (pausing cleanly under Reduced Motion), and zero countdown pressure.
+- [x] Show live on-device profile & stats snapshot (Rolling Score, Daily Score, Accuracy, Correct/Answered, Time Bonus) with direct buttons into the **Full Stats** and **Manage Profiles** drawer submenus.
+- [x] Include 4 "How Trivia Night Works" tidbit cards explaining clock sync, speed scoring, custom lobbies/summaries, and QR joining/spectating.
+- [x] Wire one-tap **Trivia Night Home** entry into the top of the left slide-out Menu drawer on every page, with desktop push-out support and `Cache-Control: no-cache` headers.
+
+---
+
+## Backlog & Future Enhancements (v0.5+)
 
 ### 1. Persistent Question & Settings Storage
 Currently `QuestionRepository` persists edits to `data/questions.json`. On Cloud Run, container filesystem writes are ephemeral and reset on new revisions or cold starts.

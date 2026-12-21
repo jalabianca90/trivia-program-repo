@@ -66,18 +66,23 @@ async def run_all():
     assert status == 200 and json.loads(raw) == {"status": "ok"}, f"Bad health: {status} {raw}"
     print("[PASS] /health returned ok")
 
-    # 2. All three HTML views + v0.4.0 unified layout markers
+    # 2. All four HTML views + v0.5.0 Home & unified layout markers
     for path, markers in [
-        ("/", ['data-view="display"', 'data-surface="display"', 'id="display-rail"', 'id="qr-dock"', 'id="display-player-sidebar"', 'id="open-menu-btn"', 'id="open-players-mobile-btn"', 'id="toggle-rail-btn"', 'id="selection-banner"', '?v=0.4.5']),
-        ("/play", ['data-view="play"', 'id="play-brand-name"', 'id="play-header-stats"', 'id="join-name-input"', 'id="quick-start-btn"', 'id="spectate-btn"', 'id="open-menu-btn"', 'id="open-players-mobile-btn"', 'id="toggle-rail-btn"', 'id="display-rail"', 'id="play-modal-player-list"', '?v=0.4.5']),
-        ("/admin", ['data-view="admin"', 'id="setting-show-player-sidebar"', 'id="setting-allow-answer-changes"', 'id="open-menu-btn"', '?v=0.4.5']),
+        ("/", ['data-view="display"', 'data-surface="display"', 'id="display-rail"', 'id="qr-dock"', 'id="display-player-sidebar"', 'id="open-menu-btn"', 'id="open-players-mobile-btn"', 'id="toggle-rail-btn"', 'id="selection-banner"', '?v=0.5.0']),
+        ("/home", ['data-view="home"', 'data-surface="home"', 'Trivia Night', 'home-ambient-bg', 'id="open-menu-btn"', 'id="home-player-name"', 'id="home-open-stats-btn"', 'id="home-open-profiles-btn"', 'id="home-live-pill"', 'home-tidbits-grid', '?v=0.5.0']),
+        ("/play", ['data-view="play"', 'id="play-brand-name"', 'id="play-header-stats"', 'id="join-name-input"', 'id="quick-start-btn"', 'id="spectate-btn"', 'id="open-menu-btn"', 'id="open-players-mobile-btn"', 'id="toggle-rail-btn"', 'id="display-rail"', 'id="play-modal-player-list"', '?v=0.5.0']),
+        ("/admin", ['data-view="admin"', 'id="setting-show-player-sidebar"', 'id="setting-allow-answer-changes"', 'id="open-menu-btn"', '?v=0.5.0']),
     ]:
-        status, _, raw = http_req(path)
+        status, headers, raw = http_req(path)
         text = raw.decode("utf-8")
         assert status == 200, f"Bad status for {path}: {status}"
+        cache_ctrl = headers.get("cache-control") or headers.get("Cache-Control") or ""
+        assert "no-cache" in cache_ctrl.lower(), f"Missing no-cache header on {path}: {headers}"
         for marker in markers:
             assert marker in text, f"Missing marker {marker} on {path}"
-    print("[PASS] /, /play, /admin views and v0.4.0 unified layout markers served")
+        if path == "/home":
+            assert 'id="countdown-number"' not in text, "/home must not include a countdown timer!"
+    print("[PASS] /, /home, /play, /admin views, cache headers, and v0.5.0 markers verified")
 
     # 3. QR code PNG & SVG + join-info
     status, _, png = http_req("/api/qr")

@@ -4,6 +4,19 @@ All notable changes to the **Persistent Trivia Program** are recorded here in re
 
 ---
 
+## [v0.5.0] — 2026-12-21
+### Added
+- **Calm Home / Profile & Stats Hub (`/home`, `app/static/home.html`):**
+  - Added a timer-free **Trivia Night** landing & breathing-room screen (`/home`) so players can step away from the countdown clock while exploring the side menu, reviewing their profile stats, or learning how the app works.
+  - **Soothing Ambient Animation:** Added pure-CSS slow-drifting aurora/orb backdrop (`.home-ambient-bg`) that automatically pauses when **Reduced Motion** (`[data-reduced-motion="true"]` or `prefers-reduced-motion: reduce`) is enabled.
+  - **Active Profile & Stats Snapshot:** Displays the current on-device player name, saved profile count, Rolling Score, Daily Score, Accuracy %, Correct / Answered, and Time Bonus, with quick buttons to jump straight into the **Full Stats** and **Manage Profiles** drawer submenus (synced live on profile changes).
+  - **How Trivia Night Works Tidbits:** Added a 4-card overview explaining the continuous 90s/30s Main Game clock sync, simple speed scoring (`10 pts + 5/3/1/0` bonus + changeable/unselectable answers), Custom Lobbies & Previous Game Summaries, and QR joining / Spectating.
+  - **Calm Live Lobby Status:** Shows active game mode and online player count via WebSocket without displaying any countdown timer, plus direct CTAs for **Join Live Game** (or **Join Custom Game**), **Spectate**, **Create Custom Game**, and **TV Display**.
+- **Top-Level Home Navigation in Unified Menu (`app/static/app.js`):** Added a one-tap **Trivia Night Home** entry at the top of the left slide-out Menu drawer on all pages, desktop push-out support for `.home-shell`, and `Cache-Control: no-cache` revalidation for `/home` in `app/main.py`.
+- Bumped asset query strings to `?v=0.5.0` across `/`, `/home`, `/play`, and `/admin` and expanded `tests/verify_e2e.py` to verify `/home` (markers, `no-cache` header, and absence of countdown timer).
+
+---
+
 ## [v0.4.5] — 2026-12-20
 ### Added
 - **Player Name Conflict Safeguard (`app/state.py`, `app/main.py`, `app/static/app.js`):**

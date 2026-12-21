@@ -8,6 +8,7 @@ Built with **Python (FastAPI)**, **WebSockets**, and **vanilla HTML/CSS/JS** (no
 
 ## Features
 
+- **Calm Home / Lobby Hub (`/home`):** Timer-free **Trivia Night** hub with a soothing ambient backdrop (respecting Reduced Motion), active on-device profile & stats snapshot, quick links into Full Stats & Manage Profiles, live non-pressured lobby status, and an overview of how the app works.
 - **Clock-Synced Attract Mode (`/`):** Strictly locked to server epoch time (`120s` cycle) with a 90s question phase, 30s reveal phase, first-class ambient wall clock (`HH:MM`), shrinking 60fps progress bar, and zero-drift late joining.
 - **Mobile-First Player Controller (`/play`):** Low-friction **Quick Start** (last-used profile or auto-generated guest name), **Spectate** mode, thumb-friendly `A ● / B ◆ / C ▲ / D ■` answer buttons (changeable when enabled by host), **Players** modal (QR code + live player list), and a **Unified Slide-Over Menu Drawer** shared across `/`, `/play`, and `/admin` (Rolling & Daily Score, full stats + accuracy, profile Switch/Add/Delete, Main Game / Custom Lobby navigation, **Previous Custom Game Summary**, device theme/motion settings, and direct links to `/` and `/admin`).
 - **Host Control Panel (`/admin`):** Live session controls (skip question, force Attract Mode, kick/clear players), display settings (12h/24h clock, themes: *Midnight*, *Amber Studio*, *High Contrast*, reveal toggles), category toggles, question CRUD, and bulk JSON/CSV pack import. Protected by optional `ADMIN_PIN`.
@@ -20,6 +21,7 @@ Built with **Python (FastAPI)**, **WebSockets**, and **vanilla HTML/CSS/JS** (no
 | Route | Description |
 | :--- | :--- |
 | `/` | Main TV / Monitor Display (ambient clock + live trivia + QR dock) |
+| `/home` | Calm **Trivia Night** Home Hub (timer-free profile, stats & how-it-works guide) |
 | `/play` | Mobile-First Player Controller (Quick Join + Custom Game) |
 | `/admin` | Host Control Panel (optional `ADMIN_PIN` protection) |
 | `/ws` | Single WebSocket endpoint broadcasting `state_update`, `player_joined`, `answer_submitted`, `phase_change` |
@@ -42,6 +44,7 @@ Built with **Python (FastAPI)**, **WebSockets**, and **vanilla HTML/CSS/JS** (no
    ```
 3. Open the views in your browser:
    - **Main Display:** `http://localhost:8080/`
+   - **Home Hub:** `http://localhost:8080/home`
    - **Player Controller:** `http://localhost:8080/play`
    - **Admin Panel:** `http://localhost:8080/admin`
 4. Stop the container:
@@ -79,6 +82,7 @@ Trivia-Program/
 │   ├── models.py            # Pydantic v2 schemas
 │   └── static/
 │       ├── display.html     # Main TV display (/)
+│       ├── home.html        # Calm Trivia Night home & profile hub (/home)
 │       ├── play.html        # Mobile controller (/play)
 │       ├── admin.html       # Host control panel (/admin)
 │       ├── styles.css       # Dark-mode high-contrast themes & responsive layouts

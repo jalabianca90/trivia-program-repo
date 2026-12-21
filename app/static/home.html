@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Trivia Night — Home &amp; Profile</title>
+  <link rel="stylesheet" href="/static/styles.css?v=0.5.0" />
+</head>
+<body data-view="home" data-surface="home">
+  <!-- Soothing ambient background animation (pauses under Reduced Motion) -->
+  <div class="home-ambient-bg" aria-hidden="true">
+    <div class="home-orb home-orb-1"></div>
+    <div class="home-orb home-orb-2"></div>
+    <div class="home-orb home-orb-3"></div>
+    <div class="home-ambient-grid"></div>
+  </div>
+
+  <main class="home-shell">
+    <header class="home-header">
+      <div class="home-header-left">
+        <button type="button" class="btn btn-sm menu-trigger-btn" id="open-menu-btn" aria-label="Open menu">☰ Menu</button>
+      </div>
+      <div class="home-status-pill" id="home-live-pill" aria-live="polite">
+        <span class="conn-dot" id="conn-dot"></span>
+        <span id="home-live-status-text">Connecting to lobby...</span>
+      </div>
+    </header>
+
+    <!-- Calm Hero Section -->
+    <section class="home-hero">
+      <span class="badge accent home-eyebrow">Timer-Free Hub</span>
+      <h1 class="home-title">Trivia Night</h1>
+      <p class="home-subtitle">
+        Catch your breath away from the countdown clock. Check your stats, switch profiles,
+        explore the menu, or jump into a round whenever you're ready.
+      </p>
+
+      <div class="home-cta-row">
+        <a class="btn btn-primary home-cta-primary" id="home-join-cta" href="/play?action=join">
+          Join Live Game
+        </a>
+        <a class="btn" id="home-spectate-cta" href="/play?action=spectate">
+          Spectate
+        </a>
+        <a class="btn" id="home-custom-cta" href="/play?action=create-custom">
+          Create Custom Game
+        </a>
+        <a class="btn" href="/">
+          TV Display
+        </a>
+      </div>
+    </section>
+
+    <!-- Active Profile & Stats Snapshot -->
+    <section class="card home-profile-card" aria-label="Your profile and stats">
+      <div class="home-profile-header">
+        <div>
+          <div class="home-section-kicker">Your Profile</div>
+          <div class="home-profile-identity">
+            <h2 class="home-profile-name" id="home-player-name">Guest</h2>
+            <span class="badge" id="home-profiles-badge">No saved profile yet</span>
+          </div>
+        </div>
+        <div class="home-profile-actions">
+          <button type="button" class="btn btn-sm" id="home-open-stats-btn">Full Stats</button>
+          <button type="button" class="btn btn-sm btn-primary" id="home-open-profiles-btn">Manage Profiles</button>
+        </div>
+      </div>
+
+      <div class="home-stats-strip">
+        <div class="home-stat-card">
+          <div class="home-stat-value tabular accent" id="home-stat-rolling">0</div>
+          <div class="home-stat-label">Rolling Score</div>
+        </div>
+        <div class="home-stat-card">
+          <div class="home-stat-value tabular" id="home-stat-daily">0</div>
+          <div class="home-stat-label">Daily Score</div>
+        </div>
+        <div class="home-stat-card">
+          <div class="home-stat-value tabular" id="home-stat-accuracy">—</div>
+          <div class="home-stat-label">Accuracy</div>
+        </div>
+        <div class="home-stat-card">
+          <div class="home-stat-value tabular" id="home-stat-record">0 / 0</div>
+          <div class="home-stat-label">Correct / Answered</div>
+        </div>
+        <div class="home-stat-card">
+          <div class="home-stat-value tabular" id="home-stat-bonus">+0</div>
+          <div class="home-stat-label">Time Bonus</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- App Tidbits / How It Works -->
+    <section class="home-tidbits-section" aria-label="How Trivia Night works">
+      <div class="home-section-heading">
+        <div class="home-section-kicker">Getting Your Bearings</div>
+        <h2 class="home-section-title">How Trivia Night Works</h2>
+      </div>
+
+      <div class="home-tidbits-grid">
+        <article class="card home-tidbit-card">
+          <div class="home-tidbit-icon" aria-hidden="true">⏱</div>
+          <h3 class="home-tidbit-title">Always-On Main Game</h3>
+          <p class="home-tidbit-body">
+            The Main Game runs continuously on a shared clock — 90 seconds to answer and 30 seconds
+            for the answer reveal and fun fact. Drop in or step out anytime with zero setup.
+          </p>
+        </article>
+
+        <article class="card home-tidbit-card">
+          <div class="home-tidbit-icon" aria-hidden="true">⚡</div>
+          <h3 class="home-tidbit-title">Simple Speed Scoring</h3>
+          <p class="home-tidbit-body">
+            Every right answer earns <strong>10 points</strong>, plus a speed bonus of
+            <strong>+5 / +3 / +1 / +0</strong> based on which quarter of the timer you lock in.
+            When answer changes are enabled, tap again to switch or unselect.
+          </p>
+        </article>
+
+        <article class="card home-tidbit-card">
+          <div class="home-tidbit-icon" aria-hidden="true">🎯</div>
+          <h3 class="home-tidbit-title">Custom Lobbies &amp; Recaps</h3>
+          <p class="home-tidbit-body">
+            Spin up a Custom Game from the menu with your own timers, question count, topics,
+            and Early Reveal. When the match wraps up, Main Game resumes automatically and you
+            can revisit the Previous Game Summary anytime.
+          </p>
+        </article>
+
+        <article class="card home-tidbit-card">
+          <div class="home-tidbit-icon" aria-hidden="true">📱</div>
+          <h3 class="home-tidbit-title">Play Together or Spectate</h3>
+          <p class="home-tidbit-body">
+            Put <strong>TV Display</strong> on a shared screen and scan the QR code to join on
+            your phone, or choose <strong>Spectate</strong> to tap along unranked. Profiles and
+            daily scores stay saved right on your device.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <footer class="home-footer">
+      <span id="home-bank-summary">200 questions across 10 categories</span>
+      <span class="home-footer-sep" aria-hidden="true">·</span>
+      <span>Tip: Open <strong>☰ Menu</strong> anytime to change theme or enable Reduced Motion.</span>
+    </footer>
+  </main>
+
+  <div class="toast hidden" id="toast"></div>
+  <script src="/static/app.js?v=0.5.0"></script>
+</body>
+</html>
