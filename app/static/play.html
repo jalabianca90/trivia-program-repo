@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Play Trivia</title>
-  <link rel="stylesheet" href="/static/styles.css?v=0.4.0" />
+  <link rel="stylesheet" href="/static/styles.css?v=0.4.1" />
 </head>
 <body data-view="play" data-surface="spectate">
   <main class="display-shell">
@@ -36,14 +36,14 @@
           </div>
 
           <div class="header-right">
-            <button type="button" class="btn btn-sm rail-toggle-btn" id="toggle-rail-btn" aria-label="Toggle sidebar">
-              <span class="rail-toggle-desktop">Hide Sidebar</span>
-              <span class="rail-toggle-mobile">Players</span>
-            </button>
             <div class="countdown-box" id="countdown-box">
               <div class="countdown-number tabular" id="countdown-number">90</div>
               <div class="countdown-label" id="countdown-label">Seconds Left</div>
             </div>
+            <button type="button" class="btn rail-toggle-btn" id="toggle-rail-btn" aria-label="Hide sidebar" title="Hide sidebar">
+              <span class="rail-toggle-desktop rail-toggle-chevron" aria-hidden="true">›</span>
+              <span class="rail-toggle-mobile">Players</span>
+            </button>
           </div>
         </header>
 
@@ -196,6 +196,6 @@
   </div>
 
   <div class="toast hidden" id="toast"></div>
-  <script src="/static/app.js?v=0.4.0"></script>
+  <script src="/static/app.js?v=0.4.1"></script>
 </body>
 </html>

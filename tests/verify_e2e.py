@@ -68,9 +68,9 @@ async def run_all():
 
     # 2. All three HTML views + v0.4.0 unified layout markers
     for path, markers in [
-        ("/", ['data-view="display"', 'data-surface="display"', 'id="display-rail"', 'id="qr-dock"', 'id="display-player-sidebar"', 'id="open-menu-btn"', 'id="toggle-rail-btn"', 'id="selection-banner"', '?v=0.4.0']),
-        ("/play", ['data-view="play"', 'id="play-brand-name"', 'id="play-header-stats"', 'id="join-name-input"', 'id="quick-start-btn"', 'id="spectate-btn"', 'id="open-menu-btn"', 'id="toggle-rail-btn"', 'id="display-rail"', 'id="play-modal-player-list"', '?v=0.4.0']),
-        ("/admin", ['data-view="admin"', 'id="setting-show-player-sidebar"', 'id="setting-allow-answer-changes"', 'id="open-menu-btn"', '?v=0.4.0']),
+        ("/", ['data-view="display"', 'data-surface="display"', 'id="display-rail"', 'id="qr-dock"', 'id="display-player-sidebar"', 'id="open-menu-btn"', 'id="toggle-rail-btn"', 'id="selection-banner"', '?v=0.4.1']),
+        ("/play", ['data-view="play"', 'id="play-brand-name"', 'id="play-header-stats"', 'id="join-name-input"', 'id="quick-start-btn"', 'id="spectate-btn"', 'id="open-menu-btn"', 'id="toggle-rail-btn"', 'id="display-rail"', 'id="play-modal-player-list"', '?v=0.4.1']),
+        ("/admin", ['data-view="admin"', 'id="setting-show-player-sidebar"', 'id="setting-allow-answer-changes"', 'id="open-menu-btn"', '?v=0.4.1']),
     ]:
         status, _, raw = http_req(path)
         text = raw.decode("utf-8")
@@ -188,11 +188,15 @@ async def run_all():
         # Inside Custom Game, stats reset for the match
         assert _player_by_id(cg["state"], "seed-alice")["total_score"] == 0
 
-        # Only Alice answers Q1 (then changes answer while allow_answer_changes=True); Guest stays connected without answering; TempOld is offline without answering
+        # Only Alice answers Q1 (change to 0, unselect 0, then re-select 0 while allow_answer_changes=True); Guest stays connected without answering; TempOld is offline without answering
         await ws_p1.send(json.dumps({"type": "submit_answer", "choice_index": 1}))
         await wait_for_event(ws_p1, lambda m: m.get("type") == "answer_ack" and m.get("choice_index") == 1 and m.get("changed") is False)
         await ws_p1.send(json.dumps({"type": "submit_answer", "choice_index": 0}))
         await wait_for_event(ws_p1, lambda m: m.get("type") == "answer_ack" and m.get("choice_index") == 0 and m.get("changed") is True)
+        await ws_p1.send(json.dumps({"type": "submit_answer", "choice_index": 0}))
+        await wait_for_event(ws_p1, lambda m: m.get("type") == "answer_ack" and m.get("choice_index") is None and m.get("unselected") is True)
+        await ws_p1.send(json.dumps({"type": "submit_answer", "choice_index": 0}))
+        await wait_for_event(ws_p1, lambda m: m.get("type") == "answer_ack" and m.get("choice_index") == 0)
         await wait_for_event(ws_disp, lambda m: m.get("type") == "answer_submitted" and m.get("player_id") == "seed-alice")
 
         # Disable allow_answer_changes and verify further changes are rejected
@@ -227,7 +231,7 @@ async def run_all():
                 "disabled_categories": [],
             },
         )
-        print("[PASS] allow_answer_changes toggle verified (change allowed when ON, rejected when OFF)")
+        print("[PASS] allow_answer_changes toggle verified (change & unselect allowed when ON, rejected when OFF)")
 
         # Admin skip advances Q1 straight to reveal and scores Q1
         skip_snap = json.loads(http_req("/api/admin/session/skip", method="POST")[2])

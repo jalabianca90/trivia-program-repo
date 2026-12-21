@@ -986,10 +986,28 @@ class GameEngine:
                 if not self.settings.allow_answer_changes:
                     return {"ok": False, "error": "Answer already locked in for this question."}
                 if player.current_answer == choice_index:
+                    # Toggle off / unselect the player's current choice
+                    player.current_answer = None
+                    player.answered_round_id = None
+                    player.answered_at = None
+                    player.last_seen = now
+                    player.connected = True
+                    self._last_activity_at = now
+                    unselect_snapshot = self.build_snapshot(now).model_dump()
+                    await self.manager.broadcast(
+                        {
+                            "type": "answer_submitted",
+                            "player_id": player_id,
+                            "round_id": unselect_snapshot["round_id"],
+                            "unselected": True,
+                            "state": unselect_snapshot,
+                        }
+                    )
                     return {
                         "ok": True,
-                        "choice_index": choice_index,
-                        "changed": False,
+                        "choice_index": None,
+                        "unselected": True,
+                        "changed": True,
                         "early_reveal": False,
                     }
                 changed_answer = True

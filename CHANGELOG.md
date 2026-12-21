@@ -4,6 +4,17 @@ All notable changes to the **Persistent Trivia Program** are recorded here in re
 
 ---
 
+## [v0.4.1] — 2026-12-20
+### Added
+- **Unselect Answer Toggle (`app/state.py`, `app/static/app.js`):** When `allow_answer_changes` is enabled, tapping your already-selected answer clears/unselects it (across `/`, Spectate, and Play). Backend broadcasts `answer_submitted` with `unselected: true` and returns `choice_index: null` in `answer_ack`.
+
+### Changed
+- **Header Box Symmetry & Chevron Toggle (`/` & `/play`):** Moved `#toggle-rail-btn` to the right of `#countdown-box` as a crisp chevron button (`›` / `‹` on desktop, `Players` on mobile), and stretched `#open-menu-btn`, `#countdown-box`, and `#toggle-rail-btn` to share the exact same header height.
+- **Full-Height QR Code Fill (`app/static/styles.css`):** Set `.qr-card img` to `width: 100%; height: 100%; object-fit: contain; background: transparent;` so the QR code fills the full available height allowed by `.qr-card`'s padding without letterboxing bars.
+- Bumped asset query strings to `?v=0.4.1` and added unselect coverage to `tests/verify_e2e.py`.
+
+---
+
 ## [v0.4.0] — 2026-12-20
 ### Added
 - **Unified Display, Spectator & Play Layout (`/` & `/play`):** All three surfaces now share the exact same 3-equal-column layout (`display-shell`, `display-layout-grid`, `display-main`, `display-rail`) with distinct visual cues (`data-surface="display" | "play" | "spectate"`):

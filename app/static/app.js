@@ -1178,9 +1178,15 @@
     }
 
     function updateRailToggleLabel() {
+      const btn = $("toggle-rail-btn");
       const deskLbl = document.querySelector("#toggle-rail-btn .rail-toggle-desktop");
+      const label = railCollapsed ? "Show sidebar" : "Hide sidebar";
       if (deskLbl) {
-        deskLbl.textContent = railCollapsed ? "Show Sidebar" : "Hide Sidebar";
+        deskLbl.textContent = railCollapsed ? "‹" : "›";
+      }
+      if (btn) {
+        btn.setAttribute("aria-label", label);
+        btn.setAttribute("title", label);
       }
     }
 
@@ -1340,10 +1346,10 @@
         banner.classList.remove("hidden");
         if (!isPlaying) {
           banner.textContent = allowChanges
-            ? `Your guess: ${CHOICE_LABELS[myAnswer]} (unranked — tap to change)`
+            ? `Your guess: ${CHOICE_LABELS[myAnswer]} (unranked — tap another to change or tap again to clear)`
             : `Your guess: ${CHOICE_LABELS[myAnswer]} (unranked)`;
         } else if (allowChanges) {
-          banner.textContent = `Selected: ${CHOICE_LABELS[myAnswer]} — tap another to change (updates time bonus)`;
+          banner.textContent = `Selected: ${CHOICE_LABELS[myAnswer]} — tap another to change or tap again to unselect`;
         } else {
           banner.textContent = `Locked in: ${CHOICE_LABELS[myAnswer]} — waiting for reveal...`;
         }
@@ -1479,8 +1485,12 @@
         if (!state || state.phase !== "question") return;
         const allowChanges = state.settings?.allow_answer_changes !== false;
         const idx = parseInt(btn.dataset.choice, 10);
-        if (localSelectedChoice !== null && (!allowChanges || localSelectedChoice === idx)) return;
-        localSelectedChoice = idx;
+        if (localSelectedChoice !== null) {
+          if (!allowChanges) return;
+          localSelectedChoice = localSelectedChoice === idx ? null : idx;
+        } else {
+          localSelectedChoice = idx;
+        }
         renderState(state);
       });
     });
@@ -1880,8 +1890,12 @@
         if (mode === "landing" || !state || state.phase !== "question") return;
         const allowChanges = state.settings?.allow_answer_changes !== false;
         const choiceIdx = parseInt(btn.dataset.choice, 10);
-        if (localSelectedChoice !== null && (!allowChanges || localSelectedChoice === choiceIdx)) return;
-        localSelectedChoice = choiceIdx;
+        if (localSelectedChoice !== null && !allowChanges) return;
+        if (localSelectedChoice === choiceIdx) {
+          localSelectedChoice = null;
+        } else {
+          localSelectedChoice = choiceIdx;
+        }
         if (mode === "playing") {
           socket.send({ type: "submit_answer", choice_index: choiceIdx });
         }
