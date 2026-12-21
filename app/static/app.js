@@ -95,6 +95,103 @@
       .replace(/'/g, "&#39;");
   }
 
+  function normalizeNameKey(name) {
+    return String(name ?? "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "");
+  }
+
+  function findNameConflict(candidate, existingList) {
+    const clean = String(candidate ?? "").trim();
+    if (!clean) return null;
+    const key = normalizeNameKey(clean);
+    let similar = null;
+    for (const item of existingList || []) {
+      if (!item || typeof item.name !== "string") continue;
+      const other = item.name.trim();
+      if (other === clean) {
+        return { kind: "exact", match: item };
+      }
+      if (!similar && key && normalizeNameKey(other) === key) {
+        similar = item;
+      }
+    }
+    return similar ? { kind: "similar", match: similar } : null;
+  }
+
+  function showNameConflictModal({ kind, attemptedName, existingPlayer, onUseExisting, onCreateAnyway }) {
+    let modal = $("name-conflict-modal");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "name-conflict-modal";
+      modal.className = "modal-backdrop hidden";
+      modal.setAttribute("role", "dialog");
+      modal.setAttribute("aria-modal", "true");
+      modal.setAttribute("aria-label", "Player name warning");
+      modal.innerHTML = `
+        <div class="modal-card" style="max-width: 420px;">
+          <div class="menu-modal-header">
+            <h2 id="nc-title" style="margin: 0;">Name Already Taken</h2>
+          </div>
+          <p id="nc-message" style="margin: 0 0 18px; color: var(--text-muted); line-height: 1.45;"></p>
+          <div class="form-grid" id="nc-actions"></div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    }
+
+    const titleEl = $("nc-title");
+    const msgEl = $("nc-message");
+    const actionsEl = $("nc-actions");
+    actionsEl.innerHTML = "";
+
+    const close = () => modal.classList.add("hidden");
+
+    if (kind === "exact") {
+      titleEl.textContent = "Name Already Taken";
+      msgEl.textContent = `The name "${attemptedName}" is already in use. Please choose a different name.`;
+      const okBtn = document.createElement("button");
+      okBtn.type = "button";
+      okBtn.className = "btn btn-primary btn-block";
+      okBtn.textContent = "Choose Another Name";
+      okBtn.addEventListener("click", close);
+      actionsEl.appendChild(okBtn);
+    } else {
+      titleEl.textContent = "Similar Name Found";
+      msgEl.textContent = `"${attemptedName}" is very similar to existing player "${existingPlayer.name}". Would you like to use "${existingPlayer.name}" instead, or proceed with creating "${attemptedName}"?`;
+
+      const useBtn = document.createElement("button");
+      useBtn.type = "button";
+      useBtn.className = "btn btn-primary btn-block";
+      useBtn.textContent = `Use "${existingPlayer.name}"`;
+      useBtn.addEventListener("click", () => {
+        close();
+        if (onUseExisting) onUseExisting(existingPlayer);
+      });
+
+      const createBtn = document.createElement("button");
+      createBtn.type = "button";
+      createBtn.className = "btn btn-block";
+      createBtn.textContent = `Create "${attemptedName}" Anyway`;
+      createBtn.addEventListener("click", () => {
+        close();
+        if (onCreateAnyway) onCreateAnyway(attemptedName);
+      });
+
+      const cancelBtn = document.createElement("button");
+      cancelBtn.type = "button";
+      cancelBtn.className = "btn btn-sm btn-block";
+      cancelBtn.textContent = "Cancel";
+      cancelBtn.addEventListener("click", close);
+
+      actionsEl.appendChild(useBtn);
+      actionsEl.appendChild(createBtn);
+      actionsEl.appendChild(cancelBtn);
+    }
+
+    modal.classList.remove("hidden");
+  }
+
   function emptyStats() {
     return {
       total_score: 0,
@@ -1050,13 +1147,10 @@
       }
     });
 
-    // Add Profile form
-    $("um-add-profile-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const rawName = $("um-new-profile-input").value.trim();
-      $("um-new-profile-input").value = "";
+    // Add Profile form with exact & similar name safeguard
+    function commitNewProfile(rawName, allowSimilar = false) {
       if (callbacks.onAddProfile) {
-        callbacks.onAddProfile(rawName);
+        callbacks.onAddProfile(rawName, { allowSimilar });
       } else {
         const loaded = loadProfiles();
         const newName = rawName || `Guest ${Math.floor(100 + Math.random() * 900)}`;
@@ -1074,6 +1168,60 @@
         showToast(`Created profile ${newName}`, "success");
       }
       render();
+    }
+
+    function useExistingSimilar(existingPlayer) {
+      if (callbacks.onUseExistingPlayer) {
+        callbacks.onUseExistingPlayer(existingPlayer);
+      } else {
+        const loaded = loadProfiles();
+        const local = loaded.profiles.find((p) => p.id === existingPlayer.id);
+        if (local) {
+          local.lastUsed = Date.now();
+          saveProfiles(loaded.profiles, local.id);
+        } else {
+          loaded.profiles.push({
+            id: existingPlayer.id,
+            name: existingPlayer.name,
+            lastUsed: Date.now(),
+            stats: emptyStats(),
+            dailyScore: 0,
+            dailyDate: todayKey(),
+            lastDailyScoredRoundId: null,
+          });
+          saveProfiles(loaded.profiles, existingPlayer.id);
+        }
+        showToast(`Selected ${existingPlayer.name}`, "success");
+      }
+      render();
+    }
+
+    $("um-add-profile-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const rawName = $("um-new-profile-input").value.trim();
+      if (rawName) {
+        const ctx = getProfileContext();
+        const combined = [...(ctx.profiles || []), ...(liveState?.players || [])];
+        const conflict = findNameConflict(rawName, combined);
+        if (conflict) {
+          showNameConflictModal({
+            kind: conflict.kind,
+            attemptedName: rawName,
+            existingPlayer: conflict.match,
+            onUseExisting: (existing) => {
+              $("um-new-profile-input").value = "";
+              useExistingSimilar(existing);
+            },
+            onCreateAnyway: (name) => {
+              $("um-new-profile-input").value = "";
+              commitNewProfile(name, true);
+            },
+          });
+          return;
+        }
+      }
+      $("um-new-profile-input").value = "";
+      commitNewProfile(rawName, false);
     });
 
     // Navigation actions
@@ -1690,9 +1838,10 @@
             showToast(`Selected ${target.name}`, "success");
           }
         },
-        onAddProfile(rawName) {
+        onAddProfile(rawName, opts = {}) {
+          const allowSimilar = Boolean(opts?.allowSimilar);
           if (mode === "playing" || rawName === "") {
-            if (!socket.send({ type: "join", player_id: null, name: rawName })) {
+            if (!socket.send({ type: "join", player_id: null, name: rawName, allow_similar: allowSimilar })) {
               showToast("Still connecting to server, please try again.", "error");
             } else {
               menu.close();
@@ -1702,6 +1851,31 @@
             upsertProfile(newId, rawName, emptyStats());
             updateSurfaceChrome();
             showToast(`Created profile ${rawName}`, "success");
+          }
+        },
+        onUseExistingPlayer(existing) {
+          const local = profiles.find((p) => p.id === existing.id);
+          if (local) {
+            local.lastUsed = Date.now();
+            ensureDailyFresh(local);
+            activeId = local.id;
+            saveProfiles(profiles, activeId);
+            if (mode === "playing") {
+              performJoinProfile(local, null);
+              menu.close();
+            } else {
+              updateSurfaceChrome();
+              showToast(`Selected ${local.name}`, "success");
+            }
+          } else {
+            const created = upsertProfile(existing.id, existing.name, existing.stats || emptyStats());
+            if (mode === "playing") {
+              performJoinProfile(created, null);
+              menu.close();
+            } else {
+              updateSurfaceChrome();
+              showToast(`Selected ${created.name}`, "success");
+            }
           }
         },
         onDeleteProfile(delId) {
@@ -1868,7 +2042,25 @@
           showToast(msg.reason || "Removed from session.", "error");
           showJoinScreen();
         } else if (msg.type === "error") {
-          showToast(msg.message || "Action failed.", "error");
+          if (
+            (msg.code === "name_exact_match" || msg.code === "name_similar_match") &&
+            msg.existing_player
+          ) {
+            showNameConflictModal({
+              kind: msg.code === "name_exact_match" ? "exact" : "similar",
+              attemptedName: msg.attempted_name || "",
+              existingPlayer: msg.existing_player,
+              onUseExisting: (existing) => {
+                const target = upsertProfile(existing.id, existing.name, existing.stats || emptyStats());
+                performJoinProfile(target, pendingCustomConfig);
+              },
+              onCreateAnyway: (name) => {
+                socket.send({ type: "join", player_id: null, name, allow_similar: true });
+              },
+            });
+          } else {
+            showToast(msg.message || "Action failed.", "error");
+          }
         }
 
         if (msg.state) renderPlayState(msg.state);
@@ -1876,17 +2068,43 @@
     });
 
     // Event bindings
+    function submitJoinName(chosenName, allowSimilar = false) {
+      if (!socket.send({ type: "join", player_id: null, name: chosenName, allow_similar: allowSimilar })) {
+        showToast("Still connecting to server, please try again.", "error");
+        return false;
+      }
+      if ($("join-name-input")) $("join-name-input").value = "";
+      return true;
+    }
+
     $("quick-start-btn").addEventListener("click", () => {
       const prof = getActiveProfile();
       if (prof) {
         performJoinProfile(prof, pendingCustomConfig);
-      } else {
-        const chosenName = ($("join-name-input")?.value || "").trim();
-        if ($("join-name-input")) $("join-name-input").value = "";
-        if (!socket.send({ type: "join", player_id: null, name: chosenName })) {
-          showToast("Still connecting to server, please try again.", "error");
+        return;
+      }
+      const chosenName = ($("join-name-input")?.value || "").trim();
+      if (chosenName) {
+        const combined = [...profiles, ...(state?.players || [])];
+        const conflict = findNameConflict(chosenName, combined);
+        if (conflict) {
+          showNameConflictModal({
+            kind: conflict.kind,
+            attemptedName: chosenName,
+            existingPlayer: conflict.match,
+            onUseExisting: (existing) => {
+              if ($("join-name-input")) $("join-name-input").value = "";
+              const target = upsertProfile(existing.id, existing.name, existing.stats || emptyStats());
+              performJoinProfile(target, pendingCustomConfig);
+            },
+            onCreateAnyway: (name) => {
+              submitJoinName(name, true);
+            },
+          });
+          return;
         }
       }
+      submitJoinName(chosenName, false);
     });
 
     $("spectate-btn").addEventListener("click", () => {

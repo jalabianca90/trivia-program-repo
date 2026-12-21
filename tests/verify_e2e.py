@@ -68,9 +68,9 @@ async def run_all():
 
     # 2. All three HTML views + v0.4.0 unified layout markers
     for path, markers in [
-        ("/", ['data-view="display"', 'data-surface="display"', 'id="display-rail"', 'id="qr-dock"', 'id="display-player-sidebar"', 'id="open-menu-btn"', 'id="open-players-mobile-btn"', 'id="toggle-rail-btn"', 'id="selection-banner"', '?v=0.4.4']),
-        ("/play", ['data-view="play"', 'id="play-brand-name"', 'id="play-header-stats"', 'id="join-name-input"', 'id="quick-start-btn"', 'id="spectate-btn"', 'id="open-menu-btn"', 'id="open-players-mobile-btn"', 'id="toggle-rail-btn"', 'id="display-rail"', 'id="play-modal-player-list"', '?v=0.4.4']),
-        ("/admin", ['data-view="admin"', 'id="setting-show-player-sidebar"', 'id="setting-allow-answer-changes"', 'id="open-menu-btn"', '?v=0.4.4']),
+        ("/", ['data-view="display"', 'data-surface="display"', 'id="display-rail"', 'id="qr-dock"', 'id="display-player-sidebar"', 'id="open-menu-btn"', 'id="open-players-mobile-btn"', 'id="toggle-rail-btn"', 'id="selection-banner"', '?v=0.4.5']),
+        ("/play", ['data-view="play"', 'id="play-brand-name"', 'id="play-header-stats"', 'id="join-name-input"', 'id="quick-start-btn"', 'id="spectate-btn"', 'id="open-menu-btn"', 'id="open-players-mobile-btn"', 'id="toggle-rail-btn"', 'id="display-rail"', 'id="play-modal-player-list"', '?v=0.4.5']),
+        ("/admin", ['data-view="admin"', 'id="setting-show-player-sidebar"', 'id="setting-allow-answer-changes"', 'id="open-menu-btn"', '?v=0.4.5']),
     ]:
         status, _, raw = http_req(path)
         text = raw.decode("utf-8")
@@ -143,6 +143,21 @@ async def run_all():
         assert j1["player"]["correct_count"] == 2
         assert j1["player"]["unanswered_offline_count"] == 4
         print("[PASS] Attract Mode profile stats hydration verified (Alice seeded with 28 pts)")
+
+        # Exact & similar player name safeguard check against "Alice"
+        await ws_p2.send(json.dumps({"type": "join", "player_id": None, "name": "Alice"}))
+        err_exact = await wait_for_event(ws_p2, lambda m: m.get("type") == "error" and m.get("code") == "name_exact_match")
+        assert err_exact["existing_player"]["name"] == "Alice"
+
+        await ws_p2.send(json.dumps({"type": "join", "player_id": None, "name": "a.l i-c e!"}))
+        err_sim = await wait_for_event(ws_p2, lambda m: m.get("type") == "error" and m.get("code") == "name_similar_match")
+        assert err_sim["existing_player"]["name"] == "Alice"
+
+        # Proceeding with allow_similar=True succeeds
+        await ws_p2.send(json.dumps({"type": "join", "player_id": None, "name": "a.l i-c e!", "allow_similar": True}))
+        j_sim_ok = await wait_for_event(ws_p2, lambda m: m.get("type") == "joined" and m["player"]["name"] == "a.l i-c e!")
+        assert j_sim_ok["player"]["id"] != "seed-alice"
+        print("[PASS] Name conflict safeguard verified (exact rejected, similar warned & overridable)")
 
         # Player 2 joins as auto-generated guest (player_id: null)
         await ws_p2.send(json.dumps({"type": "join", "player_id": None, "name": ""}))

@@ -4,6 +4,16 @@ All notable changes to the **Persistent Trivia Program** are recorded here in re
 
 ---
 
+## [v0.4.5] — 2026-12-20
+### Added
+- **Player Name Conflict Safeguard (`app/state.py`, `app/main.py`, `app/static/app.js`):**
+  - **Exact match:** Warns the user and **disallows** creating/joining with the exact same name as an existing player or on-device profile (`name_exact_match`).
+  - **Similar match** *(differences in capitalization, punctuation, or spaces — e.g., `"Alice"` vs `"a.l i-c e!"`):* Warns the user in `#name-conflict-modal` and asks whether to **Use existing profile** or **Create anyway** (`allow_similar: true`).
+  - Enforced on both the frontend (`/play` Join screen and Menu → Manage Profiles) and backend WebSocket `join` handler.
+- Bumped asset query strings to `?v=0.4.5` and added exact/similar name safeguard assertions to `tests/verify_e2e.py`.
+
+---
+
 ## [v0.4.4] — 2026-12-20
 ### Changed
 - **Full-Screen Mobile Players `<aside>` (`/` & `/play`):** Converted `.players-modal-card` to a semantic `<aside role="dialog" aria-modal="true">` that fills the full mobile viewport (`100vw × 100dvh`, matching the mobile Menu modal) with equal-height (`flex: 1 1 0`) QR code and Active Players sections plus background scroll lock (`body.players-modal-open`).

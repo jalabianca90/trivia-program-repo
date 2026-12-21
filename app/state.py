@@ -106,6 +106,21 @@ def compute_time_bonus(elapsed: float, duration: float) -> int:
     return 0
 
 
+def _normalize_name_key(name: str) -> str:
+    """Canonical comparison key ignoring case, whitespace, and punctuation."""
+    return re.sub(r"[^a-z0-9]+", "", name.casefold())
+
+
+class NameConflictError(Exception):
+    """Raised when a new player name matches or closely resembles an existing player."""
+
+    def __init__(self, code: str, message: str, existing_player: dict[str, str]) -> None:
+        super().__init__(message)
+        self.code = code
+        self.message = message
+        self.existing_player = existing_player
+
+
 def _slugify(text: str) -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
     return slug[:12] or "q"
@@ -878,6 +893,7 @@ class GameEngine:
         player_id: str | None = None,
         ws: WebSocket | None = None,
         stats_seed: PlayerStatsSeed | None = None,
+        allow_similar: bool = False,
     ) -> Player:
         now = time.time()
         clean_name = (name or "").strip()[:24]
@@ -894,6 +910,31 @@ class GameEngine:
                 pid = (player_id or "").strip() or uuid.uuid4().hex[:12]
                 if not clean_name:
                     clean_name = self._generate_guest_name()
+                else:
+                    candidate_key = _normalize_name_key(clean_name)
+                    similar_match: Player | None = None
+                    for other in self.players.values():
+                        if other.id == pid:
+                            continue
+                        if other.name.strip() == clean_name:
+                            raise NameConflictError(
+                                "name_exact_match",
+                                f'The name "{clean_name}" is already in use. Please choose a different name.',
+                                {"id": other.id, "name": other.name},
+                            )
+                        if (
+                            similar_match is None
+                            and candidate_key
+                            and _normalize_name_key(other.name) == candidate_key
+                        ):
+                            similar_match = other
+                    if similar_match is not None and not allow_similar:
+                        raise NameConflictError(
+                            "name_similar_match",
+                            f'"{clean_name}" is very similar to existing player "{similar_match.name}".',
+                            {"id": similar_match.id, "name": similar_match.name},
+                        )
+
                 seed = stats_seed if (stats_seed is not None and self.mode == "attract") else None
                 player = Player(
                     id=pid,

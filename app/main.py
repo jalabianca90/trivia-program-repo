@@ -29,7 +29,7 @@ from app.models import (
     QuestionCreate,
     QuestionUpdate,
 )
-from app.state import GameEngine
+from app.state import GameEngine, NameConflictError
 
 load_dotenv()
 
@@ -224,6 +224,7 @@ async def websocket_endpoint(websocket: WebSocket) -> None:
             elif msg_type == "join":
                 name = message.get("name")
                 requested_id = message["player_id"] if "player_id" in message else player_id
+                allow_similar = bool(message.get("allow_similar", False))
                 stats_seed: PlayerStatsSeed | None = None
                 raw_stats = message.get("stats")
                 if isinstance(raw_stats, dict):
@@ -232,12 +233,26 @@ async def websocket_endpoint(websocket: WebSocket) -> None:
                     except ValidationError:
                         stats_seed = None
                 prev_player_id = player_id
-                player = await engine.join_player(
-                    name=name,
-                    player_id=requested_id,
-                    ws=websocket,
-                    stats_seed=stats_seed,
-                )
+                try:
+                    player = await engine.join_player(
+                        name=name,
+                        player_id=requested_id,
+                        ws=websocket,
+                        stats_seed=stats_seed,
+                        allow_similar=allow_similar,
+                    )
+                except NameConflictError as exc:
+                    await engine.manager.send_to(
+                        websocket,
+                        {
+                            "type": "error",
+                            "code": exc.code,
+                            "message": exc.message,
+                            "existing_player": exc.existing_player,
+                            "attempted_name": (name or "").strip()[:24],
+                        },
+                    )
+                    continue
                 player_id = player.id
                 if prev_player_id and prev_player_id != player_id:
                     await engine.mark_player_disconnected(prev_player_id)
