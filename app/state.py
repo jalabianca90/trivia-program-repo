@@ -637,7 +637,7 @@ class GameEngine:
             return None
         fun_fact = self.current_question.fun_fact if self.settings.show_fun_fact else ""
         if player.answered_round_id == self.round_id and player.current_answer is not None:
-            if self.phase == "reveal" or self.settings.hidden_answers:
+            if self.phase == "reveal" or self.settings.reveal_on_answer:
                 return {
                     "type": "question_reveal",
                     "round_id": self.round_id,
@@ -1229,7 +1229,7 @@ class GameEngine:
             player.connected = True
             self._last_activity_at = now
 
-            if self.settings.hidden_answers:
+            if self.settings.reveal_on_answer:
                 self._score_player_for_round(player)
                 personal_reveal = self._build_player_reveal_payload(player)
 

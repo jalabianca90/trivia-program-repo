@@ -90,6 +90,7 @@ class AttractSettings(BaseModel):
     show_player_sidebar: bool = True
     allow_answer_changes: bool = True
     hidden_answers: bool = True
+    reveal_on_answer: bool = False
     disabled_categories: list[str] = Field(default_factory=list)
 
 

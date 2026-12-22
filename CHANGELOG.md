@@ -4,6 +4,15 @@ All notable changes to the **Persistent Trivia Program** are recorded here in re
 
 ---
 
+## [v0.6.4 — `feature/hidden-answers`] — 2026-12-22
+### Added
+- **Separate `reveal_on_answer` Admin Control (`app/models.py`, `app/state.py`, `app/static/admin.html`, `app/static/app.js`):**
+  - Added `#setting-reveal-on-answer` (*"Reveal result to player upon answering"*, default **OFF**).
+  - Regardless of whether **Hidden answers** is ON or OFF, players now wait until the question timer runs out to see their result (so they can keep changing or unselecting their answer while time remains). Turning **Reveal result to player upon answering** ON re-enables instant private reveal & lock-on-submit.
+- Bumped asset query strings to `?v=0.6.4` across all four HTML views and updated `tests/verify_e2e.py` to test both deferred reveal (default) and instant `reveal_on_answer`.
+
+---
+
 ## [v0.6.3 — `feature/hidden-answers`] — 2026-12-21
 ### Changed
 - **Responsive Selection/Reveal Modal (`/` & `/play`):** On desktop (`>= 769px`), `#selection-banner` now sits cleanly beneath `.choices-grid` (in the fun-fact slot) while blurring and dimming the choices grid via `.choices-stage-wrap.has-modal .choices-grid` (`filter: blur(8px); opacity: 0.45; pointer-events: none;`). On mobile (`<= 768px`), it continues to appear as an overlay directly on top of the choices grid.

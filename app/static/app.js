@@ -2406,16 +2406,16 @@
     document.querySelectorAll(".display-choice").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (mode === "landing" || !state || state.phase !== "question") return;
-        const hiddenMode = Boolean(state.settings?.hidden_answers);
+        const revealOnAnswer = Boolean(state.settings?.reveal_on_answer);
         const allowChanges = state.settings?.allow_answer_changes !== false;
         const choiceIdx = parseInt(btn.dataset.choice, 10);
         const lockedByPrev = Boolean(
           privateReveal && privateReveal.round_id === state.round_id && privateReveal.already_answered
         );
         if (lockedByPrev) return;
-        if (hiddenMode && privateReveal && privateReveal.round_id === state.round_id) return;
+        if (revealOnAnswer && privateReveal && privateReveal.round_id === state.round_id) return;
 
-        if (mode === "playing" && hiddenMode) {
+        if (mode === "playing" && revealOnAnswer) {
           localSelectedChoice = choiceIdx;
           socket.send({ type: "submit_answer", choice_index: choiceIdx });
           renderPlayState(state);
@@ -2652,6 +2652,7 @@
       $("setting-show-player-sidebar").checked = settings.show_player_sidebar !== false;
       $("setting-allow-answer-changes").checked = settings.allow_answer_changes !== false;
       $("setting-hidden-answers").checked = Boolean(settings.hidden_answers);
+      $("setting-reveal-on-answer").checked = Boolean(settings.reveal_on_answer);
     }
 
     async function loadAdminData() {
@@ -2758,6 +2759,7 @@
         show_player_sidebar: $("setting-show-player-sidebar").checked,
         allow_answer_changes: $("setting-allow-answer-changes").checked,
         hidden_answers: $("setting-hidden-answers").checked,
+        reveal_on_answer: $("setting-reveal-on-answer").checked,
         disabled_categories: liveState?.settings?.disabled_categories || [],
       };
       try {
