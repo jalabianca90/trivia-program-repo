@@ -66,12 +66,12 @@ async def run_all():
     assert status == 200 and json.loads(raw) == {"status": "ok"}, f"Bad health: {status} {raw}"
     print("[PASS] /health returned ok")
 
-    # 2. All four HTML views + v0.6.1 Spectator & Player unification markers
+    # 2. All four HTML views + v0.6.2 header & choices-grid modal markers
     for path, markers in [
-        ("/", ['data-view="display"', 'data-surface="spectate"', 'Spectating · Unranked', 'id="spectate-quick-join-btn"', 'id="display-rail"', 'id="qr-dock"', 'id="display-player-sidebar"', 'id="open-menu-btn"', 'id="open-players-mobile-btn"', 'id="toggle-rail-btn"', 'id="selection-banner"', '?v=0.6.1']),
-        ("/home", ['data-view="home"', 'data-surface="home"', 'Trivia Night', 'Spectator Display', 'home-ambient-bg', 'id="open-menu-btn"', 'id="home-player-name"', 'id="home-open-stats-btn"', 'id="home-open-profiles-btn"', 'id="home-live-pill"', 'home-tidbits-grid', '?v=0.6.1']),
-        ("/play", ['data-view="play"', 'id="play-brand-name"', 'id="play-header-stats"', 'id="join-name-input"', 'id="quick-start-btn"', 'id="spectate-btn"', 'id="open-menu-btn"', 'id="open-players-mobile-btn"', 'id="toggle-rail-btn"', 'id="display-rail"', 'id="play-modal-player-list"', '?v=0.6.1']),
-        ("/admin", ['data-view="admin"', 'id="setting-show-player-sidebar"', 'id="setting-allow-answer-changes"', 'id="setting-hidden-answers"', 'id="open-menu-btn"', '?v=0.6.1']),
+        ("/", ['data-view="display"', 'data-surface="spectate"', 'id="header-center-title">Spectating<', 'choices-stage-wrap', 'choice-modal-overlay', 'id="wall-clock"', 'id="display-rail"', 'id="qr-dock"', 'id="display-player-sidebar"', 'id="open-menu-btn"', 'id="open-players-mobile-btn"', 'id="toggle-rail-btn"', 'id="selection-banner"', '?v=0.6.2']),
+        ("/home", ['data-view="home"', 'data-surface="home"', 'Trivia Night', 'Spectator Display', 'home-ambient-bg', 'id="open-menu-btn"', 'id="home-player-name"', 'id="home-open-stats-btn"', 'id="home-open-profiles-btn"', 'id="home-live-pill"', 'home-tidbits-grid', '?v=0.6.2']),
+        ("/play", ['data-view="play"', 'id="play-brand-name"', 'id="play-header-stats"', 'id="header-center-title"', 'id="wall-clock"', 'choices-stage-wrap', 'choice-modal-overlay', 'id="join-name-input"', 'id="quick-start-btn"', 'id="spectate-btn"', 'id="open-menu-btn"', 'id="open-players-mobile-btn"', 'id="toggle-rail-btn"', 'id="display-rail"', 'id="play-modal-player-list"', '?v=0.6.2']),
+        ("/admin", ['data-view="admin"', 'id="setting-show-player-sidebar"', 'id="setting-allow-answer-changes"', 'id="setting-hidden-answers"', 'id="open-menu-btn"', '?v=0.6.2']),
     ]:
         status, headers, raw = http_req(path)
         text = raw.decode("utf-8")
@@ -80,12 +80,14 @@ async def run_all():
         assert "no-cache" in cache_ctrl.lower(), f"Missing no-cache header on {path}: {headers}"
         for marker in markers:
             assert marker in text, f"Missing marker {marker} on {path}"
+        if path in ("/", "/play"):
+            assert "meta-badges" not in text, f"{path} should not contain meta-badges!"
         if path == "/home":
             assert 'id="countdown-number"' not in text, "/home must not include a countdown timer!"
             assert "TV Display" not in text, "/home should reference Spectator Display, not TV Display!"
         if path == "/":
             assert "TV Display" not in text, "/ should be Spectator Display, not TV Display!"
-    print("[PASS] /, /home, /play, /admin views, cache headers, and v0.6.1 markers verified")
+    print("[PASS] /, /home, /play, /admin views, cache headers, and v0.6.2 markers verified")
 
     # 3. QR code PNG & SVG + join-info
     status, _, png = http_req("/api/qr")

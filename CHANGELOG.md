@@ -4,6 +4,15 @@ All notable changes to the **Persistent Trivia Program** are recorded here in re
 
 ---
 
+## [v0.6.2 — `feature/hidden-answers`] — 2026-12-21
+### Changed
+- **Full Choices-Grid Selection & Reveal Modal (`/` & `/play`):** Wrapped `#display-choices` and `#selection-banner` in `.choices-stage-wrap` and styled `#selection-banner` as a centered `.choice-modal-overlay` covering the entire choices grid, showing the result headline, answer letter + choice text, fun fact (or your pick if wrong), and contextual action buttons (`Join Game` on Spectator reveal, `Change Answer` when changeable in classic mode, `View Choices & Votes` on classic reveal). During active `question` phase on Spectator view, choices remain uncovered so spectators can read and tap along.
+- **Minimal Header Without Meta Badges:** Removed `.meta-badges` from both `/` and `/play`.
+- **Centered Header Title & Persistent Wall Clock:** Added **`Spectating`** centered between the wall clock and countdown box on the Spectator display (`#header-center-title`). On `/play`, the wall clock now stays visible in the header in the exact same position as the Spectator view, with the player identity strip (`name`, `score`, `stats`) centered in Playing mode (`Spectating` when spectating, `Join Trivia` on landing).
+- Bumped asset query strings to `?v=0.6.2` across all four HTML views and updated `tests/verify_e2e.py`.
+
+---
+
 ## [v0.6.1 — `feature/hidden-answers`] — 2026-12-21
 ### Changed
 - **Removed Spectator Local Answer Reveals:** Removed the `local_reveal` WebSocket endpoint/handler (`app/main.py`, `app/state.py`, `app/static/app.js`) so spectators can no longer unlock answers by tapping an option in `hidden_answers` mode. Only joined players receive private `question_reveal` payloads after submitting an answer.

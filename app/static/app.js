@@ -1456,7 +1456,18 @@
     return { refreshQr, openQrModal };
   }
 
-  function renderUnifiedGameStage(s, { surface, localSelectedChoice, livePlayer, privateReveal = null }) {
+  function renderUnifiedGameStage(
+    s,
+    {
+      surface,
+      localSelectedChoice,
+      livePlayer,
+      privateReveal = null,
+      overlayDismissed = false,
+      onJoinClick = null,
+      onDismissOverlay = null,
+    }
+  ) {
     const showQr = s.settings?.show_qr_code !== false;
     const showSidebar = s.settings?.show_player_sidebar !== false;
     const qrDock = $("qr-dock");
@@ -1488,18 +1499,20 @@
     const lockedBadge = $("locked-in-badge");
     const isCustom = s.mode === "custom";
 
-    if (s.phase === "question") {
-      phaseBadge.textContent = "Answer Now";
-      phaseBadge.className = "badge";
-    } else if (s.phase === "reveal") {
-      phaseBadge.textContent = "Answer Reveal";
-      phaseBadge.className = "badge reveal";
-    } else {
-      phaseBadge.textContent = "Scoreboard";
-      phaseBadge.className = "badge custom";
+    if (phaseBadge) {
+      if (s.phase === "question") {
+        phaseBadge.textContent = "Answer Now";
+        phaseBadge.className = "badge";
+      } else if (s.phase === "reveal") {
+        phaseBadge.textContent = "Answer Reveal";
+        phaseBadge.className = "badge reveal";
+      } else {
+        phaseBadge.textContent = "Scoreboard";
+        phaseBadge.className = "badge custom";
+      }
     }
 
-    catBadge.textContent = s.question?.category || "Trivia";
+    if (catBadge) catBadge.textContent = s.question?.category || "Trivia";
     if (progressBadge) {
       progressBadge.textContent = isCustom
         ? `Question ${s.question_index} of ${s.total_questions}`
@@ -1556,79 +1569,130 @@
     const lockedByReveal = Boolean(activeReveal);
 
     const banner = $("selection-banner");
+    const choicesArr = s.question?.choices || [];
+    const choiceFullText = (idx) =>
+      typeof idx === "number" && idx >= 0 && idx < choicesArr.length
+        ? `${CHOICE_LABELS[idx]} — ${choicesArr[idx]}`
+        : "";
+    const effectiveFunFact = activeReveal ? activeReveal.fun_fact : isPublicReveal ? s.question?.fun_fact : "";
+
+    function showChoiceModal({ tone = "", title, answer = "", sub = "", joinAction = false, dismissLabel = "" }) {
+      if (!banner) return;
+      banner.className = "locked-banner choice-modal-overlay";
+      if (tone) banner.classList.add(tone);
+
+      const parts = [`<div class="choice-modal-title">${escapeHtml(title)}</div>`];
+      if (answer) {
+        parts.push(`<div class="choice-modal-answer">${escapeHtml(answer)}</div>`);
+      }
+      if (sub) {
+        parts.push(`<p class="choice-modal-sub">${escapeHtml(sub)}</p>`);
+      }
+
+      const actions = [];
+      if (joinAction) {
+        if (onJoinClick) {
+          actions.push(`<button type="button" class="btn btn-primary btn-sm" data-modal-join>Join Game</button>`);
+        } else {
+          actions.push(`<a class="btn btn-primary btn-sm" href="/play?action=join">Join Game</a>`);
+        }
+      }
+      if (dismissLabel && onDismissOverlay) {
+        actions.push(`<button type="button" class="btn btn-sm" data-modal-dismiss>${escapeHtml(dismissLabel)}</button>`);
+      }
+      if (actions.length) {
+        parts.push(`<div class="choice-modal-actions">${actions.join("")}</div>`);
+      }
+
+      banner.innerHTML = parts.join("");
+      banner.classList.remove("hidden");
+
+      const joinEl = banner.querySelector("[data-modal-join]");
+      if (joinEl && onJoinClick) joinEl.addEventListener("click", onJoinClick);
+      const dismissEl = banner.querySelector("[data-modal-dismiss]");
+      if (dismissEl && onDismissOverlay) dismissEl.addEventListener("click", onDismissOverlay);
+    }
+
     if (banner) {
-      banner.className = "locked-banner hidden";
+      banner.className = "locked-banner choice-modal-overlay hidden";
+      banner.innerHTML = "";
       if (activeReveal && typeof correctIdx === "number") {
-        banner.classList.remove("hidden");
         const pts = Number(activeReveal.points) || 0;
         const bonus = Number(activeReveal.time_bonus) || 0;
         const bonusText = bonus ? ` (+${bonus} speed)` : "";
-        if (activeReveal.correct) {
-          banner.classList.add("correct");
-          if (activeReveal.already_answered) {
-            banner.textContent = `Previously answered — Correct! +${pts} pts${bonusText}`;
-          } else if (activeReveal.unranked) {
-            banner.textContent = `Correct! You picked ${CHOICE_LABELS[myAnswer]} (unranked)`;
-          } else {
-            banner.textContent = `Correct! +${pts} pts${bonusText}`;
-          }
-        } else {
-          banner.classList.add("wrong");
-          if (activeReveal.already_answered) {
-            banner.textContent = `Previously answered — Not quite (0 pts) · answer was ${CHOICE_LABELS[correctIdx]}`;
-          } else if (activeReveal.unranked) {
-            banner.textContent = `Not quite — answer was ${CHOICE_LABELS[correctIdx]} (unranked)`;
-          } else {
-            banner.textContent = `Not quite — answer was ${CHOICE_LABELS[correctIdx]}`;
-          }
-        }
+        const pickNote =
+          !activeReveal.correct && typeof myAnswer === "number"
+            ? `You picked ${choiceFullText(myAnswer)}. `
+            : "";
+        const subText =
+          s.settings?.show_fun_fact !== false && effectiveFunFact
+            ? `${pickNote}${effectiveFunFact}`
+            : pickNote.trim();
+        showChoiceModal({
+          tone: activeReveal.correct ? "correct" : "wrong",
+          title: activeReveal.correct
+            ? activeReveal.already_answered
+              ? `Previously Answered · Correct! +${pts} pts${bonusText}`
+              : `Correct! +${pts} pts${bonusText}`
+            : activeReveal.already_answered
+              ? "Previously Answered · Not Quite (0 pts)"
+              : "Not Quite",
+          answer: choiceFullText(correctIdx),
+          sub: subText,
+        });
       } else if (isReveal && hiddenMode) {
-        banner.classList.remove("hidden");
         if (isPlaying) {
-          banner.textContent = "Time's up — answer stayed hidden since you didn't pick an option.";
+          showChoiceModal({
+            title: "Answer Stayed Hidden",
+            sub: "You didn't pick an option this round — answer next time to unlock the reveal!",
+          });
         } else {
-          banner.classList.add("spectate-cta");
-          banner.textContent =
-            myAnswer !== null
-              ? `Answer is being revealed to active players · Your guess: ${CHOICE_LABELS[myAnswer]} — Join the game to play & unlock answers!`
-              : "Answer is being revealed to active players — Join the game to answer questions and unlock answers!";
+          showChoiceModal({
+            tone: "spectate-cta",
+            title: "Answer Revealed to Active Players",
+            answer: myAnswer !== null ? `Your guess: ${CHOICE_LABELS[myAnswer]} (unranked)` : "",
+            sub: "Join the game to answer questions and unlock answers!",
+            joinAction: true,
+          });
         }
-      } else if (!isPlaying && hiddenMode) {
-        banner.classList.remove("hidden");
-        banner.classList.add("spectate-cta");
-        banner.textContent =
-          myAnswer !== null
-            ? `Your guess: ${CHOICE_LABELS[myAnswer]} (unranked) — Join the game to score points and reveal answers!`
-            : "Spectating · Join the game to answer questions and reveal the answers!";
-      } else if (isPublicReveal && typeof correctIdx === "number") {
-        if (myAnswer !== null || isPlaying) {
-          banner.classList.remove("hidden");
-          if (myAnswer === null) {
-            banner.textContent = `Time's up! Correct answer: ${CHOICE_LABELS[correctIdx]}`;
-          } else if (myAnswer === correctIdx) {
-            banner.classList.add("correct");
-            if (isPlaying && livePlayer?.last_points_earned) {
-              const bonusText = livePlayer.last_time_bonus ? ` (+${livePlayer.last_time_bonus} speed)` : "";
-              banner.textContent = `Correct! +${livePlayer.last_points_earned} pts${bonusText}`;
-            } else {
-              banner.textContent = `Correct! You picked ${CHOICE_LABELS[myAnswer]}`;
-            }
+      } else if (isPublicReveal && typeof correctIdx === "number" && !overlayDismissed) {
+        const earnedBonus = isPlaying && livePlayer?.last_time_bonus ? ` (+${livePlayer.last_time_bonus} speed)` : "";
+        let title = "Correct Answer";
+        let tone = "";
+        let pickNote = "";
+        if (myAnswer !== null) {
+          if (myAnswer === correctIdx) {
+            tone = "correct";
+            title =
+              isPlaying && livePlayer?.last_points_earned
+                ? `Correct! +${livePlayer.last_points_earned} pts${earnedBonus}`
+                : "Correct!";
           } else {
-            banner.classList.add("wrong");
-            banner.textContent = `Not quite — answer was ${CHOICE_LABELS[correctIdx]}`;
+            tone = "wrong";
+            title = "Not Quite";
+            pickNote = `You picked ${choiceFullText(myAnswer)}. `;
           }
         }
-      } else if (hasAnswered && myAnswer !== null) {
-        banner.classList.remove("hidden");
-        if (!isPlaying) {
-          banner.textContent = allowChanges
-            ? `Your guess: ${CHOICE_LABELS[myAnswer]} (unranked — tap another to change or tap again to clear)`
-            : `Your guess: ${CHOICE_LABELS[myAnswer]} (unranked)`;
-        } else if (allowChanges) {
-          banner.textContent = `Selected: ${CHOICE_LABELS[myAnswer]} — tap another to change or tap again to unselect`;
-        } else {
-          banner.textContent = `Locked in: ${CHOICE_LABELS[myAnswer]} — waiting for reveal...`;
-        }
+        const subText =
+          s.settings?.show_fun_fact !== false && effectiveFunFact
+            ? `${pickNote}${effectiveFunFact}`
+            : pickNote.trim();
+        showChoiceModal({
+          tone,
+          title,
+          answer: choiceFullText(correctIdx),
+          sub: subText,
+          dismissLabel: "View Choices & Votes",
+        });
+      } else if (isPlaying && hasAnswered && myAnswer !== null && !overlayDismissed) {
+        showChoiceModal({
+          title: allowChanges ? "Answer Selected" : "Locked In!",
+          answer: choiceFullText(myAnswer),
+          sub: allowChanges
+            ? "Waiting for reveal — tap Change Answer to switch or unselect."
+            : "Waiting for reveal...",
+          dismissLabel: allowChanges ? "Change Answer" : "",
+        });
       }
     }
 
@@ -1673,9 +1737,9 @@
 
     const ffBanner = $("fun-fact-banner");
     const ffText = $("fun-fact-text");
-    const effectiveFunFact = activeReveal ? activeReveal.fun_fact : isPublicReveal ? s.question?.fun_fact : "";
+    const modalShowing = banner && !banner.classList.contains("hidden");
     if (ffBanner && ffText) {
-      if (shouldRevealChoices && s.settings?.show_fun_fact !== false && effectiveFunFact) {
+      if (shouldRevealChoices && s.settings?.show_fun_fact !== false && effectiveFunFact && !modalShowing) {
         ffText.textContent = effectiveFunFact;
         ffBanner.classList.remove("hidden");
       } else {
@@ -1738,7 +1802,9 @@
   function initDisplay() {
     let state = null;
     let lastRoundId = null;
+    let lastPhase = null;
     let localSelectedChoice = null;
+    let overlayDismissed = false;
     const menu = createUnifiedMenu({ view: "display" });
     setupRailAndQrModal(() => state);
 
@@ -1748,6 +1814,11 @@
       if (s.round_id !== lastRoundId) {
         lastRoundId = s.round_id;
         localSelectedChoice = null;
+        overlayDismissed = false;
+      }
+      if (s.phase !== lastPhase) {
+        lastPhase = s.phase;
+        overlayDismissed = false;
       }
       menu.setState(s);
       renderUnifiedGameStage(s, {
@@ -1755,6 +1826,11 @@
         localSelectedChoice,
         livePlayer: null,
         privateReveal: null,
+        overlayDismissed,
+        onDismissOverlay() {
+          overlayDismissed = true;
+          if (state) renderState(state);
+        },
       });
     }
 
@@ -1805,8 +1881,10 @@
     let pendingCustomConfig = null;
     let pendingAction = new URLSearchParams(window.location.search).get("action");
     let lastRoundId = null;
+    let lastPhase = null;
     let localSelectedChoice = null;
     let privateReveal = null;
+    let overlayDismissed = false;
     let socketReady = false;
     let socket = null;
 
@@ -1872,15 +1950,19 @@
       document.body.setAttribute("data-surface", surface);
 
       const identityStrip = $("play-identity-strip");
+      const centerTitle = $("header-center-title");
       const clockEl = $("wall-clock");
       const surfaceBadge = $("surface-badge");
       const quickJoinBtn = $("spectate-quick-join-btn");
 
+      // Wall clock stays visible in the header on both Spectator & Player views
+      if (clockEl) clockEl.classList.remove("hidden");
+
       if (mode === "playing") {
-        identityStrip.classList.remove("hidden");
-        clockEl.classList.add("hidden");
-        surfaceBadge.textContent = "Playing";
-        quickJoinBtn.classList.add("hidden");
+        if (identityStrip) identityStrip.classList.remove("hidden");
+        if (centerTitle) centerTitle.classList.add("hidden");
+        if (surfaceBadge) surfaceBadge.textContent = "Playing";
+        if (quickJoinBtn) quickJoinBtn.classList.add("hidden");
         $("play-brand-name").textContent = me?.name || playerName || prof?.name || "Player";
         const score = me ? (me.total_score ?? me.score ?? 0) : (prof?.stats?.total_score ?? 0);
         const correct = me ? (me.correct_count ?? 0) : (prof?.stats?.correct_count ?? 0);
@@ -1889,15 +1971,21 @@
         $("play-score-badge").textContent = `${score} pts`;
         $("play-header-stats").textContent = `${correct}/${answered} right · +${bonus} spd`;
       } else if (mode === "spectating") {
-        identityStrip.classList.add("hidden");
-        clockEl.classList.remove("hidden");
-        surfaceBadge.textContent = "Spectating · Unranked";
-        quickJoinBtn.classList.remove("hidden");
+        if (identityStrip) identityStrip.classList.add("hidden");
+        if (centerTitle) {
+          centerTitle.textContent = "Spectating";
+          centerTitle.classList.remove("hidden");
+        }
+        if (surfaceBadge) surfaceBadge.textContent = "Spectating · Unranked";
+        if (quickJoinBtn) quickJoinBtn.classList.remove("hidden");
       } else {
-        identityStrip.classList.add("hidden");
-        clockEl.classList.remove("hidden");
-        surfaceBadge.textContent = "Join Trivia";
-        quickJoinBtn.classList.add("hidden");
+        if (identityStrip) identityStrip.classList.add("hidden");
+        if (centerTitle) {
+          centerTitle.textContent = "Join Trivia";
+          centerTitle.classList.remove("hidden");
+        }
+        if (surfaceBadge) surfaceBadge.textContent = "Join Trivia";
+        if (quickJoinBtn) quickJoinBtn.classList.add("hidden");
       }
 
       // Join screen controls: show existing profile pill OR new-name input prominently
@@ -2087,9 +2175,14 @@
       if (s.round_id !== lastRoundId) {
         lastRoundId = s.round_id;
         localSelectedChoice = null;
+        overlayDismissed = false;
         if (privateReveal && privateReveal.round_id !== s.round_id) {
           privateReveal = null;
         }
+      }
+      if (s.phase !== lastPhase) {
+        lastPhase = s.phase;
+        overlayDismissed = false;
       }
 
       const me = syncMyPlayerFromState(s);
@@ -2124,6 +2217,12 @@
         localSelectedChoice,
         livePlayer: me,
         privateReveal,
+        overlayDismissed,
+        onJoinClick: () => handleJoinRequest(null),
+        onDismissOverlay: () => {
+          overlayDismissed = true;
+          if (state) renderPlayState(state);
+        },
       });
     }
 
@@ -2293,12 +2392,9 @@
       mode = "spectating";
       localSelectedChoice = null;
       privateReveal = null;
+      overlayDismissed = false;
       if (state) renderPlayState(state);
       showToast("Spectating — answers are just for fun!", "info");
-    });
-
-    $("spectate-quick-join-btn").addEventListener("click", () => {
-      handleJoinRequest(null);
     });
 
     $("join-switch-profile-btn").addEventListener("click", () => menu.open());
@@ -2327,6 +2423,7 @@
         } else {
           localSelectedChoice = choiceIdx;
         }
+        overlayDismissed = false;
         if (mode === "playing") {
           socket.send({ type: "submit_answer", choice_index: choiceIdx });
         }

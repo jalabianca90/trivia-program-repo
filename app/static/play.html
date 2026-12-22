@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Play Trivia</title>
-  <link rel="stylesheet" href="/static/styles.css?v=0.6.1" />
+  <link rel="stylesheet" href="/static/styles.css?v=0.6.2" />
 </head>
 <body data-view="play" data-surface="spectate">
   <main class="display-shell">
     <section class="display-layout-grid" id="display-layout-grid">
       <div class="display-main">
-        <!-- Unified Header (shared layout across Display, Spectate & Play) -->
+        <!-- Unified Header (shared layout across Spectate & Play) -->
         <header class="display-header">
           <div class="header-left">
             <div class="header-top-controls">
@@ -18,23 +18,16 @@
               <button type="button" class="btn btn-sm players-modal-trigger-mobile" id="open-players-mobile-btn" aria-label="Players and join QR code">Players</button>
             </div>
 
-            <div class="surface-identity">
-              <!-- Shown prominently in Play mode -->
-              <div class="play-identity-strip hidden" id="play-identity-strip">
-                <span class="play-identity-name" id="play-brand-name">Guest</span>
-                <span class="badge tabular play-identity-score" id="play-score-badge">0 pts</span>
-                <span class="play-identity-stats tabular" id="play-header-stats">0/0 right</span>
-              </div>
+            <div class="wall-clock tabular" id="wall-clock">--:--<span class="wall-clock-ampm" id="wall-clock-ampm"></span></div>
+          </div>
 
-              <!-- Shown in Spectate & Landing modes -->
-              <div class="wall-clock tabular" id="wall-clock">--:--<span class="wall-clock-ampm" id="wall-clock-ampm"></span></div>
-
-              <div class="meta-badges">
-                <span class="badge surface-badge" id="surface-badge">Spectating · Unranked</span>
-                <button type="button" class="btn btn-sm btn-primary hidden" id="spectate-quick-join-btn">Join Game</button>
-                <span class="badge" id="phase-badge">Question</span>
-                <span class="badge" id="category-badge">Loading...</span>
-              </div>
+          <div class="header-center">
+            <div class="header-center-title hidden" id="header-center-title">Spectating</div>
+            <!-- Shown prominently in Play mode -->
+            <div class="play-identity-strip hidden" id="play-identity-strip">
+              <span class="play-identity-name" id="play-brand-name">Guest</span>
+              <span class="badge tabular play-identity-score" id="play-score-badge">0 pts</span>
+              <span class="play-identity-stats tabular" id="play-header-stats">0/0 right</span>
             </div>
           </div>
 
@@ -97,37 +90,38 @@
             <h1 class="question-text" id="question-text">Connecting to trivia server...</h1>
           </article>
 
-          <div id="selection-banner" class="locked-banner hidden"></div>
-
-          <div class="choices-grid" id="display-choices">
-            <button type="button" class="display-choice choice-0" data-choice="0">
-              <div class="display-choice-main">
-                <span class="choice-tag">A ●</span>
-                <span class="display-choice-text" id="choice-text-0">—</span>
-              </div>
-              <div class="choice-voters" id="choice-voters-0"></div>
-            </button>
-            <button type="button" class="display-choice choice-1" data-choice="1">
-              <div class="display-choice-main">
-                <span class="choice-tag">B ◆</span>
-                <span class="display-choice-text" id="choice-text-1">—</span>
-              </div>
-              <div class="choice-voters" id="choice-voters-1"></div>
-            </button>
-            <button type="button" class="display-choice choice-2" data-choice="2">
-              <div class="display-choice-main">
-                <span class="choice-tag">C ▲</span>
-                <span class="display-choice-text" id="choice-text-2">—</span>
-              </div>
-              <div class="choice-voters" id="choice-voters-2"></div>
-            </button>
-            <button type="button" class="display-choice choice-3" data-choice="3">
-              <div class="display-choice-main">
-                <span class="choice-tag">D ■</span>
-                <span class="display-choice-text" id="choice-text-3">—</span>
-              </div>
-              <div class="choice-voters" id="choice-voters-3"></div>
-            </button>
+          <div class="choices-stage-wrap">
+            <div class="choices-grid" id="display-choices">
+              <button type="button" class="display-choice choice-0" data-choice="0">
+                <div class="display-choice-main">
+                  <span class="choice-tag">A ●</span>
+                  <span class="display-choice-text" id="choice-text-0">—</span>
+                </div>
+                <div class="choice-voters" id="choice-voters-0"></div>
+              </button>
+              <button type="button" class="display-choice choice-1" data-choice="1">
+                <div class="display-choice-main">
+                  <span class="choice-tag">B ◆</span>
+                  <span class="display-choice-text" id="choice-text-1">—</span>
+                </div>
+                <div class="choice-voters" id="choice-voters-1"></div>
+              </button>
+              <button type="button" class="display-choice choice-2" data-choice="2">
+                <div class="display-choice-main">
+                  <span class="choice-tag">C ▲</span>
+                  <span class="display-choice-text" id="choice-text-2">—</span>
+                </div>
+                <div class="choice-voters" id="choice-voters-2"></div>
+              </button>
+              <button type="button" class="display-choice choice-3" data-choice="3">
+                <div class="display-choice-main">
+                  <span class="choice-tag">D ■</span>
+                  <span class="display-choice-text" id="choice-text-3">—</span>
+                </div>
+                <div class="choice-voters" id="choice-voters-3"></div>
+              </button>
+            </div>
+            <div id="selection-banner" class="locked-banner choice-modal-overlay hidden" role="status" aria-live="polite"></div>
           </div>
 
           <div class="fun-fact-banner hidden" id="fun-fact-banner">
@@ -195,6 +189,6 @@
   </div>
 
   <div class="toast hidden" id="toast"></div>
-  <script src="/static/app.js?v=0.6.1"></script>
+  <script src="/static/app.js?v=0.6.2"></script>
 </body>
 </html>
