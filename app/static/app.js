@@ -1569,132 +1569,47 @@
     const lockedByReveal = Boolean(activeReveal);
 
     const banner = $("selection-banner");
-    const choicesArr = s.question?.choices || [];
-    const choiceFullText = (idx) =>
-      typeof idx === "number" && idx >= 0 && idx < choicesArr.length
-        ? `${CHOICE_LABELS[idx]} — ${choicesArr[idx]}`
-        : "";
     const effectiveFunFact = activeReveal ? activeReveal.fun_fact : isPublicReveal ? s.question?.fun_fact : "";
-
-    function showChoiceModal({ tone = "", title, answer = "", sub = "", joinAction = false, dismissLabel = "" }) {
-      if (!banner) return;
-      banner.className = "locked-banner choice-modal-overlay";
-      if (tone) banner.classList.add(tone);
-
-      const parts = [`<div class="choice-modal-title">${escapeHtml(title)}</div>`];
-      if (answer) {
-        parts.push(`<div class="choice-modal-answer">${escapeHtml(answer)}</div>`);
-      }
-      if (sub) {
-        parts.push(`<p class="choice-modal-sub">${escapeHtml(sub)}</p>`);
-      }
-
-      const actions = [];
-      if (joinAction) {
-        if (onJoinClick) {
-          actions.push(`<button type="button" class="btn btn-primary btn-sm" data-modal-join>Join Game</button>`);
-        } else {
-          actions.push(`<a class="btn btn-primary btn-sm" href="/play?action=join">Join Game</a>`);
-        }
-      }
-      if (dismissLabel && onDismissOverlay) {
-        actions.push(`<button type="button" class="btn btn-sm" data-modal-dismiss>${escapeHtml(dismissLabel)}</button>`);
-      }
-      if (actions.length) {
-        parts.push(`<div class="choice-modal-actions">${actions.join("")}</div>`);
-      }
-
-      banner.innerHTML = parts.join("");
-      banner.classList.remove("hidden");
-
-      const joinEl = banner.querySelector("[data-modal-join]");
-      if (joinEl && onJoinClick) joinEl.addEventListener("click", onJoinClick);
-      const dismissEl = banner.querySelector("[data-modal-dismiss]");
-      if (dismissEl && onDismissOverlay) dismissEl.addEventListener("click", onDismissOverlay);
-    }
+    const showSpectatorHiddenModal = !isPlaying && isReveal && hiddenMode;
 
     if (banner) {
       banner.className = "locked-banner choice-modal-overlay hidden";
       banner.innerHTML = "";
-      if (activeReveal && typeof correctIdx === "number") {
-        const pts = Number(activeReveal.points) || 0;
-        const bonus = Number(activeReveal.time_bonus) || 0;
-        const bonusText = bonus ? ` (+${bonus} speed)` : "";
-        const pickNote =
-          !activeReveal.correct && typeof myAnswer === "number"
-            ? `You picked ${choiceFullText(myAnswer)}. `
-            : "";
-        const subText =
-          s.settings?.show_fun_fact !== false && effectiveFunFact
-            ? `${pickNote}${effectiveFunFact}`
-            : pickNote.trim();
-        showChoiceModal({
-          tone: activeReveal.correct ? "correct" : "wrong",
-          title: activeReveal.correct
-            ? activeReveal.already_answered
-              ? `Previously Answered · Correct! +${pts} pts${bonusText}`
-              : `Correct! +${pts} pts${bonusText}`
-            : activeReveal.already_answered
-              ? "Previously Answered · Not Quite (0 pts)"
-              : "Not Quite",
-          answer: choiceFullText(correctIdx),
-          sub: subText,
-        });
-      } else if (isReveal && hiddenMode) {
-        if (isPlaying) {
-          showChoiceModal({
-            title: "Answer Stayed Hidden",
-            sub: "You didn't pick an option this round — answer next time to unlock the reveal!",
-          });
-        } else {
-          showChoiceModal({
-            tone: "spectate-cta",
-            title: "Answer Revealed to Active Players",
-            answer: myAnswer !== null ? `Your guess: ${CHOICE_LABELS[myAnswer]} (unranked)` : "",
-            sub: "Join the game to answer questions and unlock answers!",
-            joinAction: true,
-          });
-        }
-      } else if (isPublicReveal && typeof correctIdx === "number" && !overlayDismissed) {
-        const earnedBonus = isPlaying && livePlayer?.last_time_bonus ? ` (+${livePlayer.last_time_bonus} speed)` : "";
-        let title = "Correct Answer";
-        let tone = "";
-        let pickNote = "";
+      if (showSpectatorHiddenModal) {
+        banner.className = "locked-banner choice-modal-overlay spectate-cta";
+        const parts = [`<div class="choice-modal-title">Answer Revealed to Active Players</div>`];
         if (myAnswer !== null) {
-          if (myAnswer === correctIdx) {
-            tone = "correct";
-            title =
-              isPlaying && livePlayer?.last_points_earned
-                ? `Correct! +${livePlayer.last_points_earned} pts${earnedBonus}`
-                : "Correct!";
-          } else {
-            tone = "wrong";
-            title = "Not Quite";
-            pickNote = `You picked ${choiceFullText(myAnswer)}. `;
-          }
+          parts.push(`<div class="choice-modal-answer">${escapeHtml(`Your guess: ${CHOICE_LABELS[myAnswer]} (unranked)`)}</div>`);
         }
-        const subText =
-          s.settings?.show_fun_fact !== false && effectiveFunFact
-            ? `${pickNote}${effectiveFunFact}`
-            : pickNote.trim();
-        showChoiceModal({
-          tone,
-          title,
-          answer: choiceFullText(correctIdx),
-          sub: subText,
-          dismissLabel: "View Choices & Votes",
-        });
-      } else if (isPlaying && hasAnswered && myAnswer !== null && !overlayDismissed) {
-        showChoiceModal({
-          title: allowChanges ? "Answer Selected" : "Locked In!",
-          answer: choiceFullText(myAnswer),
-          sub: allowChanges
-            ? "Waiting for reveal — tap Change Answer to switch or unselect."
-            : "Waiting for reveal...",
-          dismissLabel: allowChanges ? "Change Answer" : "",
-        });
+        parts.push(`<p class="choice-modal-sub">Join the game to answer questions and unlock answers!</p>`);
+        const joinActionHtml = onJoinClick
+          ? `<button type="button" class="btn btn-primary btn-sm" data-modal-join>Join Game</button>`
+          : `<a class="btn btn-primary btn-sm" href="/play?action=join">Join Game</a>`;
+        parts.push(`<div class="choice-modal-actions">${joinActionHtml}</div>`);
+        banner.innerHTML = parts.join("");
+        banner.classList.remove("hidden");
+
+        const joinEl = banner.querySelector("[data-modal-join]");
+        if (joinEl && onJoinClick) joinEl.addEventListener("click", onJoinClick);
       }
     }
+
+    const choicesWrap = banner?.closest(".choices-stage-wrap");
+    if (choicesWrap) {
+      choicesWrap.classList.toggle("has-modal", showSpectatorHiddenModal);
+    }
+
+    const earnedPts = activeReveal
+      ? Number(activeReveal.points) || 0
+      : isPlaying && livePlayer
+        ? Number(livePlayer.last_points_earned) || 0
+        : 0;
+    const earnedBonus = activeReveal
+      ? Number(activeReveal.time_bonus) || 0
+      : isPlaying && livePlayer
+        ? Number(livePlayer.last_time_bonus) || 0
+        : 0;
+    const isPlayerMissedHidden = isReveal && hiddenMode && isPlaying && !shouldRevealChoices;
 
     const breakdownMap = new Map();
     (s.answer_breakdown || []).forEach((b) => breakdownMap.set(b.choice_index, b.players || []));
@@ -1703,11 +1618,17 @@
       const btn = document.querySelector(`.display-choice[data-choice="${i}"]`);
       const textEl = $(`choice-text-${i}`);
       const votersEl = $(`choice-voters-${i}`);
+      const ptsEl = $(`choice-points-${i}`);
       if (!btn || !textEl) continue;
 
       textEl.textContent = s.question?.choices?.[i] ?? "—";
       btn.disabled = s.phase !== "question" || lockedByReveal || (hasAnswered && !allowChanges);
       btn.classList.remove("selected", "correct", "wrong", "dimmed");
+
+      if (ptsEl) {
+        ptsEl.className = "choice-points-pill tabular hidden";
+        ptsEl.textContent = "";
+      }
 
       if (shouldRevealChoices && typeof correctIdx === "number") {
         if (i === correctIdx) {
@@ -1717,6 +1638,17 @@
         } else {
           btn.classList.add("dimmed");
         }
+        if (ptsEl && isPlaying && i === myAnswer) {
+          if (myAnswer === correctIdx) {
+            ptsEl.className = "choice-points-pill tabular is-correct";
+            ptsEl.textContent = earnedBonus > 0 ? `+${earnedPts} pts (+${earnedBonus} spd)` : `+${earnedPts} pts`;
+          } else {
+            ptsEl.className = "choice-points-pill tabular is-wrong";
+            ptsEl.textContent = "0 pts";
+          }
+        }
+      } else if (isPlayerMissedHidden) {
+        btn.classList.add("dimmed");
       } else if (hasAnswered && myAnswer !== null) {
         if (i === myAnswer) {
           btn.classList.add("selected");
@@ -1735,19 +1667,48 @@
       }
     }
 
+    // Fun fact & result card directly beneath the answer grid (both desktop & mobile)
     const ffBanner = $("fun-fact-banner");
-    const ffText = $("fun-fact-text");
-    const modalShowing = Boolean(banner && !banner.classList.contains("hidden"));
-    const choicesWrap = banner?.closest(".choices-stage-wrap");
-    if (choicesWrap) {
-      choicesWrap.classList.toggle("has-modal", modalShowing);
-    }
-    if (ffBanner && ffText) {
-      if (shouldRevealChoices && s.settings?.show_fun_fact !== false && effectiveFunFact && !modalShowing) {
-        ffText.textContent = effectiveFunFact;
+    if (ffBanner) {
+      ffBanner.className = "fun-fact-banner hidden";
+      if (shouldRevealChoices && typeof correctIdx === "number") {
+        const showFf = s.settings?.show_fun_fact !== false && Boolean(effectiveFunFact);
+        let headline = "";
+        if (isPlaying && myAnswer !== null) {
+          const isPrev = Boolean(activeReveal?.already_answered);
+          const bonusSuffix = earnedBonus > 0 ? ` (+${earnedBonus} speed)` : "";
+          if (myAnswer === correctIdx) {
+            ffBanner.classList.add("is-correct");
+            headline = isPrev
+              ? `Previously Answered · Correct! +${earnedPts} pts${bonusSuffix}`
+              : `Correct! +${earnedPts} pts${bonusSuffix}`;
+          } else {
+            ffBanner.classList.add("is-wrong");
+            headline = isPrev
+              ? "Previously Answered · Not Quite (0 pts)"
+              : "Not Quite · 0 pts";
+          }
+        } else if (isReveal && !hiddenMode && isPlaying && myAnswer === null) {
+          headline = `Time's up — Correct answer: ${CHOICE_LABELS[correctIdx]}`;
+        }
+
+        const lines = [];
+        if (headline) {
+          lines.push(`<div class="reveal-card-headline">${escapeHtml(headline)}</div>`);
+        }
+        if (showFf) {
+          lines.push(`<div class="reveal-card-fact"><strong>Fun Fact:</strong> <span>${escapeHtml(effectiveFunFact)}</span></div>`);
+        }
+        if (lines.length > 0) {
+          ffBanner.innerHTML = lines.join("");
+          ffBanner.classList.remove("hidden");
+        }
+      } else if (isPlayerMissedHidden) {
+        ffBanner.classList.add("is-hidden-note");
+        ffBanner.innerHTML =
+          `<div class="reveal-card-headline">Answer Stayed Hidden</div>` +
+          `<div class="reveal-card-fact">You didn't pick an option this round — answer next time to unlock the reveal!</div>`;
         ffBanner.classList.remove("hidden");
-      } else {
-        ffBanner.classList.add("hidden");
       }
     }
   }

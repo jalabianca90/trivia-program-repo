@@ -2232,6 +2232,75 @@ body[data-surface="spectate"] .header-center-title {
   text-decoration: none;
 }
 
+/* Points badge rendered directly inside the player's selected choice card */
+.choice-points-pill {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.choice-points-pill.is-correct {
+  background: var(--success);
+  color: #05160b;
+}
+
+.choice-points-pill.is-wrong {
+  background: var(--danger);
+  color: #ffffff;
+}
+
+/* Enhanced result + Fun Fact card beneath the answer grid */
+.fun-fact-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fun-fact-banner.is-correct {
+  border-color: var(--success);
+  background: var(--success-soft);
+}
+
+.fun-fact-banner.is-wrong {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.fun-fact-banner.is-hidden-note {
+  border-color: var(--border-strong);
+  background: var(--bg-card);
+  color: var(--text-muted);
+}
+
+.reveal-card-headline {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: var(--text);
+}
+
+.fun-fact-banner.is-correct .reveal-card-headline {
+  color: var(--success);
+}
+
+.fun-fact-banner.is-wrong .reveal-card-headline {
+  color: var(--danger);
+}
+
+.reveal-card-fact {
+  font-size: 0.96rem;
+  line-height: 1.48;
+  color: var(--text);
+}
+
+.fun-fact-banner.is-hidden-note .reveal-card-fact {
+  color: var(--text-muted);
+}
+
 .choices-grid {
   transition: filter 0.2s ease, opacity 0.2s ease;
 }

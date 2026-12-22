@@ -66,12 +66,12 @@ async def run_all():
     assert status == 200 and json.loads(raw) == {"status": "ok"}, f"Bad health: {status} {raw}"
     print("[PASS] /health returned ok")
 
-    # 2. All four HTML views + v0.6.4 header & responsive choices-grid modal markers
+    # 2. All four HTML views + v0.6.5 simplified answering UX markers
     for path, markers in [
-        ("/", ['data-view="display"', 'data-surface="spectate"', 'id="header-center-title">Spectating<', 'choices-stage-wrap', 'choice-modal-overlay', 'id="wall-clock"', 'id="display-rail"', 'id="qr-dock"', 'id="display-player-sidebar"', 'id="open-menu-btn"', 'id="open-players-mobile-btn"', 'id="toggle-rail-btn"', 'id="selection-banner"', '?v=0.6.4']),
-        ("/home", ['data-view="home"', 'data-surface="home"', 'Trivia Night', 'Spectator Display', 'home-ambient-bg', 'id="open-menu-btn"', 'id="home-player-name"', 'id="home-open-stats-btn"', 'id="home-open-profiles-btn"', 'id="home-live-pill"', 'home-tidbits-grid', '?v=0.6.4']),
-        ("/play", ['data-view="play"', 'id="play-brand-name"', 'id="play-header-stats"', 'id="header-center-title"', 'id="wall-clock"', 'choices-stage-wrap', 'choice-modal-overlay', 'id="join-name-input"', 'id="quick-start-btn"', 'id="spectate-btn"', 'id="open-menu-btn"', 'id="open-players-mobile-btn"', 'id="toggle-rail-btn"', 'id="display-rail"', 'id="play-modal-player-list"', '?v=0.6.4']),
-        ("/admin", ['data-view="admin"', 'id="setting-show-player-sidebar"', 'id="setting-allow-answer-changes"', 'id="setting-hidden-answers"', 'id="setting-reveal-on-answer"', 'id="open-menu-btn"', '?v=0.6.4']),
+        ("/", ['data-view="display"', 'data-surface="spectate"', 'id="header-center-title">Spectating<', 'choices-stage-wrap', 'choice-modal-overlay', 'id="choice-points-0"', 'id="wall-clock"', 'id="display-rail"', 'id="qr-dock"', 'id="display-player-sidebar"', 'id="open-menu-btn"', 'id="open-players-mobile-btn"', 'id="toggle-rail-btn"', 'id="selection-banner"', '?v=0.6.5']),
+        ("/home", ['data-view="home"', 'data-surface="home"', 'Trivia Night', 'Spectator Display', 'home-ambient-bg', 'id="open-menu-btn"', 'id="home-player-name"', 'id="home-open-stats-btn"', 'id="home-open-profiles-btn"', 'id="home-live-pill"', 'home-tidbits-grid', '?v=0.6.5']),
+        ("/play", ['data-view="play"', 'id="play-brand-name"', 'id="play-header-stats"', 'id="header-center-title"', 'id="wall-clock"', 'choices-stage-wrap', 'choice-modal-overlay', 'id="choice-points-0"', 'id="join-name-input"', 'id="quick-start-btn"', 'id="spectate-btn"', 'id="open-menu-btn"', 'id="open-players-mobile-btn"', 'id="toggle-rail-btn"', 'id="display-rail"', 'id="play-modal-player-list"', '?v=0.6.5']),
+        ("/admin", ['data-view="admin"', 'id="setting-show-player-sidebar"', 'id="setting-allow-answer-changes"', 'id="setting-hidden-answers"', 'id="setting-reveal-on-answer"', 'id="open-menu-btn"', '?v=0.6.5']),
     ]:
         status, headers, raw = http_req(path)
         text = raw.decode("utf-8")
@@ -87,7 +87,7 @@ async def run_all():
             assert "TV Display" not in text, "/home should reference Spectator Display, not TV Display!"
         if path == "/":
             assert "TV Display" not in text, "/ should be Spectator Display, not TV Display!"
-    print("[PASS] /, /home, /play, /admin views, cache headers, and v0.6.4 markers verified")
+    print("[PASS] /, /home, /play, /admin views, cache headers, and v0.6.5 markers verified")
 
     # 3. QR code PNG & SVG + join-info
     status, _, png = http_req("/api/qr")

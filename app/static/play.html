@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Play Trivia</title>
-  <link rel="stylesheet" href="/static/styles.css?v=0.6.4" />
+  <link rel="stylesheet" href="/static/styles.css?v=0.6.5" />
 </head>
 <body data-view="play" data-surface="spectate">
   <main class="display-shell">
@@ -96,6 +96,7 @@
                 <div class="display-choice-main">
                   <span class="choice-tag">A ●</span>
                   <span class="display-choice-text" id="choice-text-0">—</span>
+                  <span class="choice-points-pill tabular hidden" id="choice-points-0"></span>
                 </div>
                 <div class="choice-voters" id="choice-voters-0"></div>
               </button>
@@ -103,6 +104,7 @@
                 <div class="display-choice-main">
                   <span class="choice-tag">B ◆</span>
                   <span class="display-choice-text" id="choice-text-1">—</span>
+                  <span class="choice-points-pill tabular hidden" id="choice-points-1"></span>
                 </div>
                 <div class="choice-voters" id="choice-voters-1"></div>
               </button>
@@ -110,6 +112,7 @@
                 <div class="display-choice-main">
                   <span class="choice-tag">C ▲</span>
                   <span class="display-choice-text" id="choice-text-2">—</span>
+                  <span class="choice-points-pill tabular hidden" id="choice-points-2"></span>
                 </div>
                 <div class="choice-voters" id="choice-voters-2"></div>
               </button>
@@ -117,6 +120,7 @@
                 <div class="display-choice-main">
                   <span class="choice-tag">D ■</span>
                   <span class="display-choice-text" id="choice-text-3">—</span>
+                  <span class="choice-points-pill tabular hidden" id="choice-points-3"></span>
                 </div>
                 <div class="choice-voters" id="choice-voters-3"></div>
               </button>
@@ -189,6 +193,6 @@
   </div>
 
   <div class="toast hidden" id="toast"></div>
-  <script src="/static/app.js?v=0.6.4"></script>
+  <script src="/static/app.js?v=0.6.5"></script>
 </body>
 </html>

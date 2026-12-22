@@ -4,6 +4,18 @@ All notable changes to the **Persistent Trivia Program** are recorded here in re
 
 ---
 
+## [v0.6.5 — `feature/hidden-answers`] — 2026-12-22
+### Changed
+- **Simplified Answering & Reveal UX (`/` & `/play`):**
+  - **Blur/modal overlay reserved strictly for Spectator + `hidden_answers` reveal:** While waiting for the timer after selecting an answer, active players simply see their pick in `.selected` state and the other 3 choices `.dimmed` (no modal, no blur).
+  - **Inline points badge on selected choice card:** Added `.choice-points-pill` (`#choice-points-0..3`) inside `.display-choice-main` showing **`+15 pts (+5 spd)`** (green) or **`0 pts`** (red) right on the player's selected answer card during both first reveals and previously answered repeats (matching the sidebar's `prev-pill`).
+  - **Unified result & Fun Fact card beneath the grid (desktop & mobile):** `#fun-fact-banner` now displays the result headline (including `Previously Answered · ...` on repeats) and Fun Fact directly beneath the unblurred color-coded answer grid on both desktop and mobile.
+  - **Missed question in hidden mode:** Active players who do not answer simply see dimmed unblurred choices with an *"Answer Stayed Hidden"* note beneath.
+  - **Classic mode (`hidden_answers=False`):** Spectators see the normal unblurred color-coded choices, voter chips, and fun fact beneath.
+- Bumped asset query strings to `?v=0.6.5` across all four HTML views and updated `tests/verify_e2e.py`.
+
+---
+
 ## [v0.6.4 — `feature/hidden-answers`] — 2026-12-22
 ### Added
 - **Separate `reveal_on_answer` Admin Control (`app/models.py`, `app/state.py`, `app/static/admin.html`, `app/static/app.js`):**
