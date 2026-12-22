@@ -4,6 +4,15 @@ All notable changes to the **Persistent Trivia Program** are recorded here in re
 
 ---
 
+## [v0.6.1 — `feature/hidden-answers`] — 2026-12-21
+### Changed
+- **Removed Spectator Local Answer Reveals:** Removed the `local_reveal` WebSocket endpoint/handler (`app/main.py`, `app/state.py`, `app/static/app.js`) so spectators can no longer unlock answers by tapping an option in `hidden_answers` mode. Only joined players receive private `question_reveal` payloads after submitting an answer.
+- **Unified Spectator Display (Removed "TV Display"):** Converted `/` ([display.html](app/static/display.html)) to use the **Spectator Display** surface (`data-surface="spectate"`, `Spectating · Unranked` badge + **Join Game** button in the header), renamed `Main Display` → `Spectator Display` in the unified Menu drawer, and updated `/home` CTAs and copy to reference **Spectator Display** / **Spectate Live**.
+- **Clear Spectator Join & Reveal Messaging:** In `hidden_answers` mode, spectators always see an amber callout banner explaining that answers are revealed only to active players and inviting them to join — both during questions and during reveal, whether or not they tapped an unranked guess.
+- Bumped asset query strings to `?v=0.6.1` across `/`, `/home`, `/play`, and `/admin` and updated `tests/verify_e2e.py` to assert `local_reveal` is blocked and `/` uses the Spectator surface.
+
+---
+
 ## [v0.6.0 — `feature/hidden-answers`] — 2026-12-21
 ### Added
 - **Hidden Answers Mode (`hidden_answers`, default ON on `feature/hidden-answers`):**

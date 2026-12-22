@@ -2078,6 +2078,16 @@ body[data-surface="spectate"] .question-card {
   border-color: rgba(245, 158, 11, 0.42);
 }
 
+.meta-badges a.btn {
+  text-decoration: none;
+}
+
+.locked-banner.spectate-cta {
+  background: var(--warning-soft);
+  border-color: var(--warning);
+  color: var(--text);
+}
+
 /* Prominent Play Mode identity strip (replaces large clock while playing) */
 .play-identity-strip {
   display: flex;

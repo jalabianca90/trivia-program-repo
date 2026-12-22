@@ -677,29 +677,6 @@ class GameEngine:
                 return None
             return self._build_player_reveal_payload(player)
 
-    async def get_local_reveal(self, round_id: str, choice_index: int) -> dict[str, Any] | None:
-        if choice_index not in (0, 1, 2, 3):
-            return None
-        async with self._lock:
-            if round_id != self.round_id or self.current_question.id == FALLBACK_QUESTION.id:
-                return None
-            if self.phase == "scoreboard":
-                return None
-            correct_idx = self.current_question.correct_index
-            return {
-                "type": "question_reveal",
-                "round_id": self.round_id,
-                "question_id": self.current_question.id,
-                "correct_index": correct_idx,
-                "fun_fact": (self.current_question.fun_fact if self.settings.show_fun_fact else ""),
-                "my_choice": choice_index,
-                "correct": choice_index == correct_idx,
-                "points": 0,
-                "time_bonus": 0,
-                "already_answered": False,
-                "unranked": True,
-            }
-
     def _sync_attract_clock(self, now: float, *, force_new_round: bool = False) -> bool:
         cycle_sec = int(self.ATTRACT_CYCLE_SECONDS)
         q_sec = int(self.ATTRACT_QUESTION_SECONDS)

@@ -651,8 +651,8 @@
                 <div class="drawer-nav-list">
                   <a class="menu-nav-row ${view === "display" ? "is-active" : ""}" href="/">
                     <span class="menu-nav-main">
-                      <span>Main Display</span>
-                      <span class="menu-nav-sub">TV / ambient clock screen (/)</span>
+                      <span>Spectator Display</span>
+                      <span class="menu-nav-sub">Shared live view — unranked (/)</span>
                     </span>
                     ${view === "display" ? '<span class="menu-badge-active">Active</span>' : ""}
                   </a>
@@ -1584,9 +1584,22 @@
         }
       } else if (isReveal && hiddenMode) {
         banner.classList.remove("hidden");
-        banner.textContent = isPlaying
-          ? "Time's up — answer stayed hidden since you didn't pick an option."
-          : "Answer hidden — pick an option to reveal it on this screen!";
+        if (isPlaying) {
+          banner.textContent = "Time's up — answer stayed hidden since you didn't pick an option.";
+        } else {
+          banner.classList.add("spectate-cta");
+          banner.textContent =
+            myAnswer !== null
+              ? `Answer is being revealed to active players · Your guess: ${CHOICE_LABELS[myAnswer]} — Join the game to play & unlock answers!`
+              : "Answer is being revealed to active players — Join the game to answer questions and unlock answers!";
+        }
+      } else if (!isPlaying && hiddenMode) {
+        banner.classList.remove("hidden");
+        banner.classList.add("spectate-cta");
+        banner.textContent =
+          myAnswer !== null
+            ? `Your guess: ${CHOICE_LABELS[myAnswer]} (unranked) — Join the game to score points and reveal answers!`
+            : "Spectating · Join the game to answer questions and reveal the answers!";
       } else if (isPublicReveal && typeof correctIdx === "number") {
         if (myAnswer !== null || isPlaying) {
           banner.classList.remove("hidden");
@@ -1719,14 +1732,13 @@
   }
 
   // ==================================================================
-  // Main Display Controller (/)
+  // Spectator Display Controller (/)
   // ==================================================================
 
   function initDisplay() {
     let state = null;
     let lastRoundId = null;
     let localSelectedChoice = null;
-    let privateReveal = null;
     const menu = createUnifiedMenu({ view: "display" });
     setupRailAndQrModal(() => state);
 
@@ -1736,14 +1748,13 @@
       if (s.round_id !== lastRoundId) {
         lastRoundId = s.round_id;
         localSelectedChoice = null;
-        privateReveal = null;
       }
       menu.setState(s);
       renderUnifiedGameStage(s, {
-        surface: "display",
+        surface: "spectate",
         localSelectedChoice,
         livePlayer: null,
-        privateReveal,
+        privateReveal: null,
       });
     }
 
@@ -1753,12 +1764,6 @@
         setConnDot(online, online ? "Live · Clock Synced" : "Reconnecting...");
       },
       onMessage(msg) {
-        if (msg.type === "question_reveal") {
-          if (!state || msg.round_id === state.round_id) {
-            privateReveal = msg;
-            if (state) renderState(state);
-          }
-        }
         if (msg.state) renderState(msg.state);
       },
     });
@@ -1766,16 +1771,8 @@
     document.querySelectorAll(".display-choice").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (!state || state.phase !== "question") return;
-        const hiddenMode = Boolean(state.settings?.hidden_answers);
         const allowChanges = state.settings?.allow_answer_changes !== false;
         const idx = parseInt(btn.dataset.choice, 10);
-        if (hiddenMode) {
-          if (privateReveal && privateReveal.round_id === state.round_id) return;
-          localSelectedChoice = idx;
-          socket.send({ type: "local_reveal", round_id: state.round_id, choice_index: idx });
-          renderState(state);
-          return;
-        }
         if (localSelectedChoice !== null) {
           if (!allowChanges) return;
           localSelectedChoice = localSelectedChoice === idx ? null : idx;
@@ -2318,12 +2315,6 @@
         if (lockedByPrev) return;
         if (hiddenMode && privateReveal && privateReveal.round_id === state.round_id) return;
 
-        if (mode === "spectating" && hiddenMode) {
-          localSelectedChoice = choiceIdx;
-          socket.send({ type: "local_reveal", round_id: state.round_id, choice_index: choiceIdx });
-          renderPlayState(state);
-          return;
-        }
         if (mode === "playing" && hiddenMode) {
           localSelectedChoice = choiceIdx;
           socket.send({ type: "submit_answer", choice_index: choiceIdx });

@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Persistent Trivia — Live Display</title>
-  <link rel="stylesheet" href="/static/styles.css?v=0.6.0" />
+  <title>Persistent Trivia — Spectator Display</title>
+  <link rel="stylesheet" href="/static/styles.css?v=0.6.1" />
 </head>
-<body data-view="display" data-surface="display">
+<body data-view="display" data-surface="spectate">
   <main class="display-shell">
     <section class="display-layout-grid" id="display-layout-grid">
       <div class="display-main">
@@ -21,7 +21,8 @@
             <div class="surface-identity">
               <div class="wall-clock tabular" id="wall-clock">--:--<span class="wall-clock-ampm" id="wall-clock-ampm"></span></div>
               <div class="meta-badges">
-                <span class="badge surface-badge" id="surface-badge">TV Display</span>
+                <span class="badge surface-badge" id="surface-badge">Spectating · Unranked</span>
+                <a class="btn btn-sm btn-primary" id="spectate-quick-join-btn" href="/play?action=join">Join Game</a>
                 <span class="badge" id="phase-badge">Question</span>
                 <span class="badge" id="category-badge">Loading...</span>
               </div>
@@ -149,6 +150,6 @@
   </div>
 
   <div class="toast hidden" id="toast"></div>
-  <script src="/static/app.js?v=0.6.0"></script>
+  <script src="/static/app.js?v=0.6.1"></script>
 </body>
 </html>

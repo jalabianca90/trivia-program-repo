@@ -287,15 +287,6 @@ async def websocket_endpoint(websocket: WebSocket) -> None:
                 initial_reveal = await engine.get_player_reveal(player.id)
                 if initial_reveal is not None:
                     await engine.manager.send_to(websocket, initial_reveal)
-            elif msg_type == "local_reveal":
-                round_id = str(message.get("round_id") or "")
-                try:
-                    choice_index = int(message.get("choice_index"))
-                except (TypeError, ValueError):
-                    continue
-                reveal = await engine.get_local_reveal(round_id, choice_index)
-                if reveal is not None:
-                    await engine.manager.send_to(websocket, reveal)
             elif msg_type == "submit_answer":
                 if not player_id:
                     await engine.manager.send_to(

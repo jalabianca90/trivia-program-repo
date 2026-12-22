@@ -66,12 +66,12 @@ async def run_all():
     assert status == 200 and json.loads(raw) == {"status": "ok"}, f"Bad health: {status} {raw}"
     print("[PASS] /health returned ok")
 
-    # 2. All four HTML views + v0.6.0 Hidden Answers & unified layout markers
+    # 2. All four HTML views + v0.6.1 Spectator & Player unification markers
     for path, markers in [
-        ("/", ['data-view="display"', 'data-surface="display"', 'id="display-rail"', 'id="qr-dock"', 'id="display-player-sidebar"', 'id="open-menu-btn"', 'id="open-players-mobile-btn"', 'id="toggle-rail-btn"', 'id="selection-banner"', '?v=0.6.0']),
-        ("/home", ['data-view="home"', 'data-surface="home"', 'Trivia Night', 'home-ambient-bg', 'id="open-menu-btn"', 'id="home-player-name"', 'id="home-open-stats-btn"', 'id="home-open-profiles-btn"', 'id="home-live-pill"', 'home-tidbits-grid', '?v=0.6.0']),
-        ("/play", ['data-view="play"', 'id="play-brand-name"', 'id="play-header-stats"', 'id="join-name-input"', 'id="quick-start-btn"', 'id="spectate-btn"', 'id="open-menu-btn"', 'id="open-players-mobile-btn"', 'id="toggle-rail-btn"', 'id="display-rail"', 'id="play-modal-player-list"', '?v=0.6.0']),
-        ("/admin", ['data-view="admin"', 'id="setting-show-player-sidebar"', 'id="setting-allow-answer-changes"', 'id="setting-hidden-answers"', 'id="open-menu-btn"', '?v=0.6.0']),
+        ("/", ['data-view="display"', 'data-surface="spectate"', 'Spectating · Unranked', 'id="spectate-quick-join-btn"', 'id="display-rail"', 'id="qr-dock"', 'id="display-player-sidebar"', 'id="open-menu-btn"', 'id="open-players-mobile-btn"', 'id="toggle-rail-btn"', 'id="selection-banner"', '?v=0.6.1']),
+        ("/home", ['data-view="home"', 'data-surface="home"', 'Trivia Night', 'Spectator Display', 'home-ambient-bg', 'id="open-menu-btn"', 'id="home-player-name"', 'id="home-open-stats-btn"', 'id="home-open-profiles-btn"', 'id="home-live-pill"', 'home-tidbits-grid', '?v=0.6.1']),
+        ("/play", ['data-view="play"', 'id="play-brand-name"', 'id="play-header-stats"', 'id="join-name-input"', 'id="quick-start-btn"', 'id="spectate-btn"', 'id="open-menu-btn"', 'id="open-players-mobile-btn"', 'id="toggle-rail-btn"', 'id="display-rail"', 'id="play-modal-player-list"', '?v=0.6.1']),
+        ("/admin", ['data-view="admin"', 'id="setting-show-player-sidebar"', 'id="setting-allow-answer-changes"', 'id="setting-hidden-answers"', 'id="open-menu-btn"', '?v=0.6.1']),
     ]:
         status, headers, raw = http_req(path)
         text = raw.decode("utf-8")
@@ -82,7 +82,10 @@ async def run_all():
             assert marker in text, f"Missing marker {marker} on {path}"
         if path == "/home":
             assert 'id="countdown-number"' not in text, "/home must not include a countdown timer!"
-    print("[PASS] /, /home, /play, /admin views, cache headers, and v0.6.0 markers verified")
+            assert "TV Display" not in text, "/home should reference Spectator Display, not TV Display!"
+        if path == "/":
+            assert "TV Display" not in text, "/ should be Spectator Display, not TV Display!"
+    print("[PASS] /, /home, /play, /admin views, cache headers, and v0.6.1 markers verified")
 
     # 3. QR code PNG & SVG + join-info
     status, _, png = http_req("/api/qr")
@@ -128,14 +131,19 @@ async def run_all():
         await ws_p2.recv()
         await ws_p3.recv()
 
-        # 5a. Hidden Answers mode (default ON): private reveal, repeat lock, previous_answer summary, local_reveal
+        # 5a. Hidden Answers mode (default ON): private reveal for joined players only, repeat lock, previous_answer summary
         cur_q_id = init_disp["state"]["question"]["id"]
         cur_round_id = init_disp["state"]["round_id"]
 
-        # Verify Spectate/Display local_reveal returns private unranked reveal without adding a player
+        # Verify spectators CANNOT reveal answers via local_reveal
         await ws_disp.send(json.dumps({"type": "local_reveal", "round_id": cur_round_id, "choice_index": 1}))
-        disp_rev = await wait_for_event(ws_disp, lambda m: m.get("type") == "question_reveal")
-        assert disp_rev["unranked"] is True and disp_rev["correct_index"] in (0, 1, 2, 3)
+        await ws_disp.send(json.dumps({"type": "ping"}))
+        got_pong_no_rev = False
+        while not got_pong_no_rev:
+            m = json.loads(await asyncio.wait_for(ws_disp.recv(), timeout=5.0))
+            assert m.get("type") != "question_reveal", f"Spectator must not receive question_reveal! Got {m}"
+            if m.get("type") == "pong":
+                got_pong_no_rev = True
 
         # Player with pre-existing answer_history for the CURRENT question gets locked & flagged with previous_answer
         await ws_p2.send(
@@ -230,7 +238,7 @@ async def run_all():
         assert rev_hid["answer_breakdown"] == []
         # Return to Attract Mode & confirm Alice's saved stats restored
         http_req("/api/admin/session/attract", method="POST")
-        print("[PASS] Hidden answers verified (private reveal, lock-on-reveal, repeat lock, previous_answer badge, unranked local_reveal)")
+        print("[PASS] Hidden answers verified (private reveal for players only, spectator local_reveal blocked, lock-on-reveal, repeat lock, previous_answer badge)")
 
         # Switch hidden_answers=False to verify classic reveal & allow_answer_changes behavior too
         http_req(
