@@ -458,6 +458,20 @@ class GameEngine:
         self.settings = AttractSettings()
         self.players: dict[str, Player] = {}
 
+        q_secs = max(5.0, float(os.getenv("ATTRACT_QUESTION_SECONDS", "90") or 90))
+        r_secs = max(3.0, float(os.getenv("ATTRACT_REVEAL_SECONDS", "30") or 30))
+        pool_limit = max(0, int(os.getenv("ATTRACT_POOL_LIMIT", "0") or 0))
+        self.ATTRACT_QUESTION_SECONDS = q_secs
+        self.ATTRACT_CYCLE_SECONDS = q_secs + r_secs
+        self.ATTRACT_POOL_LIMIT = pool_limit
+        logger.info(
+            "Attract config: question=%.0fs reveal=%.0fs cycle=%.0fs pool_limit=%s",
+            self.ATTRACT_QUESTION_SECONDS,
+            r_secs,
+            self.ATTRACT_CYCLE_SECONDS,
+            self.ATTRACT_POOL_LIMIT or "all",
+        )
+
         self._lock = asyncio.Lock()
         self._stop_event = asyncio.Event()
         self._last_heartbeat_at = 0.0
@@ -491,6 +505,8 @@ class GameEngine:
 
     def _next_attract_question(self, exclude_id: str | None = None) -> Question:
         pool = self.repo.get_active_pool(self.settings.disabled_categories)
+        if self.ATTRACT_POOL_LIMIT > 0:
+            pool = pool[: self.ATTRACT_POOL_LIMIT]
         if not pool:
             return FALLBACK_QUESTION
 
