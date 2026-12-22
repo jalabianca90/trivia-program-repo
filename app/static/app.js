@@ -1737,7 +1737,11 @@
 
     const ffBanner = $("fun-fact-banner");
     const ffText = $("fun-fact-text");
-    const modalShowing = banner && !banner.classList.contains("hidden");
+    const modalShowing = Boolean(banner && !banner.classList.contains("hidden"));
+    const choicesWrap = banner?.closest(".choices-stage-wrap");
+    if (choicesWrap) {
+      choicesWrap.classList.toggle("has-modal", modalShowing);
+    }
     if (ffBanner && ffText) {
       if (shouldRevealChoices && s.settings?.show_fun_fact !== false && effectiveFunFact && !modalShowing) {
         ffText.textContent = effectiveFunFact;

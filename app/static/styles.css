@@ -2232,6 +2232,33 @@ body[data-surface="spectate"] .header-center-title {
   text-decoration: none;
 }
 
+.choices-grid {
+  transition: filter 0.2s ease, opacity 0.2s ease;
+}
+
+/* Desktop: place modal cleanly beneath the answer grid and blur the grid */
+@media (min-width: 769px) {
+  .choices-stage-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .choices-stage-wrap.has-modal .choices-grid {
+    filter: blur(8px);
+    opacity: 0.45;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .locked-banner.choice-modal-overlay {
+    position: static;
+    inset: auto;
+    z-index: auto;
+    backdrop-filter: none;
+  }
+}
+
 @media (max-width: 640px) {
   .header-center {
     order: 3;

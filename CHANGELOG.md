@@ -4,6 +4,13 @@ All notable changes to the **Persistent Trivia Program** are recorded here in re
 
 ---
 
+## [v0.6.3 — `feature/hidden-answers`] — 2026-12-21
+### Changed
+- **Responsive Selection/Reveal Modal (`/` & `/play`):** On desktop (`>= 769px`), `#selection-banner` now sits cleanly beneath `.choices-grid` (in the fun-fact slot) while blurring and dimming the choices grid via `.choices-stage-wrap.has-modal .choices-grid` (`filter: blur(8px); opacity: 0.45; pointer-events: none;`). On mobile (`<= 768px`), it continues to appear as an overlay directly on top of the choices grid.
+- Bumped asset query strings to `?v=0.6.3` across all four HTML views and updated `tests/verify_e2e.py`.
+
+---
+
 ## [v0.6.2 — `feature/hidden-answers`] — 2026-12-21
 ### Changed
 - **Full Choices-Grid Selection & Reveal Modal (`/` & `/play`):** Wrapped `#display-choices` and `#selection-banner` in `.choices-stage-wrap` and styled `#selection-banner` as a centered `.choice-modal-overlay` covering the entire choices grid, showing the result headline, answer letter + choice text, fun fact (or your pick if wrong), and contextual action buttons (`Join Game` on Spectator reveal, `Change Answer` when changeable in classic mode, `View Choices & Votes` on classic reveal). During active `question` phase on Spectator view, choices remain uncovered so spectators can read and tap along.
