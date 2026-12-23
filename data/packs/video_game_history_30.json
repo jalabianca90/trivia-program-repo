@@ -1,0 +1,422 @@
+[
+  {
+    "category": "Early Arcade & 4th Gen",
+    "prompt": "Which 1972 Atari cabinet became the first commercially successful arcade video game, helping launch the industry?",
+    "choices": [
+      "Space Invaders",
+      "Pong",
+      "Asteroids",
+      "Breakout"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Designed by Allan Alcorn as a training exercise, Pong proved so profitable that its first test cabinet in a Sunnyvale tavern jammed with quarters.",
+    "enabled": true,
+    "id": "vgh-001"
+  },
+  {
+    "category": "Early Arcade & 4th Gen",
+    "prompt": "Which 1982 Atari 2600 adaptation is famously linked to the 1983 North American video game crash after being rushed out in just five weeks?",
+    "choices": [
+      "Pac-Man",
+      "Raiders of the Lost Ark",
+      "E.T. the Extra-Terrestrial",
+      "Superman"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Unsold copies of E.T. and other Atari titles were buried in a New Mexico landfill in 1983, a legend confirmed by an excavation in 2014.",
+    "enabled": true,
+    "id": "vgh-002"
+  },
+  {
+    "category": "Early Arcade & 4th Gen",
+    "prompt": "At CES 1991, Sony briefly unveiled a CD-ROM console prototype built in partnership with which rival company before the deal famously collapsed?",
+    "choices": [
+      "Sega",
+      "Nintendo",
+      "Atari",
+      "NEC"
+    ],
+    "correct_index": 1,
+    "fun_fact": "The day after Sony announced the 'Play Station' SNES add-on, Nintendo revealed it was partnering with Philips instead—prompting Sony to build its own standalone console.",
+    "enabled": true,
+    "id": "vgh-003"
+  },
+  {
+    "category": "Early Arcade & 4th Gen",
+    "prompt": "Which marketing buzzword did Sega heavily promote in the early 1990s to highlight the Genesis's faster CPU clock speed over the Super Nintendo?",
+    "choices": [
+      "Hyper-Rendering",
+      "Turbo Shading",
+      "Blast Processing",
+      "Mode 7"
+    ],
+    "correct_index": 2,
+    "fun_fact": "While 'Blast Processing' was largely a clever ad slogan, it became one of the defining phrases of the 16-bit console wars.",
+    "enabled": true,
+    "id": "vgh-004"
+  },
+  {
+    "category": "5th Generation (PS1 / N64 / Saturn)",
+    "prompt": "On what date did the original Sony PlayStation launch in Japan?",
+    "choices": [
+      "December 3, 1994",
+      "September 9, 1995",
+      "June 23, 1996",
+      "November 22, 1994"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Sony chose December 3, 1994 (12-3-94) so the Japanese launch would be easy to remember—it launched in North America nine months later on September 9, 1995.",
+    "enabled": true,
+    "id": "vgh-005"
+  },
+  {
+    "category": "5th Generation (PS1 / N64 / Saturn)",
+    "prompt": "Which 1996 Nintendo 64 launch title set the blueprint for modern 3D platforming, analog movement, and dynamic camera control?",
+    "choices": [
+      "Banjo-Kazooie",
+      "Super Mario 64",
+      "Crash Bandicoot",
+      "Spyro the Dragon"
+    ],
+    "correct_index": 1,
+    "fun_fact": "The Nintendo 64 controller's analog stick was designed specifically alongside Super Mario 64 to allow full 360-degree movement.",
+    "enabled": true,
+    "id": "vgh-006"
+  },
+  {
+    "category": "5th Generation (PS1 / N64 / Saturn)",
+    "prompt": "How many CD-ROM discs did Final Fantasy VII (1997) span on the original PlayStation?",
+    "choices": [
+      "2",
+      "3",
+      "4",
+      "5"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Squaresoft moved Final Fantasy VII from Nintendo's cartridges to Sony's CD-ROMs largely to fit its pre-rendered backgrounds and full-motion cutscenes.",
+    "enabled": true,
+    "id": "vgh-007"
+  },
+  {
+    "category": "5th Generation (PS1 / N64 / Saturn)",
+    "prompt": "Which British studio developed the 1997 Nintendo 64 hit GoldenEye 007?",
+    "choices": [
+      "Bullfrog Productions",
+      "Psygnosis",
+      "Rare",
+      "Lionhead Studios"
+    ],
+    "correct_index": 2,
+    "fun_fact": "GoldenEye 007's iconic four-player split-screen multiplayer mode was added late in development by a single programmer, Steve Ellis.",
+    "enabled": true,
+    "id": "vgh-008"
+  },
+  {
+    "category": "5th Generation (PS1 / N64 / Saturn)",
+    "prompt": "At E3 1995, Sony famously undercut Sega Saturn's surprise $399 North American launch price with a speech consisting of just one number. What was it?",
+    "choices": [
+      "$199",
+      "$249",
+      "$299",
+      "$349"
+    ],
+    "correct_index": 2,
+    "fun_fact": "SCEA president Steve Race simply walked onstage, said '299,' and walked off to thunderous applause.",
+    "enabled": true,
+    "id": "vgh-009"
+  },
+  {
+    "category": "5th Generation (PS1 / N64 / Saturn)",
+    "prompt": "In Metal Gear Solid (1998), how do players bypass Psycho Mantis's ability to 'read' their controller inputs?",
+    "choices": [
+      "Hold the Reset button for 5 seconds",
+      "Plug the controller into Port 2",
+      "Delete their memory card save",
+      "Play with the analog stick disabled"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Psycho Mantis also broke the fourth wall by commenting on other Konami games saved on the player's PlayStation memory card.",
+    "enabled": true,
+    "id": "vgh-010"
+  },
+  {
+    "category": "6th Generation (PS2 / Xbox / GameCube)",
+    "prompt": "Which 6th-generation home console remains the best-selling video game console of all time, with over 160 million units sold?",
+    "choices": [
+      "Nintendo GameCube",
+      "Xbox",
+      "Sega Dreamcast",
+      "PlayStation 2"
+    ],
+    "correct_index": 3,
+    "fun_fact": "A huge driver of the PS2's early success was its built-in DVD player, which cost less than many standalone DVD players in 2000.",
+    "enabled": true,
+    "id": "vgh-011"
+  },
+  {
+    "category": "6th Generation (PS2 / Xbox / GameCube)",
+    "prompt": "Which console was the first to ship with a built-in modem for online play, launching in North America on 9/9/99?",
+    "choices": [
+      "PlayStation 2",
+      "Sega Dreamcast",
+      "Xbox",
+      "Nintendo GameCube"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Despite being ahead of its time with titles like Phantasy Star Online, Sega discontinued the Dreamcast in 2001 and exited the console hardware market.",
+    "enabled": true,
+    "id": "vgh-012"
+  },
+  {
+    "category": "6th Generation (PS2 / Xbox / GameCube)",
+    "prompt": "Which studio developed Halo: Combat Evolved, the flagship 2001 launch title for the original Xbox?",
+    "choices": [
+      "Id Software",
+      "Bungie",
+      "343 Industries",
+      "Epic Games"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Halo originally began as a real-time strategy game for Mac and Windows before Microsoft acquired Bungie in 2000 and pivoted it to an Xbox FPS.",
+    "enabled": true,
+    "id": "vgh-013"
+  },
+  {
+    "category": "6th Generation (PS2 / Xbox / GameCube)",
+    "prompt": "Which 2001 open-world game by DMA Design (later Rockstar North) popularized the modern 3D sandbox genre on PS2?",
+    "choices": [
+      "Driver 2",
+      "Grand Theft Auto III",
+      "Mafia",
+      "Shenmue"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Grand Theft Auto III took the series from a top-down 2D perspective into a fully realized 3D city, Liberty City.",
+    "enabled": true,
+    "id": "vgh-014"
+  },
+  {
+    "category": "6th Generation (PS2 / Xbox / GameCube)",
+    "prompt": "What proprietary optical disc format did the Nintendo GameCube use, holding roughly 1.5 GB of data?",
+    "choices": [
+      "UMD",
+      "GD-ROM",
+      "Nintendo Optical Disc (miniDVD)",
+      "HD DVD"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Nintendo chose smaller 8 cm discs partly to discourage piracy and avoid DVD licensing fees, though larger games had to span two discs.",
+    "enabled": true,
+    "id": "vgh-015"
+  },
+  {
+    "category": "6th Generation (PS2 / Xbox / GameCube)",
+    "prompt": "Which PC digital distribution platform launched by Valve in September 2003 became mandatory to play Half-Life 2 the following year?",
+    "choices": [
+      "Origin",
+      "Battle.net",
+      "GOG",
+      "Steam"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Though initially criticized by some PC gamers during its rocky launch, Steam eventually grew into the dominant digital storefront for PC gaming.",
+    "enabled": true,
+    "id": "vgh-016"
+  },
+  {
+    "category": "7th Generation (Xbox 360 / PS3 / Wii)",
+    "prompt": "Which pack-in motion-control game helped turn the 2006 Nintendo Wii into a mainstream cultural phenomenon?",
+    "choices": [
+      "Wii Fit",
+      "Wii Sports",
+      "Super Mario Galaxy",
+      "Mario Kart Wii"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Bundled with the Wii in most regions outside Japan, Wii Sports sold over 82 million copies, making it one of the best-selling games in history.",
+    "enabled": true,
+    "id": "vgh-017"
+  },
+  {
+    "category": "7th Generation (Xbox 360 / PS3 / Wii)",
+    "prompt": "What nickname was given to the widespread hardware failure signified by three flashing red lights on the Xbox 360 power ring?",
+    "choices": [
+      "Red Ring of Death",
+      "Crimson Error Loop",
+      "Red Screen of Doom",
+      "Triple Red Fault"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Microsoft extended the Xbox 360 warranty to three years for the defect, a move that reportedly cost the company over $1 billion.",
+    "enabled": true,
+    "id": "vgh-018"
+  },
+  {
+    "category": "7th Generation (Xbox 360 / PS3 / Wii)",
+    "prompt": "At E3 2006, Sony stunned attendees by announcing what launch price for the 60 GB PlayStation 3?",
+    "choices": [
+      "$399",
+      "$499",
+      "$599",
+      "$699"
+    ],
+    "correct_index": 2,
+    "fun_fact": "The PS3 included a built-in Blu-ray drive and custom Cell Broadband Engine processor, making it expensive to manufacture at launch.",
+    "enabled": true,
+    "id": "vgh-019"
+  },
+  {
+    "category": "7th Generation (Xbox 360 / PS3 / Wii)",
+    "prompt": "Who originally created the indie sandbox phenomenon Minecraft, first publicly released in 2009?",
+    "choices": [
+      "Eric Barone",
+      "Markus 'Notch' Persson",
+      "Lucas Pope",
+      "Edmund McMillen"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Microsoft acquired Minecraft's studio, Mojang, in 2014 for $2.5 billion, and Minecraft went on to become the best-selling video game ever.",
+    "enabled": true,
+    "id": "vgh-020"
+  },
+  {
+    "category": "7th Generation (Xbox 360 / PS3 / Wii)",
+    "prompt": "Which 2007 Infinity Ward shooter introduced prestige ranks and customizable Create-a-Class loadouts that reshaped online console FPS games?",
+    "choices": [
+      "Halo 3",
+      "Battlefield: Bad Company",
+      "Call of Duty 4: Modern Warfare",
+      "Gears of War"
+    ],
+    "correct_index": 2,
+    "fun_fact": "By moving away from World War II to a contemporary setting, Call of Duty 4 turned the franchise into an annual blockbuster juggernaut.",
+    "enabled": true,
+    "id": "vgh-021"
+  },
+  {
+    "category": "8th Generation (PS4 / Xbox One / Switch)",
+    "prompt": "Which game launched alongside the Nintendo Switch on March 3, 2017, redefining open-world design for its franchise?",
+    "choices": [
+      "Super Mario Odyssey",
+      "The Legend of Zelda: Breath of the Wild",
+      "Splatoon 2",
+      "Mario Kart 8 Deluxe"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Breath of the Wild was the final first-party game released on the Wii U as well as the flagship launch title for the Switch.",
+    "enabled": true,
+    "id": "vgh-022"
+  },
+  {
+    "category": "8th Generation (PS4 / Xbox One / Switch)",
+    "prompt": "Which 2015 Polish-developed RPG won Game of the Year at The Game Awards 2015 and received acclaim for its expansions Hearts of Stone and Blood and Wine?",
+    "choices": [
+      "Bloodborne",
+      "Fallout 4",
+      "The Witcher 3: Wild Hunt",
+      "Dragon Age: Inquisition"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Developed by CD Projekt Red, The Witcher 3 has sold over 50 million copies worldwide.",
+    "enabled": true,
+    "id": "vgh-023"
+  },
+  {
+    "category": "8th Generation (PS4 / Xbox One / Switch)",
+    "prompt": "At E3 2013, Sony poked fun at Xbox One's early used-game restrictions by releasing a short 'Official PlayStation Used Game Instructional Video.' What was Step 1?",
+    "choices": [
+      "Register the disc online",
+      "Hand the game to a friend",
+      "Pay a $5 transfer fee",
+      "Connect to PlayStation Network"
+    ],
+    "correct_index": 1,
+    "fun_fact": "The 22-second video showed Shuhei Yoshida simply handing a disc to Adam Boyes—and quickly went viral as one of E3's most memorable moments.",
+    "enabled": true,
+    "id": "vgh-024"
+  },
+  {
+    "category": "8th Generation (PS4 / Xbox One / Switch)",
+    "prompt": "Which acclaimed 2015 indie RPG, known for its bullet-hell combat and 'no-kill' pacifist route, was created largely by solo developer Toby Fox?",
+    "choices": [
+      "Stardew Valley",
+      "Celeste",
+      "Undertale",
+      "Hollow Knight"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Toby Fox also composed Undertale's hugely popular soundtrack, including the viral boss theme 'Megalovania.'",
+    "enabled": true,
+    "id": "vgh-025"
+  },
+  {
+    "category": "8th Generation (PS4 / Xbox One / Switch)",
+    "prompt": "In September 2017, Epic Games released a free-to-play battle royale spin-off of which existing co-op survival game?",
+    "choices": [
+      "Paragon",
+      "Fortnite: Save the World",
+      "Unreal Tournament",
+      "Gears of War 4"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Fortnite Battle Royale was built in about two months and exploded into a global cross-platform phenomenon with live in-game concerts and events.",
+    "enabled": true,
+    "id": "vgh-026"
+  },
+  {
+    "category": "9th Generation & Modern Era",
+    "prompt": "Which 2022 FromSoftware open-world action RPG featured worldbuilding co-created by author George R. R. Martin?",
+    "choices": [
+      "Sekiro: Shadows Die Twice",
+      "Elden Ring",
+      "Armored Core VI",
+      "Dark Souls III"
+    ],
+    "correct_index": 1,
+    "fun_fact": "George R. R. Martin wrote the foundational mythos and history of the Lands Between, while Hidetaka Miyazaki and his team built the game's present-day story.",
+    "enabled": true,
+    "id": "vgh-027"
+  },
+  {
+    "category": "9th Generation & Modern Era",
+    "prompt": "Which Belgian developer created Baldur's Gate 3 (2023), the first game to sweep Game of the Year at The Game Awards, BAFTA, DICE, GDC, and Golden Joysticks?",
+    "choices": [
+      "Obsidian Entertainment",
+      "Larian Studios",
+      "Owlcat Games",
+      "BioWare"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Built on Dungeons & Dragons 5th Edition rules, Baldur's Gate 3 spent nearly three years in Early Access shaped heavily by player feedback.",
+    "enabled": true,
+    "id": "vgh-028"
+  },
+  {
+    "category": "9th Generation & Modern Era",
+    "prompt": "Which handheld gaming PC did Valve launch in February 2022, helping ignite the modern wave of portable PC hardware?",
+    "choices": [
+      "ROG Ally",
+      "Steam Deck",
+      "Legion Go",
+      "Steam Machine"
+    ],
+    "correct_index": 1,
+    "fun_fact": "Powered by Linux-based SteamOS and the Proton compatibility layer, the Steam Deck let players run thousands of Windows PC games on the go.",
+    "enabled": true,
+    "id": "vgh-029"
+  },
+  {
+    "category": "9th Generation & Modern Era",
+    "prompt": "What is the name of the PlayStation 5's controller, introduced in 2020 with haptic feedback and adaptive triggers?",
+    "choices": [
+      "DualShock 5",
+      "DualSense",
+      "PulseSense",
+      "Sixaxis Pro"
+    ],
+    "correct_index": 1,
+    "fun_fact": "The DualSense marked the first time Sony retired the 'DualShock' branding for its flagship PlayStation controller since 1997.",
+    "enabled": true,
+    "id": "vgh-030"
+  }
+]
