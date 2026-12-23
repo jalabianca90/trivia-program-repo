@@ -2720,6 +2720,7 @@
       $("setting-allow-answer-changes").checked = settings.allow_answer_changes !== false;
       $("setting-hidden-answers").checked = Boolean(settings.hidden_answers);
       $("setting-reveal-on-answer").checked = Boolean(settings.reveal_on_answer);
+      $("setting-early-reveal").checked = Boolean(settings.early_reveal);
     }
 
     async function loadAdminData() {
@@ -2836,6 +2837,7 @@
         allow_answer_changes: $("setting-allow-answer-changes").checked,
         hidden_answers: $("setting-hidden-answers").checked,
         reveal_on_answer: $("setting-reveal-on-answer").checked,
+        early_reveal: $("setting-early-reveal").checked,
         disabled_categories: liveState?.settings?.disabled_categories || [],
       };
       try {

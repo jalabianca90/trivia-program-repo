@@ -91,6 +91,7 @@ class AttractSettings(BaseModel):
     allow_answer_changes: bool = True
     hidden_answers: bool = True
     reveal_on_answer: bool = False
+    early_reveal: bool = False
     disabled_categories: list[str] = Field(default_factory=list)
 
 

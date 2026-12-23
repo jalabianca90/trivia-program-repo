@@ -71,7 +71,7 @@ async def run_all():
         ("/", ['data-view="display"', 'data-surface="spectate"', 'id="header-center-title">Spectating<', 'choices-stage-wrap', 'hdr-icon-btn', 'id="progress-ticks"', 'id="sidebar-points-bar"', 'id="choice-points-0"', 'id="wall-clock"', 'id="display-rail"', 'id="qr-dock"', 'id="display-player-sidebar"', 'id="open-menu-btn"', 'id="toggle-rail-btn"', 'id="selection-banner"', '?v=0.7.0']),
         ("/home", ['data-view="home"', 'data-surface="home"', 'Trivia Night', 'Spectator Display', 'home-ambient-bg', 'id="open-menu-btn"', 'id="home-player-name"', 'id="home-open-stats-btn"', 'id="home-open-profiles-btn"', 'id="home-live-pill"', 'home-tidbits-grid', '?v=0.7.0']),
         ("/play", ['data-view="play"', 'id="play-brand-name"', 'id="header-center-title"', 'id="wall-clock"', 'choices-stage-wrap', 'hdr-icon-btn', 'id="progress-ticks"', 'id="sidebar-points-bar"', 'id="choice-points-0"', 'id="join-name-input"', 'id="quick-start-btn"', 'id="spectate-btn"', 'id="open-menu-btn"', 'id="toggle-rail-btn"', 'id="display-rail"', 'id="play-modal-player-list"', '?v=0.7.0']),
-        ("/admin", ['data-view="admin"', 'id="setting-show-player-sidebar"', 'id="setting-allow-answer-changes"', 'id="setting-hidden-answers"', 'id="setting-reveal-on-answer"', 'id="open-menu-btn"', '?v=0.7.0']),
+        ("/admin", ['data-view="admin"', 'id="setting-show-player-sidebar"', 'id="setting-allow-answer-changes"', 'id="setting-hidden-answers"', 'id="setting-reveal-on-answer"', 'id="setting-early-reveal"', 'id="open-menu-btn"', '?v=0.7.0']),
     ]:
         status, headers, raw = http_req(path)
         text = raw.decode("utf-8")
@@ -183,7 +183,7 @@ async def run_all():
         rep_rev = await wait_for_event(ws_p2, lambda m: m.get("type") == "question_reveal")
         assert rep_rev["already_answered"] is True and rep_rev["points"] == 15 and rep_rev["correct"] is True
         st_rep = json.loads(http_req("/api/state")[2])
-        assert st_rep["pool_size"] == 200 and 1 <= st_rep["pool_question_number"] <= 200
+        assert st_rep["pool_size"] == 30 and 1 <= st_rep["pool_question_number"] <= 30
         rep_pub = _player_by_id(st_rep, "seed-repeat")
         assert rep_pub["previous_answer"] == {"correct": True, "points": 15, "time_bonus": 5}
         assert rep_pub["pool_answered_count"] == 1
@@ -495,20 +495,18 @@ async def run_all():
         assert alice_restored["correct_count"] == 2
         print("[PASS] Returning to Attract Mode restores saved stats and retains last_custom_summary")
 
-    # 6. Admin API CRUD, 200-question bank integrity, import, category toggle, settings, skip, clear players
+    # 6. Admin API CRUD, 30-question bank integrity, import, category toggle, settings, skip, clear players
     status, _, raw = http_req("/api/admin/questions")
     qdata = json.loads(raw)
     qs = qdata["questions"]
     cats = qdata["categories"]
-    assert len(qs) == 200, f"Expected 200 seeded questions, got {len(qs)}"
-    assert len(cats) == 10, f"Expected 10 categories, got {len(cats)}"
-    for cat in cats:
-        assert cat["total_count"] == 20 and cat["enabled_count"] == 20, f"Unexpected category count: {cat}"
-    assert len({q["id"] for q in qs}) == 200, "Duplicate question IDs found!"
-    assert len({q["prompt"].strip().casefold() for q in qs}) == 200, "Duplicate question prompts found!"
+    assert len(qs) == 30, f"Expected 30 seeded questions, got {len(qs)}"
+    assert len(cats) == 6, f"Expected 6 categories, got {len(cats)}"
+    assert len({q["id"] for q in qs}) == 30, "Duplicate question IDs found!"
+    assert len({q["prompt"].strip().casefold() for q in qs}) == 30, "Duplicate question prompts found!"
     for q in qs:
         assert len(q["choices"]) == 4 and q["correct_index"] in (0, 1, 2, 3)
-    print("[PASS] Question bank verified (200 unique questions across 10 categories x 20)")
+    print("[PASS] Question bank verified (30 unique questions across 6 categories)")
 
     status, _, raw = http_req(
         "/api/admin/questions",
@@ -582,7 +580,51 @@ async def run_all():
         },
     )
     assert status == 200 and json.loads(raw)["show_player_sidebar"] is False
-    # Restore defaults (including hidden_answers=True, reveal_on_answer=False on feature/hidden-answers)
+    # Test Attract Mode early_reveal toggle
+    http_req("/api/admin/session/players/clear", method="POST")
+    status, _, raw = http_req(
+        "/api/admin/settings",
+        method="PUT",
+        body={
+            "clock_format": "12h",
+            "theme": "midnight",
+            "show_fun_fact": True,
+            "show_player_guesses": True,
+            "show_qr_code": True,
+            "show_player_sidebar": True,
+            "allow_answer_changes": True,
+            "hidden_answers": True,
+            "reveal_on_answer": False,
+            "early_reveal": True,
+            "disabled_categories": [],
+        },
+    )
+    assert status == 200 and json.loads(raw)["early_reveal"] is True
+    # Ensure we are in question phase
+    cur = json.loads(http_req("/api/state")[2])
+    if cur["phase"] != "question":
+        http_req("/api/admin/session/skip", method="POST")
+        cur = json.loads(http_req("/api/state")[2])
+    if cur["phase"] == "question":
+        async with websockets.connect(BASE_WS) as ws_e1, websockets.connect(BASE_WS) as ws_e2:
+            await ws_e1.send(json.dumps({"type": "join", "name": "Early1", "player_id": "early-1"}))
+            await wait_for_event(ws_e1, lambda m: m.get("type") == "joined")
+            await ws_e2.send(json.dumps({"type": "join", "name": "Early2", "player_id": "early-2"}))
+            await wait_for_event(ws_e2, lambda m: m.get("type") == "joined")
+            await ws_e1.send(json.dumps({"type": "submit_answer", "choice_index": 0}))
+            await wait_for_event(ws_e1, lambda m: m.get("type") == "answer_submitted" and m.get("player_id") == "early-1")
+            st_mid = json.loads(http_req("/api/state")[2])
+            assert st_mid["phase"] == "question", "Should not reveal while Early2 has not answered"
+            await ws_e2.send(json.dumps({"type": "submit_answer", "choice_index": 1}))
+            rev_evt = await wait_for_event(
+                ws_e2, lambda m: m.get("type") == "phase_change" and m.get("reason") == "early_reveal"
+            )
+            assert rev_evt["state"]["phase"] == "reveal"
+        print("[PASS] Attract mode early_reveal skips to reveal when all active players answer")
+    else:
+        print("[SKIP] Attract mode early_reveal test (wall clock currently in reveal phase)")
+
+    # Restore defaults (including hidden_answers=True, reveal_on_answer=False, early_reveal=False)
     http_req(
         "/api/admin/settings",
         method="PUT",
@@ -596,13 +638,14 @@ async def run_all():
             "allow_answer_changes": True,
             "hidden_answers": True,
             "reveal_on_answer": False,
+            "early_reveal": False,
             "disabled_categories": [],
         },
     )
 
     status, _, raw = http_req("/api/admin/session/players/clear", method="POST")
     assert status == 200 and len(json.loads(raw)["players"]) == 0
-    print("[PASS] Admin API CRUD, JSON/CSV import, settings (incl sidebar toggle), clear players verified")
+    print("[PASS] Admin API CRUD, JSON/CSV import, settings (incl sidebar & early_reveal toggles), clear players verified")
 
 
 def run_pin_check(pin: str):

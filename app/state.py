@@ -496,6 +496,7 @@ class GameEngine:
         self._saved_attract_stats: dict[str, PlayerStatsSeed] = {}
         self.last_custom_summary: CustomGameSummary | None = None
         self._scored_round_id: str | None = None
+        self._attract_phase_override: bool = False
         self._last_activity_at: float = time.time()
         self._empty_since: float | None = None
 
@@ -704,6 +705,30 @@ class GameEngine:
             return self._build_player_reveal_payload(player)
 
     def _sync_attract_clock(self, now: float, *, force_new_round: bool = False) -> bool:
+        if self._attract_phase_override and self.mode == "attract" and not force_new_round:
+            if now < self.phase_ends_at:
+                return False
+            if self.phase == "reveal":
+                prev_id = self.current_question.id if self.current_question else None
+                self._attract_minute += 1
+                self.round_id = f"attract-{self._attract_minute}"
+                self.current_question = self._next_attract_question(exclude_id=prev_id)
+                self._reset_round_answers()
+                self._scored_round_id = None
+                self.phase = "question"
+                self.phase_started_at = now
+                self.phase_ends_at = now + self.ATTRACT_QUESTION_SECONDS
+                self.phase_duration = self.ATTRACT_QUESTION_SECONDS
+            else:
+                reveal_secs = max(3.0, self.ATTRACT_CYCLE_SECONDS - self.ATTRACT_QUESTION_SECONDS)
+                self._score_current_round()
+                self.phase = "reveal"
+                self.phase_started_at = now
+                self.phase_ends_at = now + reveal_secs
+                self.phase_duration = reveal_secs
+            return True
+
+        self._attract_phase_override = False
         cycle_sec = int(self.ATTRACT_CYCLE_SECONDS)
         q_sec = int(self.ATTRACT_QUESTION_SECONDS)
         cycle_index = int(now // cycle_sec)
@@ -751,6 +776,29 @@ class GameEngine:
             changed = True
 
         return changed
+
+    def _should_early_reveal(self) -> bool:
+        if self.phase != "question":
+            return False
+        if self.mode == "custom":
+            return (
+                self.custom_config is not None
+                and self.custom_config.early_reveal
+                and self._all_connected_players_locked_in()
+            )
+        return self.settings.early_reveal and self._all_connected_players_locked_in()
+
+    def _enter_early_reveal(self, now: float) -> None:
+        if self.mode == "custom":
+            self._enter_custom_reveal(now)
+            return
+        reveal_secs = max(3.0, self.ATTRACT_CYCLE_SECONDS - self.ATTRACT_QUESTION_SECONDS)
+        self._score_current_round()
+        self.phase = "reveal"
+        self.phase_started_at = now
+        self.phase_ends_at = now + reveal_secs
+        self.phase_duration = reveal_secs
+        self._attract_phase_override = True
 
     def _enter_custom_reveal(self, now: float) -> None:
         assert self.custom_config is not None
@@ -1169,14 +1217,8 @@ class GameEngine:
             player.connected = False
             player.last_seen = now
 
-            if (
-                self.mode == "custom"
-                and self.phase == "question"
-                and self.custom_config is not None
-                and self.custom_config.early_reveal
-                and self._all_connected_players_locked_in()
-            ):
-                self._enter_custom_reveal(now)
+            if self._should_early_reveal():
+                self._enter_early_reveal(now)
                 events.append(
                     {
                         "type": "phase_change",
@@ -1273,13 +1315,8 @@ class GameEngine:
 
             answer_snapshot = self.build_snapshot(now).model_dump()
 
-            if (
-                self.mode == "custom"
-                and self.custom_config is not None
-                and self.custom_config.early_reveal
-                and self._all_connected_players_locked_in()
-            ):
-                self._enter_custom_reveal(now)
+            if self._should_early_reveal():
+                self._enter_early_reveal(now)
                 early_reveal_triggered = True
                 reveal_snapshot = self.build_snapshot(now).model_dump()
                 reveals_to_send = self._collect_reveal_messages()
@@ -1404,6 +1441,7 @@ class GameEngine:
                 self._attract_pool_size = 0
                 self._attract_pool_pos = 0
 
+            self._attract_phase_override = False
             cycle_sec = int(self.ATTRACT_CYCLE_SECONDS)
             q_sec = int(self.ATTRACT_QUESTION_SECONDS)
             cycle_index = int(now // cycle_sec)
@@ -1438,6 +1476,7 @@ class GameEngine:
         now = time.time()
         async with self._lock:
             if self.mode == "attract":
+                self._attract_phase_override = False
                 prev_id = self.current_question.id
                 cycle_sec = int(self.ATTRACT_CYCLE_SECONDS)
                 q_sec = int(self.ATTRACT_QUESTION_SECONDS)
@@ -1528,14 +1567,8 @@ class GameEngine:
             removed = self.players.pop(player_id, None)
             if removed is None:
                 return False
-            if (
-                self.mode == "custom"
-                and self.phase == "question"
-                and self.custom_config is not None
-                and self.custom_config.early_reveal
-                and self._all_connected_players_locked_in()
-            ):
-                self._enter_custom_reveal(now)
+            if self._should_early_reveal():
+                self._enter_early_reveal(now)
                 early_reveal = True
                 reveals_to_send = self._collect_reveal_messages()
             snapshot = self.build_snapshot(now).model_dump()
@@ -1569,10 +1602,25 @@ class GameEngine:
         return snapshot
 
     async def update_settings(self, new_settings: AttractSettings) -> AttractSettings:
+        now = time.time()
+        early_reveal_triggered = False
+        reveals_to_send: list[tuple[str, dict[str, Any]]] = []
         async with self._lock:
             self.settings = new_settings.model_copy(deep=True)
-            snapshot = self.build_snapshot()
-        await self.manager.broadcast({"type": "state_update", "state": snapshot.model_dump()})
+            if self.mode == "attract" and self._should_early_reveal():
+                self._enter_early_reveal(now)
+                early_reveal_triggered = True
+                reveals_to_send = self._collect_reveal_messages()
+            snapshot = self.build_snapshot(now)
+        await self.manager.broadcast(
+            {
+                "type": "phase_change" if early_reveal_triggered else "state_update",
+                **({"reason": "early_reveal"} if early_reveal_triggered else {}),
+                "state": snapshot.model_dump(),
+            }
+        )
+        if reveals_to_send:
+            await self._send_reveal_messages(reveals_to_send)
         return self.settings
 
     async def toggle_category(self, category: str, enabled: bool) -> list[CategorySummary]:
