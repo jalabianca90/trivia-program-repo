@@ -441,8 +441,8 @@ class ConnectionManager:
 class GameEngine:
     """Manages clock-synced Attract Mode, Custom Game rounds, players, and broadcasts."""
 
-    ATTRACT_QUESTION_SECONDS = 90.0
-    ATTRACT_CYCLE_SECONDS = 120.0
+    ATTRACT_QUESTION_SECONDS = 45.0
+    ATTRACT_CYCLE_SECONDS = 60.0
     HEARTBEAT_INTERVAL = 5.0
     TICK_INTERVAL = 0.2
     SCOREBOARD_MIN_SECONDS = 12.0
@@ -458,8 +458,8 @@ class GameEngine:
         self.settings = AttractSettings()
         self.players: dict[str, Player] = {}
 
-        q_secs = max(5.0, float(os.getenv("ATTRACT_QUESTION_SECONDS", "90") or 90))
-        r_secs = max(3.0, float(os.getenv("ATTRACT_REVEAL_SECONDS", "30") or 30))
+        q_secs = max(5.0, float(os.getenv("ATTRACT_QUESTION_SECONDS", "45") or 45))
+        r_secs = max(3.0, float(os.getenv("ATTRACT_REVEAL_SECONDS", "15") or 15))
         pool_limit = max(0, int(os.getenv("ATTRACT_POOL_LIMIT", "0") or 0))
         self.ATTRACT_QUESTION_SECONDS = q_secs
         self.ATTRACT_CYCLE_SECONDS = q_secs + r_secs

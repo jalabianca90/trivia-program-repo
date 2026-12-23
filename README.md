@@ -9,10 +9,10 @@ Built with **Python (FastAPI)**, **WebSockets**, and **vanilla HTML/CSS/JS** (no
 ## Features
 
 - **Calm Home / Lobby Hub (`/home`):** Timer-free **Trivia Night** hub with a soothing ambient backdrop (respecting Reduced Motion), active on-device profile & stats snapshot, quick links into Full Stats & Manage Profiles, live non-pressured lobby status, and an overview of how the app works.
-- **Clock-Synced Attract Mode (`/`):** Strictly locked to server epoch time (`120s` cycle) with a 90s question phase, 30s reveal phase, first-class ambient wall clock (`HH:MM`), shrinking 60fps progress bar, and zero-drift late joining.
-- **Mobile-First Player Controller (`/play`):** Low-friction **Quick Start** (last-used profile or auto-generated guest name), **Spectate** mode, thumb-friendly `A ● / B ◆ / C ▲ / D ■` answer buttons (changeable when enabled by host), **Players** modal (QR code + live player list), and a **Unified Slide-Over Menu Drawer** shared across `/`, `/play`, and `/admin` (Rolling & Daily Score, full stats + accuracy, profile Switch/Add/Delete, Main Game / Custom Lobby navigation, **Previous Custom Game Summary**, device theme/motion settings, and direct links to `/` and `/admin`).
-- **Host Control Panel (`/admin`):** Live session controls (skip question, force Attract Mode, kick/clear players), display settings (12h/24h clock, themes: *Midnight*, *Amber Studio*, *High Contrast*, reveal toggles), category toggles, question CRUD, and bulk JSON/CSV pack import. Protected by optional `ADMIN_PIN`.
-- **Dynamic QR Code (`/api/qr`):** Generates PNG or SVG (`?format=svg`) QR codes pointing to `/play`, respecting `PUBLIC_BASE_URL` or proxy headers (`X-Forwarded-Proto` / `X-Forwarded-Host`).
+- **Clock-Synced Spectator Display (`/`):** Strictly locked to server epoch time (`60s` cycle) with a 45s question phase, 15s reveal phase, first-class ambient wall clock (`HH:MM`), segmented 60fps progress bar, live speed-bonus & pool counter (`Q#/200`), persistent Spectator CTA banner, and zero-drift late joining.
+- **Mobile-First Player Controller (`/play`):** Low-friction **Quick Start** (last-used profile or auto-generated guest name), **Spectate** mode, thumb-friendly `A / B / C / D` answer buttons with inline points badges, **Hidden Answers** private reveals + previously-answered repeat lock & `Prev ✓/+pts` sidebar badges, **Players** modal (live player list + QR code), and a **Unified Slide-Over Menu Drawer** shared across `/`, `/home`, `/play`, and `/admin`.
+- **Host Control Panel (`/admin`):** Live session controls (skip question, force Attract Mode, kick/clear players), display settings (12h/24h clock, themes: *Midnight*, *Amber Studio*, *High Contrast*, **Hidden answers**, **Reveal on answer**, answer changes, reveal toggles), category toggles, question CRUD, and bulk JSON/CSV pack import. Protected by optional `ADMIN_PIN`.
+- **Dynamic QR Code (`/api/qr`):** Generates PNG or SVG (`?format=svg`) QR codes pointing to `/play`, auto-detecting local LAN IPv4 addresses or respecting `PUBLIC_BASE_URL` / proxy headers (`X-Forwarded-Proto` / `X-Forwarded-Host`).
 
 ---
 
@@ -20,7 +20,7 @@ Built with **Python (FastAPI)**, **WebSockets**, and **vanilla HTML/CSS/JS** (no
 
 | Route | Description |
 | :--- | :--- |
-| `/` | Main TV / Monitor Display (ambient clock + live trivia + QR dock) |
+| `/` | Spectator Display (ambient wall clock + live trivia + Players & QR rail) |
 | `/home` | Calm **Trivia Night** Home Hub (timer-free profile, stats & how-it-works guide) |
 | `/play` | Mobile-First Player Controller (Quick Join + Custom Game) |
 | `/admin` | Host Control Panel (optional `ADMIN_PIN` protection) |

@@ -95,20 +95,30 @@ This document tracks project milestones, verification status, open architectural
 
 ---
 
-## Backlog & Future Enhancements (v0.5+)
+## Milestone 8: Hidden Answers, Repeat History & Unified Spectator/Player Redesign (`v0.7.0`) — **Completed (2026-12-23)**
+- [x] Add **Hidden Answers** mode (`hidden_answers`, default ON) keeping the shared Spectator state spoiler-free during reveal while sending private `question_reveal` payloads only to joined players who answered.
+- [x] Add separate **Reveal on Answer** toggle (`reveal_on_answer`, default OFF) in `/admin` so players can still change/unselect answers until the timer expires unless instant reveal is turned on.
+- [x] Persist per-question `answer_history` in on-device `localStorage` profiles and sync on join; lock previously answered Attract Mode repeats on the player's screen and display spoiler-free `Prev ✓ +pts` / `Prev ✗ 0` badges + pool progress (`#/N`) in the shared Players sidebar.
+- [x] Establish `design/` mockup sandbox + `design/archive/` workflow and apply the approved unified Spectator & Player redesign (icon-only hamburger & unified top-right people button, mathematically centered desktop header & 2-row mobile header, segmented progress bar, Players-above-QR rail with live `WORTH 10 PTS +X SPEED BONUS` & `Q#/N` header, persistent centered Spectator banner, and `A`–`D` choice tags).
+- [x] Update default Attract Mode timing to **45s question / 15s reveal** (60s cycle) across the full 200-question pool, and auto-detect LAN IPv4 for `/api/qr` when accessed via `localhost`.
 
-### 1. Persistent Question & Settings Storage
+---
+
+## Backlog & Future Enhancements (v0.7+)
+
+### 1. Admin Controls for Main Game (Attract Mode) Timing *(Next Up)*
+- **High Priority Reminder:** Add live controls on `/admin` to adjust the Main Game (Attract Mode) question duration and reveal duration directly from the UI (currently defaulting to **45s question / 15s reveal** via `ATTRACT_QUESTION_SECONDS` / `ATTRACT_REVEAL_SECONDS`), while keeping all connected clients smoothly clock-synced.
+
+### 2. Persistent Question & Settings Storage
 Currently `QuestionRepository` persists edits to `data/questions.json`. On Cloud Run, container filesystem writes are ephemeral and reset on new revisions or cold starts.
 - **Decision needed:** Choose between:
   - **Option A — Cloud Firestore:** Best for multi-admin real-time edits, rich querying, and future multi-room support.
   - **Option B — Google Cloud Storage (GCS) JSON bucket:** Simplest drop-in replacement for `data/questions.json` with minimal cost and zero schema migration.
 
-### 2. Display UX, Layout & Attract Mode Polish
-- **Configurable Attract Mode Timing:** Add `/admin` controls to customize question and reveal durations for the continuous Attract Mode loop (e.g., 45s/15s, 50s/10s, or shorter clock-aligned cycles).
-- **Main Display (`/`) Layout & QR Prominence:** Refine the TV display layout to make the QR code larger and more prominent onscreen for effortless across-the-room scanning, as part of a broader visual/layout iteration phase.
+### 3. Display UX & Ambient Polish
 - **Audio & Ambient Polish:** Optional toggleable sound effects on `/` (subtle clock tick on final 5–10 seconds, lock-in chime, reveal fanfare) controlled from `/admin` or a mute button on the display, plus an optional fullscreen kiosk button.
 
-### 3. Gameplay & Engagement Enhancements
+### 4. Gameplay & Engagement Enhancements
 - All-time / daily session leaderboard or streak badges in Attract Mode.
 - Difficulty tiers (`Easy`, `Medium`, `Hard`) and AI/pack generator helper for `/admin`.
 - Multi-room support (room codes like `ABCD`) if scaling beyond a single shared display instance.

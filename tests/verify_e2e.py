@@ -66,12 +66,12 @@ async def run_all():
     assert status == 200 and json.loads(raw) == {"status": "ok"}, f"Bad health: {status} {raw}"
     print("[PASS] /health returned ok")
 
-    # 2. All four HTML views + v0.6.6 approved design markers
+    # 2. All four HTML views + v0.7.0 approved design markers
     for path, markers in [
-        ("/", ['data-view="display"', 'data-surface="spectate"', 'id="header-center-title">Spectating<', 'choices-stage-wrap', 'hdr-icon-btn', 'id="progress-ticks"', 'id="sidebar-points-bar"', 'id="choice-points-0"', 'id="wall-clock"', 'id="display-rail"', 'id="qr-dock"', 'id="display-player-sidebar"', 'id="open-menu-btn"', 'id="toggle-rail-btn"', 'id="selection-banner"', '?v=0.6.6']),
-        ("/home", ['data-view="home"', 'data-surface="home"', 'Trivia Night', 'Spectator Display', 'home-ambient-bg', 'id="open-menu-btn"', 'id="home-player-name"', 'id="home-open-stats-btn"', 'id="home-open-profiles-btn"', 'id="home-live-pill"', 'home-tidbits-grid', '?v=0.6.6']),
-        ("/play", ['data-view="play"', 'id="play-brand-name"', 'id="header-center-title"', 'id="wall-clock"', 'choices-stage-wrap', 'hdr-icon-btn', 'id="progress-ticks"', 'id="sidebar-points-bar"', 'id="choice-points-0"', 'id="join-name-input"', 'id="quick-start-btn"', 'id="spectate-btn"', 'id="open-menu-btn"', 'id="toggle-rail-btn"', 'id="display-rail"', 'id="play-modal-player-list"', '?v=0.6.6']),
-        ("/admin", ['data-view="admin"', 'id="setting-show-player-sidebar"', 'id="setting-allow-answer-changes"', 'id="setting-hidden-answers"', 'id="setting-reveal-on-answer"', 'id="open-menu-btn"', '?v=0.6.6']),
+        ("/", ['data-view="display"', 'data-surface="spectate"', 'id="header-center-title">Spectating<', 'choices-stage-wrap', 'hdr-icon-btn', 'id="progress-ticks"', 'id="sidebar-points-bar"', 'id="choice-points-0"', 'id="wall-clock"', 'id="display-rail"', 'id="qr-dock"', 'id="display-player-sidebar"', 'id="open-menu-btn"', 'id="toggle-rail-btn"', 'id="selection-banner"', '?v=0.7.0']),
+        ("/home", ['data-view="home"', 'data-surface="home"', 'Trivia Night', 'Spectator Display', 'home-ambient-bg', 'id="open-menu-btn"', 'id="home-player-name"', 'id="home-open-stats-btn"', 'id="home-open-profiles-btn"', 'id="home-live-pill"', 'home-tidbits-grid', '?v=0.7.0']),
+        ("/play", ['data-view="play"', 'id="play-brand-name"', 'id="header-center-title"', 'id="wall-clock"', 'choices-stage-wrap', 'hdr-icon-btn', 'id="progress-ticks"', 'id="sidebar-points-bar"', 'id="choice-points-0"', 'id="join-name-input"', 'id="quick-start-btn"', 'id="spectate-btn"', 'id="open-menu-btn"', 'id="toggle-rail-btn"', 'id="display-rail"', 'id="play-modal-player-list"', '?v=0.7.0']),
+        ("/admin", ['data-view="admin"', 'id="setting-show-player-sidebar"', 'id="setting-allow-answer-changes"', 'id="setting-hidden-answers"', 'id="setting-reveal-on-answer"', 'id="open-menu-btn"', '?v=0.7.0']),
     ]:
         status, headers, raw = http_req(path)
         text = raw.decode("utf-8")
@@ -90,7 +90,7 @@ async def run_all():
             assert "TV Display" not in text, "/home should reference Spectator Display, not TV Display!"
         if path == "/":
             assert "TV Display" not in text, "/ should be Spectator Display, not TV Display!"
-    print("[PASS] /, /home, /play, /admin views, cache headers, and v0.6.6 markers verified")
+    print("[PASS] /, /home, /play, /admin views, cache headers, and v0.7.0 markers verified")
 
     # 3. QR code PNG & SVG + join-info
     status, _, png = http_req("/api/qr")
@@ -102,24 +102,24 @@ async def run_all():
     assert join_info["join_url"].endswith("/play"), f"Unexpected join_url: {join_info}"
     print(f"[PASS] /api/qr (PNG & SVG) and /api/join-info ({join_info['join_url']})")
 
-    # 4. Attract Mode clock sync check (90s question / 30s reveal = 120s cycle)
+    # 4. Attract Mode clock sync check (45s question / 15s reveal = 60s cycle)
     status, _, raw = http_req("/api/state")
     st = json.loads(raw)
-    sec_in_cycle = int(st["server_time"]) % 120
-    expected_phase = "question" if sec_in_cycle < 90 else "reveal"
+    sec_in_cycle = int(st["server_time"]) % 60
+    expected_phase = "question" if sec_in_cycle < 45 else "reveal"
     assert st["mode"] == "attract", f"Expected attract mode, got {st['mode']}"
     assert st["phase"] == expected_phase, f"Clock phase mismatch: sec={sec_in_cycle}, phase={st['phase']}"
     if st["phase"] == "question":
-        assert st["phase_duration"] == 90.0, f"Expected 90s question duration, got {st['phase_duration']}"
+        assert st["phase_duration"] == 45.0, f"Expected 45s question duration, got {st['phase_duration']}"
         assert st["question"]["correct_index"] is None, "correct_index leaked during question phase!"
     else:
-        assert st["phase_duration"] == 30.0, f"Expected 30s reveal duration, got {st['phase_duration']}"
+        assert st["phase_duration"] == 15.0, f"Expected 15s reveal duration, got {st['phase_duration']}"
         if st["settings"].get("hidden_answers"):
             assert st["question"]["correct_index"] is None, "correct_index leaked on shared state with hidden_answers ON!"
             assert st["answer_breakdown"] == [], "answer_breakdown leaked with hidden_answers ON!"
         else:
             assert st["question"]["correct_index"] in (0, 1, 2, 3), "correct_index missing during reveal!"
-    print(f"[PASS] Attract Mode 90s/30s clock sync verified (sec={sec_in_cycle}/120, phase={st['phase']}, remaining={st['remaining_seconds']:.1f}s, hidden_answers={st['settings'].get('hidden_answers')})")
+    print(f"[PASS] Attract Mode 45s/15s clock sync verified (sec={sec_in_cycle}/60, phase={st['phase']}, remaining={st['remaining_seconds']:.1f}s, hidden_answers={st['settings'].get('hidden_answers')})")
 
     # 5. Live WebSocket sync, profile hydration, guest visibility, profile switch & expanded stats
     http_req("/api/admin/session/players/clear", method="POST")

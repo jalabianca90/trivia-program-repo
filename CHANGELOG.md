@@ -4,6 +4,16 @@ All notable changes to the **Persistent Trivia Program** are recorded here in re
 
 ---
 
+## [v0.7.0] — 2026-12-23
+### Added
+- **Auto-Detected LAN IP for QR Joining (`app/main.py`):** When `PUBLIC_BASE_URL` is unset and the app is opened via `localhost` / `127.0.0.1`, `resolve_join_url()` now automatically detects the host's active LAN IPv4 address so phone QR scans survive router DHCP changes without manual `.env` edits.
+
+### Changed
+- **Default Attract Mode Timing (`45s` / `15s`):** Updated default Main Game (Attract Mode) cycle from `90s / 30s` (`120s`) to **`45s` question / `15s` reveal** (`60s` clock-synced cycle) across the full **200-question** pool (still overridable via `ATTRACT_QUESTION_SECONDS`, `ATTRACT_REVEAL_SECONDS`, `ATTRACT_POOL_LIMIT`). Added `/admin` Main Game timing controls as the top item in `PLAN.md`.
+- Merged `feature/hidden-answers` into `main` for production Cloud Run deployment and bumped asset query strings to `?v=0.7.0` across all four HTML views.
+
+---
+
 ## [v0.6.6 — `feature/hidden-answers`] — 2026-12-23
 ### Added
 - **Question Pool & Per-Player Progress Tracking (`app/models.py`, `app/state.py`):**

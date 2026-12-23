@@ -7,6 +7,7 @@ import io
 import logging
 import os
 import secrets
+import socket
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -100,6 +101,18 @@ def verify_admin_pin(x_admin_pin: str | None = Header(default=None, alias="X-Adm
         )
 
 
+def _detect_lan_ip() -> str | None:
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("8.8.8.8", 80))
+            ip = s.getsockname()[0]
+            if ip and not ip.startswith("127."):
+                return ip
+    except OSError:
+        pass
+    return None
+
+
 def resolve_join_url(request: Request) -> str:
     public_base = os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/")
     if public_base:
@@ -109,6 +122,12 @@ def resolve_join_url(request: Request) -> str:
     if forwarded_host:
         proto = forwarded_proto or request.url.scheme
         return f"{proto}://{forwarded_host}/play"
+    host = request.url.hostname or ""
+    if host in ("localhost", "127.0.0.1"):
+        lan_ip = _detect_lan_ip()
+        if lan_ip:
+            port = request.url.port or int(os.getenv("PORT", "8080") or 8080)
+            return f"{request.url.scheme}://{lan_ip}:{port}/play"
     return f"{str(request.base_url).rstrip('/')}/play"
 
 
