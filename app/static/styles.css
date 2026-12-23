@@ -3091,3 +3091,450 @@ body[data-view="home"] {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   v0.6.6: Approved Unified Spectator & Player Design System
+   ========================================================================== */
+
+/* Square icon-only header buttons (hamburger + unified people icon) */
+.hdr-icon-btn {
+  padding: 0;
+  aspect-ratio: 1 / 1;
+  min-width: 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.hdr-icon {
+  height: 62%;
+  display: block;
+}
+
+/* Segmented progress bar ticks (3 clean quartile dividers) */
+.progress-track.has-bonus-ticks {
+  position: relative;
+  height: 12px;
+}
+
+.progress-track.has-bonus-ticks .progress-fill {
+  position: relative;
+  z-index: 1;
+}
+
+.progress-ticks {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  pointer-events: none;
+}
+
+.progress-ticks span {
+  border-right: 2px solid rgba(7, 11, 22, 0.78);
+}
+
+/* Distinct uppercase points & pool bar at very top of Player sidebar */
+.sidebar-points-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border-strong);
+  background: transparent;
+  font-size: 0.75rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.sidebar-points-bar.is-live {
+  color: var(--accent);
+}
+
+.sidebar-points-bar.is-reveal {
+  color: var(--success);
+}
+
+.sidebar-pool-count {
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Mirror-image 2-column Player sidebar row:
+   Left half: Name (left) + Total Score (right, cyan)
+   Right half: Lock/Prev pill (left at midline) + Pool answered ratio (far right) */
+.sidebar-player-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.sidebar-player-left {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.sidebar-player-name {
+  text-align: left;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-player-score {
+  margin-left: auto;
+  text-align: right;
+  font-weight: 800;
+  font-size: 0.92rem;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.sidebar-player-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-width: 0;
+  gap: 6px;
+}
+
+.sidebar-player-answered {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-dim);
+  text-align: right;
+}
+
+/* Stretch main column so persistent Spectator banner aligns flush with rail bottom */
+.display-layout-grid {
+  align-items: stretch;
+}
+
+.display-main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.display-stage {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Hidden-answers Spectator reveal overlay: blurred choices + inline "Next question in <timer>" */
+.hidden-reveal-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  pointer-events: none;
+}
+
+.choices-stage-wrap.is-hidden-reveal .choices-grid {
+  filter: blur(8px);
+  opacity: 0.42;
+  pointer-events: none;
+  user-select: none;
+}
+
+.next-q-heading {
+  margin: 0;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: clamp(1.35rem, 2.5vw, 2.1rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.72);
+}
+
+.next-q-timer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.9em;
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--success-soft);
+  border: 2px solid var(--success);
+  color: var(--success);
+  font-size: clamp(1.45rem, 2.7vw, 2.25rem);
+  font-weight: 900;
+  line-height: 1.05;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+}
+
+/* Persistent vertically-stacked & centered Spectator banner */
+.fun-fact-banner.spec-persistent-banner {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  padding: 22px 26px;
+  border-radius: var(--radius-md);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.16), transparent 68%),
+    var(--bg-card);
+  border: 1px solid rgba(245, 158, 11, 0.48);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+}
+
+[data-theme="high-contrast"] .fun-fact-banner.spec-persistent-banner {
+  background: var(--bg-elev);
+  border-color: var(--warning);
+}
+
+.spec-banner-heading {
+  font-size: clamp(1.3rem, 2.1vw, 1.75rem);
+  font-weight: 900;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+  color: var(--warning);
+}
+
+.spec-banner-fact {
+  max-width: 680px;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  font-size: clamp(0.95rem, 1.4vw, 1.12rem);
+  line-height: 1.42;
+  color: var(--text);
+}
+
+.spec-banner-fact strong {
+  color: var(--accent);
+  text-transform: uppercase;
+  font-size: 0.85em;
+  letter-spacing: 0.05em;
+  margin-right: 6px;
+}
+
+.spec-banner-sub {
+  margin: 0;
+  max-width: 560px;
+  font-size: clamp(0.95rem, 1.4vw, 1.14rem);
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+/* Upgraded Join Game CTA button */
+.spec-join-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  padding: 13px 28px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #1c1002;
+  font-size: 0.98rem;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow:
+    0 6px 20px rgba(245, 158, 11, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+}
+
+.spec-join-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow:
+    0 10px 26px rgba(245, 158, 11, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.spec-join-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.spec-join-arrow {
+  font-size: 1.1em;
+  transition: transform 0.14s ease;
+}
+
+.spec-join-btn:hover .spec-join-arrow {
+  transform: translateX(3px);
+}
+
+/* True mathematically centered header on desktop */
+@media (min-width: 641px) {
+  .display-header {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .header-left,
+  .header-top-controls,
+  .header-right {
+    display: flex;
+    align-items: stretch;
+  }
+  .header-left {
+    flex: 0 0 auto;
+  }
+  .display-header .header-center {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    padding: 0;
+    pointer-events: none;
+  }
+  .header-right {
+    flex: 0 0 auto;
+  }
+  .wall-clock,
+  .header-center-title,
+  .play-identity-strip {
+    display: flex;
+    align-items: center;
+    height: 100%;
+  }
+  .wall-clock {
+    font-size: clamp(2.8rem, 4.2vw, 4.2rem);
+    line-height: 0.92;
+  }
+  .header-center-title,
+  .play-identity-name {
+    font-size: clamp(1.9rem, 3vw, 2.8rem);
+    line-height: 0.95;
+  }
+  .hdr-icon-btn {
+    height: 100%;
+  }
+}
+
+/* Unified top-right Players / Rail-Toggle button stays visible on all viewports */
+@media (max-width: 1024px) {
+  .rail-toggle-btn {
+    display: inline-flex;
+  }
+}
+
+/* Balanced 2-row header on mobile (<= 640px) */
+@media (max-width: 640px) {
+  .display-header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-areas:
+      "menu  title title     players"
+      "clock clock countdown countdown";
+    align-items: center;
+    gap: 14px 10px;
+  }
+  .header-left,
+  .header-top-controls,
+  .header-right {
+    display: contents;
+  }
+  .menu-trigger-btn {
+    grid-area: menu;
+    justify-self: start;
+  }
+  .display-header .header-center {
+    grid-area: title;
+    justify-self: center;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0;
+  }
+  .header-center-title,
+  .play-identity-name {
+    font-size: 1.55rem;
+    line-height: 1.1;
+  }
+  .rail-toggle-btn {
+    grid-area: players;
+    justify-self: end;
+  }
+  .wall-clock {
+    grid-area: clock;
+    justify-self: center;
+    display: flex;
+    align-items: center;
+    font-size: 3.05rem;
+    line-height: 0.92;
+  }
+  .wall-clock-ampm {
+    font-size: 1.25rem;
+    margin-left: 6px;
+  }
+  .countdown-box {
+    grid-area: countdown;
+    justify-self: center;
+    min-width: 112px;
+    padding: 8px 16px;
+  }
+  .countdown-number {
+    font-size: 2.15rem;
+  }
+  .countdown-label {
+    font-size: 0.68rem;
+  }
+  .hdr-icon-btn {
+    min-width: 46px;
+    min-height: 46px;
+    height: 46px;
+  }
+  .hdr-icon {
+    height: 58%;
+  }
+  .fun-fact-banner.spec-persistent-banner {
+    flex: 0 0 auto;
+    padding: 18px 16px;
+    gap: 10px;
+  }
+  .spec-join-btn {
+    width: 100%;
+    padding: 12px 18px;
+  }
+}

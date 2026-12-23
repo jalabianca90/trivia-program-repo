@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Design Mockups — Spectator View States (v0.6.5 Baseline)</title>
+  <style>
+    :root {
+      --g-bg: #050811;
+      --g-panel: #0e1424;
+      --g-card: #151e34;
+      --g-border: #28375d;
+      --g-text: #f3f6ff;
+      --g-muted: #9aa9c9;
+      --g-accent: #38bdf8;
+      --g-amber: #f59e0b;
+      --g-green: #22c55e;
+      --g-red: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--g-bg);
+      color: var(--g-text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    .gallery-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(14, 20, 36, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--g-border);
+      padding: 12px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .gallery-bar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .gallery-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .gallery-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .gallery-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid var(--g-amber);
+      color: var(--g-amber);
+    }
+
+    .gallery-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--g-bg);
+      border: 1px solid var(--g-border);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--g-muted);
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+
+    .seg-btn:hover {
+      color: var(--g-text);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .seg-btn.active {
+      background: var(--g-accent);
+      color: #05121d;
+    }
+
+    .seg-btn.active-amber {
+      background: var(--g-amber);
+      color: #1c1100;
+    }
+
+    .gallery-bar-states {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .state-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .state-tab {
+      border: 1px solid var(--g-border);
+      background: var(--g-card);
+      color: var(--g-muted);
+      font: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .state-tab:hover {
+      color: var(--g-text);
+      border-color: #46609e;
+    }
+
+    .state-tab.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--g-accent);
+      color: var(--g-accent);
+    }
+
+    .gallery-note {
+      font-size: 0.78rem;
+      color: var(--g-muted);
+    }
+
+    .gallery-main {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .state-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--g-panel);
+      border: 1px solid var(--g-border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .state-section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .state-section-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .state-section-desc {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--g-muted);
+    }
+
+    .frames-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .frame-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-width: 100%;
+    }
+
+    .frame-card.is-desktop {
+      flex: 1 1 680px;
+    }
+
+    .frame-card.is-mobile {
+      flex: 0 0 auto;
+    }
+
+    .frame-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--g-muted);
+    }
+
+    .frame-viewport {
+      border: 1px solid #354773;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #070b16;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.48);
+      position: relative;
+    }
+
+    .frame-viewport iframe {
+      display: block;
+      border: 0;
+      transform-origin: top left;
+      background: #070b16;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--g-muted);
+      padding-top: 2px;
+    }
+
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--g-card);
+      border: 1px solid var(--g-border);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot.green { background: var(--g-green); }
+    .dot.red { background: var(--g-red); }
+    .dot.gray { background: #64748b; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="gallery-bar">
+    <div class="gallery-bar-top">
+      <div class="gallery-title-wrap">
+        <h1 class="gallery-title">Trivia View Mockups</h1>
+        <span class="gallery-pill">Iteration 4 · Spectator + Player</span>
+      </div>
+
+      <div class="gallery-controls">
+        <div class="seg-group" id="view-toggle-group" aria-label="View mode">
+          <button type="button" class="seg-btn active" data-view-mode="spectate">Spectator View</button>
+          <button type="button" class="seg-btn" data-view-mode="play">Player View</button>
+        </div>
+
+        <div class="seg-group" id="hidden-toggle-group" aria-label="Hidden answers setting">
+          <button type="button" class="seg-btn active-amber" data-hidden="true">Hidden Answers ON</button>
+          <button type="button" class="seg-btn" data-hidden="false">Hidden Answers OFF (Classic)</button>
+        </div>
+
+        <div class="seg-group" id="device-toggle-group" aria-label="Device preview">
+          <button type="button" class="seg-btn active" data-device="both">Desktop + Mobile</button>
+          <button type="button" class="seg-btn" data-device="desktop">Desktop Only</button>
+          <button type="button" class="seg-btn" data-device="mobile">Mobile Only</button>
+        </div>
+
+        <div class="seg-group" id="layout-toggle-group" aria-label="Layout mode">
+          <button type="button" class="seg-btn active" data-layout="all">All States</button>
+          <button type="button" class="seg-btn" data-layout="single">Single State</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="gallery-bar-states">
+      <div class="state-tabs" id="state-tabs"></div>
+      <div class="legend-row" aria-label="Sidebar player legend">
+        <span class="legend-chip"><span class="dot green"></span>Alice — Prev ✓ +15 (with speed bonus)</span>
+        <span class="legend-chip"><span class="dot red"></span>Jordan — Prev ✗ 0 (wrong)</span>
+        <span class="legend-chip"><span class="dot gray"></span>Sam — Not answered yet</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="gallery-main" id="gallery-main"></main>
+
+  <script>
+    (function () {
+      const CSS_URL = window.location.protocol === "file:"
+        ? "../app/static/styles.css?v=0.6.5"
+        : "/static/styles.css?v=0.6.5";
+
+      const BASE_URL = window.location.href.split("?")[0].split("#")[0];
+
+      // Crisp inline SVG QR placeholder so mockups work cleanly on file:// and HTTP without /api/qr
+      const QR_SVG = `data:image/svg+xml;utf8,` + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">` +
+        `<rect width="120" height="120" fill="#ffffff" rx="4"/>` +
+        `<g fill="#0b1020">` +
+        `<rect x="10" y="10" width="32" height="32"/><rect x="16" y="16" width="20" height="20" fill="#fff"/><rect x="20" y="20" width="12" height="12"/>` +
+        `<rect x="78" y="10" width="32" height="32"/><rect x="84" y="16" width="20" height="20" fill="#fff"/><rect x="88" y="20" width="12" height="12"/>` +
+        `<rect x="10" y="78" width="32" height="32"/><rect x="16" y="84" width="20" height="20" fill="#fff"/><rect x="20" y="88" width="12" height="12"/>` +
+        `<rect x="50" y="12" width="6" height="6"/><rect x="62" y="12" width="6" height="6"/><rect x="50" y="24" width="12" height="6"/><rect x="56" y="34" width="6" height="12"/>` +
+        `<rect x="12" y="50" width="6" height="12"/><rect x="24" y="50" width="12" height="6"/><rect x="30" y="62" width="12" height="6"/><rect x="12" y="66" width="12" height="6"/>` +
+        `<rect x="48" y="48" width="18" height="18"/><rect x="54" y="54" width="6" height="6" fill="#fff"/>` +
+        `<rect x="72" y="48" width="6" height="12"/><rect x="84" y="48" width="12" height="6"/><rect x="102" y="50" width="8" height="12"/>` +
+        `<rect x="74" y="66" width="18" height="6"/><rect x="98" y="68" width="12" height="6"/>` +
+        `<rect x="50" y="74" width="6" height="12"/><rect x="62" y="74" width="12" height="6"/><rect x="50" y="92" width="12" height="6"/><rect x="56" y="104" width="12" height="6"/>` +
+        `<rect x="74" y="80" width="12" height="12"/><rect x="92" y="82" width="6" height="18"/><rect x="104" y="82" width="6" height="12"/>` +
+        `<rect x="76" y="98" width="12" height="12"/><rect x="100" y="102" width="10" height="8"/>` +
+        `</g></svg>`
+      );
+
+      const QUESTION = {
+        prompt: "Which planet in our solar system has the most moons?",
+        choices: [
+          { tag: "A", text: "Jupiter" },
+          { tag: "B", text: "Saturn" },
+          { tag: "C", text: "Uranus" },
+          { tag: "D", text: "Neptune" },
+        ],
+        correctIndex: 1,
+        funFact: "Saturn holds over 140 confirmed moons, including Titan — the only moon in our solar system with a thick atmosphere.",
+      };
+
+      const SPECTATOR_STATES = [
+        {
+          id: "q-unpicked",
+          label: "1. Question · Unpicked",
+          title: "1. Counting Down Question — No Answer Picked",
+          desc: "32 seconds left. All 4 answer choices are neutral and interactive. Sidebar shows Alice (Prev ✓ +15), Jordan (Prev ✗ 0), and Sam (not answered).",
+          phase: "question",
+          countdown: 32,
+          countdownLabel: "Seconds Left",
+          progress: 32 / 45,
+          picked: null,
+        },
+        {
+          id: "q-picked",
+          label: "2. Question · Picked",
+          title: "2. Counting Down Question — Answer Picked (B ◆ Saturn)",
+          desc: "27 seconds left. Spectator tapped B ◆ Saturn as an unranked guess: selected choice is highlighted, others are dimmed. No blur or modal during question countdown.",
+          phase: "question",
+          countdown: 27,
+          countdownLabel: "Seconds Left",
+          progress: 27 / 45,
+          picked: 1,
+        },
+        {
+          id: "r-picked-right",
+          label: "3. Reveal · Right Pick",
+          title: "3. Counting Down Answer — Picked Right Answer (B ◆ Saturn)",
+          descHidden: "Blurred choices show \"Next question in 11\" inline. Centered Spectating banner extends flush to the bottom of the Players sidebar with no guess chip.",
+          descClassic: "With Hidden Answers OFF (Classic), B ◆ Saturn turns green with voter chips, and the Fun Fact sits inside the Spectating banner between the heading and subheading.",
+          phase: "reveal",
+          countdown: 11,
+          countdownLabel: "Next Question",
+          progress: 11 / 15,
+          picked: 1,
+        },
+        {
+          id: "r-picked-wrong",
+          label: "4. Reveal · Wrong Pick",
+          title: "4. Counting Down Answer — Picked Wrong Answer (A ● Jupiter)",
+          descHidden: "Blurred choices show \"Next question in 11\" inline. Centered Spectating banner extends flush to the bottom of the Players sidebar with no guess chip.",
+          descClassic: "With Hidden Answers OFF (Classic), A ● Jupiter turns red, B ◆ Saturn turns green with voter chips, and the Fun Fact sits inside the Spectating banner between the heading and subheading.",
+          phase: "reveal",
+          countdown: 11,
+          countdownLabel: "Next Question",
+          progress: 11 / 15,
+          picked: 0,
+        },
+        {
+          id: "r-unpicked",
+          label: "5. Reveal · Unpicked",
+          title: "5. Counting Down Answer — No Answer Picked",
+          descHidden: "Blurred choices show \"Next question in 11\" inline. Centered Spectating banner extends flush to the bottom of the Players sidebar with no guess chip.",
+          descClassic: "With Hidden Answers OFF (Classic), B ◆ Saturn turns green with voter chips, others are dimmed, and the Fun Fact sits inside the Spectating banner between the heading and subheading.",
+          phase: "reveal",
+          countdown: 11,
+          countdownLabel: "Next Question",
+          progress: 11 / 15,
+          picked: null,
+        },
+      ];
+
+      const PLAYER_STATES = [
+        {
+          id: "p-q-unpicked",
+          label: "1. Question · Unpicked",
+          title: "1. Counting Down Question — No Answer Picked",
+          desc: "32 seconds left. Player can tap any choice to select it (and change or unselect until the timer ends when Reveal on Answer is OFF).",
+          phase: "question",
+          countdown: 32,
+          countdownLabel: "Seconds Left",
+          progress: 32 / 45,
+          picked: null,
+          prevAnswered: false,
+        },
+        {
+          id: "p-q-picked",
+          label: "2. Question · Picked",
+          title: "2. Counting Down Question — Answer Picked (B ◆ Saturn)",
+          desc: "27 seconds left. Selected choice is highlighted and the other 3 are dimmed. No modal or blur while waiting for the timer.",
+          phase: "question",
+          countdown: 27,
+          countdownLabel: "Seconds Left",
+          progress: 27 / 45,
+          picked: 1,
+          prevAnswered: false,
+        },
+        {
+          id: "p-r-right",
+          label: "3. Reveal · Right Pick",
+          title: "3. Counting Down Answer — Picked Right Answer (B ◆ Saturn)",
+          desc: "11 seconds left. B ◆ Saturn shows green feedback and inline +15 pts (+5 spd) pill; green result & Fun Fact card sits beneath the grid.",
+          phase: "reveal",
+          countdown: 11,
+          countdownLabel: "Next Question",
+          progress: 11 / 15,
+          picked: 1,
+          earnedPts: 15,
+          earnedBonus: 5,
+          prevAnswered: false,
+        },
+        {
+          id: "p-r-wrong",
+          label: "4. Reveal · Wrong Pick",
+          title: "4. Counting Down Answer — Picked Wrong Answer (A ● Jupiter)",
+          desc: "11 seconds left. A ● Jupiter shows red with inline 0 pts pill, B ◆ Saturn shows green, and the red result & Fun Fact card sits beneath the grid.",
+          phase: "reveal",
+          countdown: 11,
+          countdownLabel: "Next Question",
+          progress: 11 / 15,
+          picked: 0,
+          earnedPts: 0,
+          earnedBonus: 0,
+          prevAnswered: false,
+        },
+        {
+          id: "p-r-missed",
+          label: "5. Reveal · Missed",
+          title: "5. Counting Down Answer — No Answer Picked",
+          descHidden: "With Hidden Answers ON, all 4 choices are dimmed (no blur) and \"Answer Stayed Hidden\" appears beneath the grid.",
+          descClassic: "With Hidden Answers OFF (Classic), B ◆ Saturn turns green and the Fun Fact card appears beneath the grid.",
+          phase: "reveal",
+          countdown: 11,
+          countdownLabel: "Next Question",
+          progress: 11 / 15,
+          picked: null,
+          prevAnswered: false,
+        },
+        {
+          id: "p-prev-right",
+          label: "6. Repeat · Prev Right",
+          title: "6. Previously Answered Repeat Question — Right (+15 pts)",
+          desc: "32 seconds left on a repeated question. Immediately locked showing B ◆ Saturn green with +15 pts (+5 spd) pill and \"Previously Answered · Correct!\" + Fun Fact beneath.",
+          phase: "question",
+          countdown: 32,
+          countdownLabel: "Seconds Left",
+          progress: 32 / 45,
+          picked: 1,
+          earnedPts: 15,
+          earnedBonus: 5,
+          prevAnswered: true,
+        },
+      ];
+
+      let currentViewMode = "spectate";
+      let currentHidden = true;
+      let currentDevice = "both";
+      let currentLayout = "all";
+      let currentStateId = SPECTATOR_STATES[0].id;
+
+      function activeStates() {
+        return currentViewMode === "play" ? PLAYER_STATES : SPECTATOR_STATES;
+      }
+
+      function escapeHtml(s) {
+        return String(s ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function buildPlayersMarkup() {
+        return `
+          <div class="sidebar-player-row prev-correct">
+            <span class="sidebar-player-left">
+              <span class="sidebar-player-name">Alice</span>
+              <span class="sidebar-player-score tabular">43</span>
+            </span>
+            <span class="sidebar-player-meta tabular">
+              <span class="prev-pill prev-pill-correct" title="Previously answered correctly (+15 pts)">Prev ✓ +15</span>
+              <span class="sidebar-player-answered" title="Questions answered in pool">3/5</span>
+            </span>
+          </div>
+          <div class="sidebar-player-row prev-wrong">
+            <span class="sidebar-player-left">
+              <span class="sidebar-player-name">Jordan</span>
+              <span class="sidebar-player-score tabular">22</span>
+            </span>
+            <span class="sidebar-player-meta tabular">
+              <span class="prev-pill prev-pill-wrong" title="Previously answered incorrectly (0 pts)">Prev ✗ 0</span>
+              <span class="sidebar-player-answered" title="Questions answered in pool">2/5</span>
+            </span>
+          </div>
+          <div class="sidebar-player-row">
+            <span class="sidebar-player-left">
+              <span class="sidebar-player-name">Sam</span>
+              <span class="sidebar-player-score tabular">10</span>
+            </span>
+            <span class="sidebar-player-meta tabular">
+              <span class="sidebar-player-answered" title="Questions answered in pool">1/5</span>
+            </span>
+          </div>`;
+      }
+
+      function buildMockupDoc(st, hiddenMode, viewMode) {
+        const isPlay = viewMode === "play";
+        const isReveal = st.phase === "reveal";
+        const showSpectatorHiddenModal = !isPlay && isReveal && hiddenMode;
+        const isPublicReveal = isReveal && !hiddenMode;
+        const isPlayerRevealed = isPlay && ((isReveal && st.picked !== null) || Boolean(st.prevAnswered) || isPublicReveal);
+        const isPlayerMissedHidden = isPlay && isReveal && hiddenMode && st.picked === null && !st.prevAnswered;
+        const shouldRevealChoices = isPublicReveal || (isPlay && (Boolean(st.prevAnswered) || (isReveal && st.picked !== null)));
+        const LABELS = ["A", "B", "C", "D"];
+
+        const voterMap = {
+          0: ["Jordan"],
+          1: ["Alice", "Maya"],
+          2: [],
+          3: [],
+        };
+
+        const choicesHtml = QUESTION.choices.map((c, i) => {
+          const classes = ["display-choice", `choice-${i}`];
+          let ptsClass = "choice-points-pill tabular hidden";
+          let ptsText = "";
+
+          if (shouldRevealChoices) {
+            if (i === QUESTION.correctIndex) classes.push("correct");
+            else if (i === st.picked) classes.push("wrong");
+            else classes.push("dimmed");
+            if (isPlay && i === st.picked) {
+              if (i === QUESTION.correctIndex) {
+                ptsClass = "choice-points-pill tabular is-correct";
+                const p = st.earnedPts ?? 15;
+                const b = st.earnedBonus ?? 0;
+                ptsText = b > 0 ? `+${p} pts (+${b} spd)` : `+${p} pts`;
+              } else {
+                ptsClass = "choice-points-pill tabular is-wrong";
+                ptsText = "0 pts";
+              }
+            }
+          } else if (isPlayerMissedHidden) {
+            classes.push("dimmed");
+          } else if (st.picked !== null) {
+            if (i === st.picked) classes.push("selected");
+            else classes.push("dimmed");
+          }
+
+          const votersHtml = isPublicReveal
+            ? voterMap[i].map((v) => `<span class="voter-chip">${escapeHtml(v)}</span>`).join("")
+            : "";
+
+          const disabled = isReveal || Boolean(st.prevAnswered);
+          return `
+            <button type="button" class="${classes.join(" ")}" data-choice="${i}" ${disabled ? "disabled" : ""}>
+              <div class="display-choice-main">
+                <span class="choice-tag">${c.tag}</span>
+                <span class="display-choice-text">${escapeHtml(c.text)}</span>
+                <span class="${ptsClass}" id="choice-points-${i}">${escapeHtml(ptsText)}</span>
+              </div>
+              <div class="choice-voters">${votersHtml}</div>
+            </button>`;
+        }).join("");
+
+        const modalHtml = showSpectatorHiddenModal
+          ? `<div id="selection-banner" class="mockup-hidden-overlay" role="status">
+               <h2 class="mockup-next-heading">
+                 <span>Next question in</span>
+                 <span class="mockup-next-timer tabular">${st.countdown}</span>
+               </h2>
+             </div>`
+          : `<div id="selection-banner" class="locked-banner choice-modal-overlay hidden"></div>`;
+
+        let ffHtml = "";
+        if (!isPlay) {
+          // Spectator persistent vertically-stacked banner (no guess chip; stretches to match sidebar bottom!)
+          const subText = hiddenMode
+            ? "Join the game to answer questions and reveal answers!"
+            : "Join the game to score points and track your stats!";
+          const inlineFactHtml = isPublicReveal
+            ? `<div class="spec-banner-fact"><strong>Fun Fact:</strong> <span>${escapeHtml(QUESTION.funFact)}</span></div>`
+            : "";
+          ffHtml = `
+            <div class="fun-fact-banner spec-persistent-banner" id="spec-persistent-banner">
+              <span class="spec-banner-heading">Spectating</span>
+              ${inlineFactHtml}
+              <p class="spec-banner-sub">${subText}</p>
+              <a class="spec-join-btn" href="javascript:void(0)">
+                <span>Join Game</span>
+                <span class="spec-join-arrow" aria-hidden="true">→</span>
+              </a>
+            </div>`;
+        } else if (isPlayerRevealed) {
+          // Player reveal / repeat result + Fun Fact card beneath the grid
+          const isPrev = Boolean(st.prevAnswered);
+          const p = st.earnedPts ?? 15;
+          const b = st.earnedBonus ?? 0;
+          const bonusSuffix = b > 0 ? ` (+${b} speed)` : "";
+          let cls = "fun-fact-banner";
+          let headline = "";
+          if (st.picked !== null) {
+            if (st.picked === QUESTION.correctIndex) {
+              cls += " is-correct";
+              headline = isPrev
+                ? `Previously Answered · Correct! +${p} pts${bonusSuffix}`
+                : `Correct! +${p} pts${bonusSuffix}`;
+            } else {
+              cls += " is-wrong";
+              headline = isPrev
+                ? "Previously Answered · Not Quite (0 pts)"
+                : "Not Quite · 0 pts";
+            }
+          } else {
+            headline = `Time's up — Correct answer: ${LABELS[QUESTION.correctIndex]}`;
+          }
+          ffHtml = `
+            <div class="${cls}" id="fun-fact-banner">
+              <div class="reveal-card-headline">${escapeHtml(headline)}</div>
+              <div class="reveal-card-fact"><strong>Fun Fact:</strong> <span>${escapeHtml(QUESTION.funFact)}</span></div>
+            </div>`;
+        } else if (isPlayerMissedHidden) {
+          ffHtml = `
+            <div class="fun-fact-banner is-hidden-note" id="fun-fact-banner">
+              <div class="reveal-card-headline">Answer Stayed Hidden</div>
+              <div class="reveal-card-fact">You didn't pick an option this round — answer next time to unlock the reveal!</div>
+            </div>`;
+        } else {
+          ffHtml = `<div class="fun-fact-banner hidden" id="fun-fact-banner"></div>`;
+        }
+
+        const headerCenterHtml = isPlay
+          ? `<div class="play-identity-strip" id="play-identity-strip">
+               <span class="play-identity-name" id="play-brand-name">Alex</span>
+             </div>`
+          : `<div class="header-center-title" id="header-center-title">Spectating</div>`;
+
+        const countdownCls = isReveal ? "countdown-box reveal" : "countdown-box";
+        const progressCls = isReveal ? "progress-fill reveal" : "progress-fill";
+
+        // Speed bonus quartile markers on the shrinking progress bar (question phase only)
+        // Reversed bar shrinks right-to-left? No — shrinks toward right edge (scaleX from right):
+        // Leftmost 25% = 0-25% elapsed (+5), then +3, then +1, rightmost 25% = 75-100% elapsed (—)
+        const elapsedRatio = 1 - Math.min(1, Math.max(0, st.progress));
+        const activeTierIdx = elapsedRatio <= 0.25 ? 0 : elapsedRatio <= 0.5 ? 1 : elapsedRatio <= 0.75 ? 2 : 3;
+        const TIER_BONUSES = [5, 3, 1, 0];
+        const activeBonus = TIER_BONUSES[activeTierIdx];
+        const progressHtml = !isReveal
+          ? `<div class="progress-track has-bonus-ticks">
+               <div class="${progressCls}" id="progress-fill" style="transform: scaleX(${st.progress.toFixed(3)});"></div>
+               <div class="progress-ticks" aria-hidden="true"><span></span><span></span><span></span></div>
+             </div>`
+          : `<div class="progress-track">
+               <div class="${progressCls}" id="progress-fill" style="transform: scaleX(${st.progress.toFixed(3)});"></div>
+             </div>`;
+
+        const sidebarPointsHtml = !isReveal
+          ? `<div class="sidebar-points-bar is-live">
+               <span>${activeBonus > 0 ? `WORTH 10 PTS +${activeBonus} SPEED BONUS` : "WORTH 10 PTS"}</span>
+               <span class="sidebar-pool-count">Q3/5</span>
+             </div>`
+          : `<div class="sidebar-points-bar is-reveal">
+               <span>ROUND COMPLETE · NEXT Q IN ${st.countdown}S</span>
+               <span class="sidebar-pool-count">Q3/5</span>
+             </div>`;
+
+        const absCss = CSS_URL.startsWith("http") || CSS_URL.startsWith("/")
+          ? new URL(CSS_URL, window.location.origin).href
+          : new URL(CSS_URL, BASE_URL).href;
+
+        const playersHtml = buildPlayersMarkup();
+
+        return `<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>${escapeHtml(st.label)}</title>
+  <link rel="stylesheet" href="${absCss}" />
+  <style>
+    /* Segmented progress track ticks (clean, no overlaid text) */
+    .progress-track.has-bonus-ticks {
+      position: relative;
+      height: 12px;
+    }
+
+    .progress-track.has-bonus-ticks .progress-fill {
+      position: relative;
+      z-index: 1;
+    }
+
+    .progress-ticks {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      pointer-events: none;
+    }
+
+    .progress-ticks span {
+      border-right: 2px solid rgba(7, 11, 22, 0.78);
+    }
+
+    /* Distinct uppercase points banner at very top of Player sidebar */
+    .sidebar-points-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 2px 12px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid var(--border-strong);
+      background: transparent;
+      font-size: 0.75rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      line-height: 1.3;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .sidebar-pool-count {
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .sidebar-player-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar-player-left {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .sidebar-player-name {
+      text-align: left;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sidebar-player-answered {
+      margin-left: auto;
+      flex-shrink: 0;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      text-align: right;
+    }
+
+    .sidebar-player-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      min-width: 0;
+      gap: 6px;
+    }
+
+    .sidebar-player-score {
+      margin-left: auto;
+      text-align: right;
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .sidebar-points-bar.is-live {
+      color: var(--accent);
+    }
+
+    .sidebar-points-bar.is-reveal {
+      color: var(--success);
+    }
+
+    .mockup-icon-btn {
+      padding: 0;
+      aspect-ratio: 1 / 1;
+      min-width: 52px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .mockup-hdr-icon {
+      height: 62%;
+      display: block;
+    }
+
+    /* True mathematically centered header on desktop */
+    @media (min-width: 641px) {
+      .display-header {
+        position: relative;
+        display: flex;
+        align-items: stretch;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .header-left,
+      .header-top-controls,
+      .header-right {
+        display: flex;
+        align-items: stretch;
+      }
+      .header-left {
+        flex: 0 0 auto;
+      }
+      .display-header .header-center {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        padding: 0;
+        pointer-events: none;
+      }
+      .header-right {
+        flex: 0 0 auto;
+      }
+      .wall-clock,
+      .header-center-title,
+      .play-identity-strip {
+        display: flex;
+        align-items: center;
+        height: 100%;
+      }
+      .wall-clock {
+        font-size: clamp(2.8rem, 4.2vw, 4.2rem);
+        line-height: 0.92;
+      }
+      .header-center-title,
+      .play-identity-name {
+        font-size: clamp(1.9rem, 3vw, 2.8rem);
+        line-height: 0.95;
+      }
+      .mockup-icon-btn {
+        height: 100%;
+      }
+    }
+
+    /* Unified Players / Rail-Toggle button stays in top-right on ALL viewports */
+    @media (max-width: 1024px) {
+      .rail-toggle-btn {
+        display: inline-flex !important;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .display-header {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto;
+        grid-template-areas:
+          "menu  title title     players"
+          "clock clock countdown countdown";
+        align-items: center;
+        gap: 14px 10px;
+      }
+      .header-left,
+      .header-top-controls,
+      .header-right {
+        display: contents;
+      }
+      .menu-trigger-btn {
+        grid-area: menu;
+        justify-self: start;
+      }
+      .display-header .header-center {
+        grid-area: title;
+        justify-self: center;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 0;
+      }
+      .header-center-title,
+      .play-identity-name {
+        font-size: 1.55rem;
+        line-height: 1.1;
+      }
+      .rail-toggle-btn {
+        grid-area: players;
+        justify-self: end;
+      }
+      .wall-clock {
+        grid-area: clock;
+        justify-self: center;
+        display: flex;
+        align-items: center;
+        font-size: 3.05rem;
+        line-height: 0.92;
+      }
+      .wall-clock-ampm {
+        font-size: 1.25rem;
+        margin-left: 6px;
+      }
+      .countdown-box {
+        grid-area: countdown;
+        justify-self: center;
+        min-width: 112px;
+        padding: 8px 16px;
+      }
+      .countdown-number {
+        font-size: 2.15rem;
+      }
+      .countdown-label {
+        font-size: 0.68rem;
+      }
+      .mockup-icon-btn {
+        min-width: 46px;
+        min-height: 46px;
+        height: 46px;
+      }
+      .mockup-hdr-icon {
+        height: 58%;
+      }
+    }
+
+    /* Iteration 3 Mockup Styles (sandboxed inside design/spectator-states.html) */
+    .display-layout-grid {
+      align-items: stretch;
+    }
+
+    .display-main {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .display-stage {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .mockup-hidden-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      pointer-events: none;
+    }
+
+    .choices-stage-wrap.mockup-is-hidden-reveal .choices-grid {
+      filter: blur(8px);
+      opacity: 0.42;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .mockup-next-heading {
+      margin: 0;
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: clamp(1.35rem, 2.5vw, 2.1rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.72);
+    }
+
+    .mockup-next-timer {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.9em;
+      padding: 4px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--success-soft);
+      border: 2px solid var(--success);
+      color: var(--success);
+      font-size: clamp(1.45rem, 2.7vw, 2.25rem);
+      font-weight: 900;
+      line-height: 1.05;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+    }
+
+    .fun-fact-banner.spec-persistent-banner {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+      padding: 22px 26px;
+      border-radius: var(--radius-md);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.16), transparent 68%),
+        var(--bg-card);
+      border: 1px solid rgba(245, 158, 11, 0.48);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+    }
+
+    .spec-banner-heading {
+      font-size: clamp(1.3rem, 2.1vw, 1.75rem);
+      font-weight: 900;
+      letter-spacing: -0.015em;
+      line-height: 1.1;
+      color: var(--warning);
+    }
+
+    .spec-banner-sub {
+      margin: 0;
+      max-width: 560px;
+      font-size: clamp(0.95rem, 1.4vw, 1.14rem);
+      line-height: 1.4;
+      color: var(--text-muted);
+    }
+
+    .spec-banner-fact {
+      max-width: 680px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      font-size: clamp(0.95rem, 1.4vw, 1.12rem);
+      line-height: 1.42;
+      color: var(--text);
+    }
+
+    .spec-banner-fact strong {
+      color: var(--accent);
+      text-transform: uppercase;
+      font-size: 0.85em;
+      letter-spacing: 0.05em;
+      margin-right: 6px;
+    }
+
+    /* Upgraded Join Game pill button */
+    .spec-join-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      padding: 13px 28px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #1c1002;
+      font-size: 0.98rem;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow:
+        0 6px 20px rgba(245, 158, 11, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+
+    .spec-join-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+      box-shadow:
+        0 10px 26px rgba(245, 158, 11, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    .spec-join-btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .spec-join-arrow {
+      font-size: 1.1em;
+      transition: transform 0.14s ease;
+    }
+
+    .spec-join-btn:hover .spec-join-arrow {
+      transform: translateX(3px);
+    }
+
+    @media (max-width: 640px) {
+      .fun-fact-banner.spec-persistent-banner {
+        flex: 0 0 auto;
+        padding: 18px 16px;
+        gap: 10px;
+      }
+
+      .spec-join-btn {
+        width: 100%;
+        padding: 12px 18px;
+      }
+    }
+  </style>
+</head>
+<body data-view="${isPlay ? "play" : "display"}" data-surface="${isPlay ? "play" : "spectate"}">
+  <main class="display-shell">
+    <section class="display-layout-grid" id="display-layout-grid">
+      <div class="display-main">
+        <header class="display-header">
+          <div class="header-left">
+            <div class="header-top-controls">
+              <button type="button" class="btn menu-trigger-btn mockup-icon-btn" id="open-menu-btn" aria-label="Open menu" title="Menu">
+                <svg class="mockup-hdr-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                  <line x1="3.5" y1="6.5" x2="20.5" y2="6.5"></line>
+                  <line x1="3.5" y1="12" x2="20.5" y2="12"></line>
+                  <line x1="3.5" y1="17.5" x2="20.5" y2="17.5"></line>
+                </svg>
+              </button>
+            </div>
+            <div class="wall-clock tabular" id="wall-clock">1:24<span class="wall-clock-ampm">PM</span></div>
+          </div>
+
+          <div class="header-center">
+            ${headerCenterHtml}
+          </div>
+
+          <div class="header-right">
+            <div class="${countdownCls}" id="countdown-box">
+              <div class="countdown-number tabular" id="countdown-number">${st.countdown}</div>
+              <div class="countdown-label" id="countdown-label">${st.countdownLabel}</div>
+            </div>
+            <button type="button" class="btn rail-toggle-btn mockup-icon-btn" id="toggle-rail-btn" aria-label="Toggle players sidebar" title="Hide sidebar">
+              <svg class="mockup-hdr-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        ${progressHtml}
+
+        <div id="question-stage" class="display-stage">
+          <article class="question-card">
+            <h1 class="question-text">${escapeHtml(QUESTION.prompt)}</h1>
+          </article>
+
+          <div class="choices-stage-wrap${showSpectatorHiddenModal ? " mockup-is-hidden-reveal" : ""}">
+            <div class="choices-grid" id="display-choices">
+              ${choicesHtml}
+            </div>
+            ${modalHtml}
+          </div>
+
+          ${ffHtml}
+        </div>
+      </div>
+
+      <aside class="display-rail" id="display-rail">
+        <div class="player-sidebar" id="display-player-sidebar">
+          ${sidebarPointsHtml}
+          <div class="player-sidebar-header">
+            <span>Players</span>
+            <span class="badge tabular">3</span>
+          </div>
+          <div class="sidebar-player-list">${playersHtml}</div>
+          <div class="sidebar-tooltip">Scan the QR code below to join on your phone!</div>
+        </div>
+        <div class="qr-card" id="qr-dock">
+          <img id="qr-image" src="${QR_SVG}" alt="Scan to join trivia" />
+        </div>
+      </aside>
+    </section>
+
+    <footer class="display-footer">
+      <div class="footer-left">
+        <span><span class="conn-dot online"></span><span>Live · Clock Synced</span></span>
+      </div>
+    </footer>
+  </main>
+
+  <div class="modal-backdrop players-modal-backdrop hidden" id="play-qr-modal">
+    <aside class="modal-card players-modal-card" role="dialog" aria-modal="true">
+      <div class="menu-modal-header">
+        <h2 style="margin: 0;">Players</h2>
+        <button type="button" class="btn btn-sm" id="close-qr-modal-btn">Close</button>
+      </div>
+      <div class="player-sidebar players-modal-list-wrap">
+        ${sidebarPointsHtml}
+        <div class="player-sidebar-header">
+          <span>Active Players</span>
+          <span class="badge tabular">3</span>
+        </div>
+        <div class="sidebar-player-list">${playersHtml}</div>
+        <div class="sidebar-tooltip">Scan the QR code below to join on your phone!</div>
+      </div>
+      <div class="qr-card players-modal-qr">
+        <img src="${QR_SVG}" alt="Scan to join game" />
+      </div>
+      <button type="button" class="btn btn-sm btn-block" style="margin-top: 4px;">Copy Join Link</button>
+    </aside>
+  </div>
+
+  <script>
+    const railBtn = document.getElementById("toggle-rail-btn");
+    const closeQrBtn = document.getElementById("close-qr-modal-btn");
+    const qrModal = document.getElementById("play-qr-modal");
+    if (railBtn) {
+      railBtn.addEventListener("click", () => {
+        if (window.innerWidth <= 1024 && qrModal) {
+          qrModal.classList.remove("hidden");
+          document.body.classList.add("players-modal-open");
+        } else {
+          const collapsed = document.body.classList.toggle("rail-collapsed");
+          railBtn.title = collapsed ? "Show sidebar" : "Hide sidebar";
+          railBtn.setAttribute("aria-label", collapsed ? "Show players sidebar" : "Hide players sidebar");
+        }
+      });
+    }
+    if (closeQrBtn && qrModal) {
+      closeQrBtn.addEventListener("click", () => {
+        qrModal.classList.add("hidden");
+        document.body.classList.remove("players-modal-open");
+      });
+    }
+  <\/script>
+</body>
+</html>`;
+      }
+
+      function computeFrameSizes() {
+        const avail = Math.max(360, window.innerWidth - 76);
+        const deskW = 1280;
+        const deskH = 720;
+        const maxDeskDisplay = currentDevice === "both"
+          ? Math.max(540, Math.min(920, avail - 360))
+          : Math.min(1280, avail);
+        const deskScale = Math.min(1, maxDeskDisplay / deskW);
+
+        const mobW = 390;
+        const mobH = 844;
+        const mobScale = currentDevice === "mobile" ? Math.min(1, avail / mobW) : 0.78;
+        return { deskW, deskH, deskScale, mobW, mobH, mobScale };
+      }
+
+      function renderTabs() {
+        const tabsEl = document.getElementById("state-tabs");
+        const states = activeStates();
+        tabsEl.innerHTML = states.map((st) => `
+          <button type="button" class="state-tab ${currentLayout === "single" && currentStateId === st.id ? "active" : ""}" data-state-id="${st.id}">
+            ${escapeHtml(st.label)}
+          </button>`).join("");
+        tabsEl.querySelectorAll("[data-state-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            currentStateId = btn.dataset.stateId;
+            if (currentLayout !== "single") {
+              currentLayout = "single";
+              updateSegmentButtons();
+            }
+            render();
+          });
+        });
+      }
+
+      function updateSegmentButtons() {
+        document.querySelectorAll("#view-toggle-group .seg-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.viewMode === currentViewMode);
+        });
+        document.querySelectorAll("#hidden-toggle-group .seg-btn").forEach((b) => {
+          b.classList.toggle("active-amber", (b.dataset.hidden === "true") === currentHidden);
+        });
+        document.querySelectorAll("#device-toggle-group .seg-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.device === currentDevice);
+        });
+        document.querySelectorAll("#layout-toggle-group .seg-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.layout === currentLayout);
+        });
+      }
+
+      function render() {
+        const states = activeStates();
+        if (!states.some((s) => s.id === currentStateId)) {
+          currentStateId = states[0].id;
+        }
+        renderTabs();
+        const main = document.getElementById("gallery-main");
+        const sizes = computeFrameSizes();
+        const list = currentLayout === "single"
+          ? states.filter((s) => s.id === currentStateId)
+          : states;
+
+        main.innerHTML = list.map((st) => {
+          const desc = st.descHidden
+            ? (currentHidden ? st.descHidden : st.descClassic)
+            : st.desc;
+
+          const desktopCard = currentDevice === "mobile" ? "" : `
+            <div class="frame-card is-desktop">
+              <div class="frame-label">
+                <span>Desktop · 1280×720 (${Math.round(sizes.deskScale * 100)}%)</span>
+                <span>Click › to test rail collapse</span>
+              </div>
+              <div class="frame-viewport" style="width:${Math.round(sizes.deskW * sizes.deskScale)}px;height:${Math.round(sizes.deskH * sizes.deskScale)}px;">
+                <iframe
+                  title="${escapeHtml(st.label)} Desktop"
+                  width="${sizes.deskW}"
+                  height="${sizes.deskH}"
+                  style="width:${sizes.deskW}px;height:${sizes.deskH}px;transform:scale(${sizes.deskScale});"
+                  data-mockup-state="${st.id}"
+                ></iframe>
+              </div>
+            </div>`;
+
+          const mobileCard = currentDevice === "desktop" ? "" : `
+            <div class="frame-card is-mobile">
+              <div class="frame-label">
+                <span>Mobile · 390×844 (${Math.round(sizes.mobScale * 100)}%)</span>
+                <span>Tap Players to open sidebar</span>
+              </div>
+              <div class="frame-viewport" style="width:${Math.round(sizes.mobW * sizes.mobScale)}px;height:${Math.round(sizes.mobH * sizes.mobScale)}px;">
+                <iframe
+                  title="${escapeHtml(st.label)} Mobile"
+                  width="${sizes.mobW}"
+                  height="${sizes.mobH}"
+                  style="width:${sizes.mobW}px;height:${sizes.mobH}px;transform:scale(${sizes.mobScale});"
+                  data-mockup-state="${st.id}"
+                ></iframe>
+              </div>
+            </div>`;
+
+          return `
+            <section class="state-section" id="sec-${st.id}">
+              <div class="state-section-header">
+                <h2 class="state-section-title">${escapeHtml(st.title)}</h2>
+                <p class="state-section-desc">${escapeHtml(desc)}</p>
+              </div>
+              <div class="frames-row">
+                ${desktopCard}
+                ${mobileCard}
+              </div>
+            </section>`;
+        }).join("");
+
+        main.querySelectorAll("iframe[data-mockup-state]").forEach((frame) => {
+          const st = activeStates().find((s) => s.id === frame.dataset.mockupState);
+          if (st) frame.srcdoc = buildMockupDoc(st, currentHidden, currentViewMode);
+        });
+      }
+
+      document.querySelectorAll("#view-toggle-group .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentViewMode = btn.dataset.viewMode;
+          currentStateId = activeStates()[0].id;
+          updateSegmentButtons();
+          render();
+        });
+      });
+
+      document.querySelectorAll("#hidden-toggle-group .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentHidden = btn.dataset.hidden === "true";
+          updateSegmentButtons();
+          render();
+        });
+      });
+      document.querySelectorAll("#device-toggle-group .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentDevice = btn.dataset.device;
+          updateSegmentButtons();
+          render();
+        });
+      });
+      document.querySelectorAll("#layout-toggle-group .seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentLayout = btn.dataset.layout;
+          updateSegmentButtons();
+          render();
+        });
+      });
+
+      let resizeTimer = null;
+      window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(render, 120);
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

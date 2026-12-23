@@ -66,12 +66,12 @@ async def run_all():
     assert status == 200 and json.loads(raw) == {"status": "ok"}, f"Bad health: {status} {raw}"
     print("[PASS] /health returned ok")
 
-    # 2. All four HTML views + v0.6.5 simplified answering UX markers
+    # 2. All four HTML views + v0.6.6 approved design markers
     for path, markers in [
-        ("/", ['data-view="display"', 'data-surface="spectate"', 'id="header-center-title">Spectating<', 'choices-stage-wrap', 'choice-modal-overlay', 'id="choice-points-0"', 'id="wall-clock"', 'id="display-rail"', 'id="qr-dock"', 'id="display-player-sidebar"', 'id="open-menu-btn"', 'id="open-players-mobile-btn"', 'id="toggle-rail-btn"', 'id="selection-banner"', '?v=0.6.5']),
-        ("/home", ['data-view="home"', 'data-surface="home"', 'Trivia Night', 'Spectator Display', 'home-ambient-bg', 'id="open-menu-btn"', 'id="home-player-name"', 'id="home-open-stats-btn"', 'id="home-open-profiles-btn"', 'id="home-live-pill"', 'home-tidbits-grid', '?v=0.6.5']),
-        ("/play", ['data-view="play"', 'id="play-brand-name"', 'id="play-header-stats"', 'id="header-center-title"', 'id="wall-clock"', 'choices-stage-wrap', 'choice-modal-overlay', 'id="choice-points-0"', 'id="join-name-input"', 'id="quick-start-btn"', 'id="spectate-btn"', 'id="open-menu-btn"', 'id="open-players-mobile-btn"', 'id="toggle-rail-btn"', 'id="display-rail"', 'id="play-modal-player-list"', '?v=0.6.5']),
-        ("/admin", ['data-view="admin"', 'id="setting-show-player-sidebar"', 'id="setting-allow-answer-changes"', 'id="setting-hidden-answers"', 'id="setting-reveal-on-answer"', 'id="open-menu-btn"', '?v=0.6.5']),
+        ("/", ['data-view="display"', 'data-surface="spectate"', 'id="header-center-title">Spectating<', 'choices-stage-wrap', 'hdr-icon-btn', 'id="progress-ticks"', 'id="sidebar-points-bar"', 'id="choice-points-0"', 'id="wall-clock"', 'id="display-rail"', 'id="qr-dock"', 'id="display-player-sidebar"', 'id="open-menu-btn"', 'id="toggle-rail-btn"', 'id="selection-banner"', '?v=0.6.6']),
+        ("/home", ['data-view="home"', 'data-surface="home"', 'Trivia Night', 'Spectator Display', 'home-ambient-bg', 'id="open-menu-btn"', 'id="home-player-name"', 'id="home-open-stats-btn"', 'id="home-open-profiles-btn"', 'id="home-live-pill"', 'home-tidbits-grid', '?v=0.6.6']),
+        ("/play", ['data-view="play"', 'id="play-brand-name"', 'id="header-center-title"', 'id="wall-clock"', 'choices-stage-wrap', 'hdr-icon-btn', 'id="progress-ticks"', 'id="sidebar-points-bar"', 'id="choice-points-0"', 'id="join-name-input"', 'id="quick-start-btn"', 'id="spectate-btn"', 'id="open-menu-btn"', 'id="toggle-rail-btn"', 'id="display-rail"', 'id="play-modal-player-list"', '?v=0.6.6']),
+        ("/admin", ['data-view="admin"', 'id="setting-show-player-sidebar"', 'id="setting-allow-answer-changes"', 'id="setting-hidden-answers"', 'id="setting-reveal-on-answer"', 'id="open-menu-btn"', '?v=0.6.6']),
     ]:
         status, headers, raw = http_req(path)
         text = raw.decode("utf-8")
@@ -82,12 +82,15 @@ async def run_all():
             assert marker in text, f"Missing marker {marker} on {path}"
         if path in ("/", "/play"):
             assert "meta-badges" not in text, f"{path} should not contain meta-badges!"
+            assert "open-players-mobile-btn" not in text, f"{path} should use unified #toggle-rail-btn!"
+        if path == "/play":
+            assert "play-score-badge" not in text, "/play header should omit #play-score-badge!"
         if path == "/home":
             assert 'id="countdown-number"' not in text, "/home must not include a countdown timer!"
             assert "TV Display" not in text, "/home should reference Spectator Display, not TV Display!"
         if path == "/":
             assert "TV Display" not in text, "/ should be Spectator Display, not TV Display!"
-    print("[PASS] /, /home, /play, /admin views, cache headers, and v0.6.5 markers verified")
+    print("[PASS] /, /home, /play, /admin views, cache headers, and v0.6.6 markers verified")
 
     # 3. QR code PNG & SVG + join-info
     status, _, png = http_req("/api/qr")
@@ -180,8 +183,10 @@ async def run_all():
         rep_rev = await wait_for_event(ws_p2, lambda m: m.get("type") == "question_reveal")
         assert rep_rev["already_answered"] is True and rep_rev["points"] == 15 and rep_rev["correct"] is True
         st_rep = json.loads(http_req("/api/state")[2])
+        assert st_rep["pool_size"] == 200 and 1 <= st_rep["pool_question_number"] <= 200
         rep_pub = _player_by_id(st_rep, "seed-repeat")
         assert rep_pub["previous_answer"] == {"correct": True, "points": 15, "time_bonus": 5}
+        assert rep_pub["pool_answered_count"] == 1
         assert st_rep["question"]["correct_index"] is None, "Shared state must not leak correct_index!"
         # Re-answering a previously answered question is rejected
         if st_rep["phase"] == "question":

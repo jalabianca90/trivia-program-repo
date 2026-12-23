@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Play Trivia</title>
-  <link rel="stylesheet" href="/static/styles.css?v=0.6.5" />
+  <link rel="stylesheet" href="/static/styles.css?v=0.6.6" />
 </head>
 <body data-view="play" data-surface="spectate">
   <main class="display-shell">
@@ -14,8 +14,13 @@
         <header class="display-header">
           <div class="header-left">
             <div class="header-top-controls">
-              <button type="button" class="btn btn-sm menu-trigger-btn" id="open-menu-btn" aria-label="Open menu">☰ Menu</button>
-              <button type="button" class="btn btn-sm players-modal-trigger-mobile" id="open-players-mobile-btn" aria-label="Players and join QR code">Players</button>
+              <button type="button" class="btn menu-trigger-btn hdr-icon-btn" id="open-menu-btn" aria-label="Open menu" title="Menu">
+                <svg class="hdr-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                  <line x1="3.5" y1="6.5" x2="20.5" y2="6.5"></line>
+                  <line x1="3.5" y1="12" x2="20.5" y2="12"></line>
+                  <line x1="3.5" y1="17.5" x2="20.5" y2="17.5"></line>
+                </svg>
+              </button>
             </div>
 
             <div class="wall-clock tabular" id="wall-clock">--:--<span class="wall-clock-ampm" id="wall-clock-ampm"></span></div>
@@ -26,8 +31,6 @@
             <!-- Shown prominently in Play mode -->
             <div class="play-identity-strip hidden" id="play-identity-strip">
               <span class="play-identity-name" id="play-brand-name">Guest</span>
-              <span class="badge tabular play-identity-score" id="play-score-badge">0 pts</span>
-              <span class="play-identity-stats tabular" id="play-header-stats">0/0 right</span>
             </div>
           </div>
 
@@ -36,16 +39,21 @@
               <div class="countdown-number tabular" id="countdown-number">90</div>
               <div class="countdown-label" id="countdown-label">Seconds Left</div>
             </div>
-            <button type="button" class="btn rail-toggle-btn" id="toggle-rail-btn" aria-label="Hide sidebar" title="Hide sidebar">
-              <span class="rail-toggle-desktop rail-toggle-chevron" aria-hidden="true">›</span>
-              <span class="rail-toggle-mobile">Players</span>
+            <button type="button" class="btn rail-toggle-btn hdr-icon-btn" id="toggle-rail-btn" aria-label="Toggle players sidebar" title="Hide sidebar">
+              <svg class="hdr-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
             </button>
           </div>
         </header>
 
-        <!-- Reversed progress bar shrinks toward countdown timer -->
-        <div class="progress-track" aria-label="Time remaining">
+        <!-- Reversed segmented progress bar shrinks toward countdown timer -->
+        <div class="progress-track has-bonus-ticks" id="progress-track" aria-label="Time remaining">
           <div class="progress-fill" id="progress-fill"></div>
+          <div class="progress-ticks" id="progress-ticks" aria-hidden="true"><span></span><span></span><span></span></div>
         </div>
 
         <!-- QR Entry / Join Screen (shown when no profile joined yet or after Leave) -->
@@ -94,7 +102,7 @@
             <div class="choices-grid" id="display-choices">
               <button type="button" class="display-choice choice-0" data-choice="0">
                 <div class="display-choice-main">
-                  <span class="choice-tag">A ●</span>
+                  <span class="choice-tag">A</span>
                   <span class="display-choice-text" id="choice-text-0">—</span>
                   <span class="choice-points-pill tabular hidden" id="choice-points-0"></span>
                 </div>
@@ -102,7 +110,7 @@
               </button>
               <button type="button" class="display-choice choice-1" data-choice="1">
                 <div class="display-choice-main">
-                  <span class="choice-tag">B ◆</span>
+                  <span class="choice-tag">B</span>
                   <span class="display-choice-text" id="choice-text-1">—</span>
                   <span class="choice-points-pill tabular hidden" id="choice-points-1"></span>
                 </div>
@@ -110,7 +118,7 @@
               </button>
               <button type="button" class="display-choice choice-2" data-choice="2">
                 <div class="display-choice-main">
-                  <span class="choice-tag">C ▲</span>
+                  <span class="choice-tag">C</span>
                   <span class="display-choice-text" id="choice-text-2">—</span>
                   <span class="choice-points-pill tabular hidden" id="choice-points-2"></span>
                 </div>
@@ -118,7 +126,7 @@
               </button>
               <button type="button" class="display-choice choice-3" data-choice="3">
                 <div class="display-choice-main">
-                  <span class="choice-tag">D ■</span>
+                  <span class="choice-tag">D</span>
                   <span class="display-choice-text" id="choice-text-3">—</span>
                   <span class="choice-points-pill tabular hidden" id="choice-points-3"></span>
                 </div>
@@ -140,13 +148,13 @@
         </div>
       </div>
 
-      <!-- Equal-Height Collapsible Right Rail: QR Code (50%) + Active Players (50%) -->
-      <aside class="display-rail" id="display-rail" aria-label="Join code and active players">
-        <div class="qr-card" id="qr-dock">
-          <img id="qr-image" src="/api/qr" alt="Scan to join trivia" />
-        </div>
-
+      <!-- Equal-Height Collapsible Right Rail: Active Players (50%) + QR Code (50%) -->
+      <aside class="display-rail" id="display-rail" aria-label="Active players and join code">
         <div class="player-sidebar" id="display-player-sidebar">
+          <div class="sidebar-points-bar is-live" id="sidebar-points-bar">
+            <span id="sidebar-points-text">WORTH 10 PTS</span>
+            <span class="sidebar-pool-count" id="sidebar-pool-count"></span>
+          </div>
           <div class="player-sidebar-header">
             <span>Players</span>
             <span class="badge tabular" id="sidebar-player-count">0</span>
@@ -154,7 +162,11 @@
           <div class="sidebar-player-list" id="display-player-list">
             <div class="sidebar-empty">No players yet</div>
           </div>
-          <div class="sidebar-tooltip">Scan the QR code above to join on your phone!</div>
+          <div class="sidebar-tooltip">Scan the QR code below to join on your phone!</div>
+        </div>
+
+        <div class="qr-card" id="qr-dock">
+          <img id="qr-image" src="/api/qr" alt="Scan to join trivia" />
         </div>
       </aside>
     </section>
@@ -173,10 +185,11 @@
         <h2 style="margin: 0;">Players</h2>
         <button type="button" class="btn btn-sm" id="close-qr-modal-btn">Close</button>
       </div>
-      <div class="qr-card players-modal-qr">
-        <img id="play-qr-image" src="/api/qr" alt="Scan to join game" />
-      </div>
       <div class="player-sidebar players-modal-list-wrap">
+        <div class="sidebar-points-bar is-live" id="modal-points-bar">
+          <span id="modal-points-text">WORTH 10 PTS</span>
+          <span class="sidebar-pool-count" id="modal-pool-count"></span>
+        </div>
         <div class="player-sidebar-header">
           <span>Active Players</span>
           <span class="badge tabular" id="play-modal-player-count">0</span>
@@ -184,7 +197,10 @@
         <div class="sidebar-player-list" id="play-modal-player-list">
           <div class="sidebar-empty">No players yet</div>
         </div>
-        <div class="sidebar-tooltip">Scan the QR code above to join on your phone!</div>
+        <div class="sidebar-tooltip">Scan the QR code below to join on your phone!</div>
+      </div>
+      <div class="qr-card players-modal-qr">
+        <img id="play-qr-image" src="/api/qr" alt="Scan to join game" />
       </div>
       <button type="button" class="btn btn-sm btn-block" id="copy-join-url-btn" style="margin-top: 4px;">
         Copy Join Link
@@ -193,6 +209,6 @@
   </div>
 
   <div class="toast hidden" id="toast"></div>
-  <script src="/static/app.js?v=0.6.5"></script>
+  <script src="/static/app.js?v=0.6.6"></script>
 </body>
 </html>

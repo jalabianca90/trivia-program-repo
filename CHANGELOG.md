@@ -4,6 +4,30 @@ All notable changes to the **Persistent Trivia Program** are recorded here in re
 
 ---
 
+## [v0.6.6 — `feature/hidden-answers`] — 2026-12-23
+### Added
+- **Question Pool & Per-Player Progress Tracking (`app/models.py`, `app/state.py`):**
+  - Added `pool_size` and `pool_question_number` to `StateSnapshot`, plus `pool_answered_count` to `PublicPlayer` (counts how many questions in the active Attract Mode pool each player has answered, or match answers in Custom Mode).
+- **Design Sandbox & Archive (`design/`, `app/main.py`, `.dockerignore`):**
+  - Added `design/` sandbox folder (`design/README.md`, `design/archive/`) excluded from production Docker images and mounted at `/design` when present locally; archived the approved Spectator/Player mockup to `design/archive/v0.6.6-spectator-player-states.html`.
+
+### Changed
+- **Approved Unified Header & Icon Controls (`display.html`, `play.html`, `styles.css`, `app.js`):**
+  - Replaced `☰ Menu` with a square icon-only hamburger button and unified `#toggle-rail-btn` into a single square **people icon** button pinned in the top-right corner on both desktop (`> 1024px`, toggles sidebar) and mobile (`<= 1024px`, opens full-screen Players modal); removed separate `#open-players-mobile-btn`.
+  - Removed `#play-score-badge` and `#play-header-stats` from the Player header so only the player name sits centered.
+  - Centered `.header-center` mathematically on desktop (`position: absolute; left: 50%; transform: translateX(-50%)`) with full-height clock & title; switched mobile (`<= 640px`) to a 2-row 4-track grid (`[Menu] [Title] [Players]` on Row 1, evenly spaced enlarged `[Clock]` & `[Countdown]` on Row 2).
+- **Segmented Progress Bar & Swapped Player Sidebar:**
+  - Added 3 crisp quartile divider ticks inside `.progress-track` during the question phase.
+  - Swapped **Players** above the **QR code** on both desktop rail and mobile modal, and added a live uppercase top bar showing **`WORTH 10 PTS +X SPEED BONUS`** (or **`ROUND COMPLETE · NEXT Q IN Xs`**) alongside **`Q#/N`**.
+  - Updated `.sidebar-player-row` to a mirror-image 2-column grid: left half `[Name] [Total Score]`, right half `[Prev/Lock Pill] [Pool Ratio]`.
+- **Persistent Centered Spectator Banner & `"Next question in"` Overlay:**
+  - Spectator mode now shows a persistent vertically-stacked & centered **Spectating** banner (stretching flush with the sidebar bottom on desktop) with an upgraded warm amber-gold **`Join Game →`** button and inline **Fun Fact** between heading and subheading in Classic mode.
+  - In `hidden_answers` Spectator reveal, blurred choices display a clean inline **`Next question in <timer>`** heading.
+  - Removed shape glyphs (`● ◆ ▲ ■`) from choice tags (`A`, `B`, `C`, `D`).
+- Bumped asset query strings to `?v=0.6.6` across all four HTML views and updated `tests/verify_e2e.py`.
+
+---
+
 ## [v0.6.5 — `feature/hidden-answers`] — 2026-12-22
 ### Changed
 - **Simplified Answering & Reveal UX (`/` & `/play`):**

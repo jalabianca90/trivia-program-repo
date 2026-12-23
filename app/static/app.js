@@ -6,7 +6,7 @@
 (() => {
   "use strict";
 
-  const CHOICE_LABELS = ["A ●", "B ◆", "C ▲", "D ■"];
+  const CHOICE_LABELS = ["A", "B", "C", "D"];
   const STORAGE_PLAYER_ID = "trivia_player_id";
   const STORAGE_PLAYER_NAME = "trivia_player_name";
   const STORAGE_PROFILES_V1 = "trivia_profiles_v1";
@@ -446,7 +446,7 @@
       .join("");
   }
 
-  function renderActivePlayerList(listEl, countEl, players) {
+  function renderActivePlayerList(listEl, countEl, players, poolSize = 0) {
     if (!listEl) return;
     const items = [...(players || [])].sort((a, b) => {
       const diff = (b.total_score ?? b.score ?? 0) - (a.total_score ?? a.score ?? 0);
@@ -475,12 +475,19 @@
           }
         }
         if (!p.connected) classes.push("offline");
+        const poolRatioHtml =
+          poolSize > 0
+            ? `<span class="sidebar-player-answered" title="Questions answered in current pool">${p.pool_answered_count ?? 0}/${poolSize}</span>`
+            : "";
         return `
         <div class="${classes.join(" ")}">
-          <span class="sidebar-player-name">${escapeHtml(p.name)}</span>
+          <span class="sidebar-player-left">
+            <span class="sidebar-player-name">${escapeHtml(p.name)}</span>
+            <span class="sidebar-player-score tabular">${score}</span>
+          </span>
           <span class="sidebar-player-meta tabular">
             ${statusHtml}
-            <span>${score}</span>
+            ${poolRatioHtml}
           </span>
         </div>`;
       })
@@ -1380,21 +1387,17 @@
 
     function updateRailToggleLabel() {
       const btn = $("toggle-rail-btn");
-      const deskLbl = document.querySelector("#toggle-rail-btn .rail-toggle-desktop");
-      const label = railCollapsed ? "Show sidebar" : "Hide sidebar";
-      if (deskLbl) {
-        deskLbl.textContent = railCollapsed ? "‹" : "›";
-      }
+      const label = railCollapsed ? "Show players sidebar" : "Hide players sidebar";
       if (btn) {
         btn.setAttribute("aria-label", label);
-        btn.setAttribute("title", label);
+        btn.setAttribute("title", railCollapsed ? "Show sidebar" : "Hide sidebar");
       }
     }
 
     function openQrModal() {
       const s = getState();
       if (s) {
-        renderActivePlayerList($("play-modal-player-list"), $("play-modal-player-count"), s.players);
+        renderActivePlayerList($("play-modal-player-list"), $("play-modal-player-count"), s.players, s.pool_size || 0);
       }
       refreshQr();
       $("play-qr-modal")?.classList.remove("hidden");
@@ -1489,9 +1492,9 @@
     if (mobilePlayersBtn) mobilePlayersBtn.classList.toggle("hidden", !showQr && !showSidebar);
 
     if (showSidebar) {
-      renderActivePlayerList($("display-player-list"), $("sidebar-player-count"), s.players);
+      renderActivePlayerList($("display-player-list"), $("sidebar-player-count"), s.players, s.pool_size || 0);
     }
-    renderActivePlayerList($("play-modal-player-list"), $("play-modal-player-count"), s.players);
+    renderActivePlayerList($("play-modal-player-list"), $("play-modal-player-count"), s.players, s.pool_size || 0);
 
     const phaseBadge = $("phase-badge");
     const catBadge = $("category-badge");
@@ -1572,31 +1575,28 @@
     const effectiveFunFact = activeReveal ? activeReveal.fun_fact : isPublicReveal ? s.question?.fun_fact : "";
     const showSpectatorHiddenModal = !isPlaying && isReveal && hiddenMode;
 
+    const progressTrack = $("progress-track");
+    const progressTicks = $("progress-ticks");
+    if (progressTrack) progressTrack.classList.toggle("has-bonus-ticks", s.phase === "question");
+    if (progressTicks) progressTicks.classList.toggle("hidden", s.phase !== "question");
+
     if (banner) {
-      banner.className = "locked-banner choice-modal-overlay hidden";
+      banner.className = "hidden-reveal-overlay hidden";
       banner.innerHTML = "";
       if (showSpectatorHiddenModal) {
-        banner.className = "locked-banner choice-modal-overlay spectate-cta";
-        const parts = [`<div class="choice-modal-title">Answer Revealed to Active Players</div>`];
-        if (myAnswer !== null) {
-          parts.push(`<div class="choice-modal-answer">${escapeHtml(`Your guess: ${CHOICE_LABELS[myAnswer]} (unranked)`)}</div>`);
-        }
-        parts.push(`<p class="choice-modal-sub">Join the game to answer questions and unlock answers!</p>`);
-        const joinActionHtml = onJoinClick
-          ? `<button type="button" class="btn btn-primary btn-sm" data-modal-join>Join Game</button>`
-          : `<a class="btn btn-primary btn-sm" href="/play?action=join">Join Game</a>`;
-        parts.push(`<div class="choice-modal-actions">${joinActionHtml}</div>`);
-        banner.innerHTML = parts.join("");
-        banner.classList.remove("hidden");
-
-        const joinEl = banner.querySelector("[data-modal-join]");
-        if (joinEl && onJoinClick) joinEl.addEventListener("click", onJoinClick);
+        const secs = Math.max(0, Math.ceil(s.remaining_seconds || 0));
+        banner.className = "hidden-reveal-overlay";
+        banner.innerHTML = `
+          <h2 class="next-q-heading">
+            <span>Next question in</span>
+            <span class="next-q-timer tabular" id="overlay-next-timer">${secs}</span>
+          </h2>`;
       }
     }
 
     const choicesWrap = banner?.closest(".choices-stage-wrap");
     if (choicesWrap) {
-      choicesWrap.classList.toggle("has-modal", showSpectatorHiddenModal);
+      choicesWrap.classList.toggle("is-hidden-reveal", showSpectatorHiddenModal);
     }
 
     const earnedPts = activeReveal
@@ -1667,14 +1667,34 @@
       }
     }
 
-    // Fun fact & result card directly beneath the answer grid (both desktop & mobile)
+    // Fun fact & persistent Spectator banner beneath the answer grid (both desktop & mobile)
     const ffBanner = $("fun-fact-banner");
     if (ffBanner) {
       ffBanner.className = "fun-fact-banner hidden";
-      if (shouldRevealChoices && typeof correctIdx === "number") {
+      if (!isPlaying) {
+        // Persistent vertically-stacked Spectating banner (stretches flush with sidebar on desktop)
+        const showClassicFact = isPublicReveal && s.settings?.show_fun_fact !== false && Boolean(effectiveFunFact);
+        const subText = hiddenMode
+          ? "Join the game to answer questions and reveal answers!"
+          : "Join the game to score points and track your stats!";
+        const inlineFactHtml = showClassicFact
+          ? `<div class="spec-banner-fact"><strong>Fun Fact:</strong> <span>${escapeHtml(effectiveFunFact)}</span></div>`
+          : "";
+        const joinBtnHtml = onJoinClick
+          ? `<button type="button" class="spec-join-btn" data-spec-join><span>Join Game</span><span class="spec-join-arrow" aria-hidden="true">→</span></button>`
+          : `<a class="spec-join-btn" href="/play?action=join"><span>Join Game</span><span class="spec-join-arrow" aria-hidden="true">→</span></a>`;
+        ffBanner.className = "fun-fact-banner spec-persistent-banner";
+        ffBanner.innerHTML = `
+          <span class="spec-banner-heading">Spectating</span>
+          ${inlineFactHtml}
+          <p class="spec-banner-sub">${escapeHtml(subText)}</p>
+          ${joinBtnHtml}`;
+        const specJoinEl = ffBanner.querySelector("[data-spec-join]");
+        if (specJoinEl && onJoinClick) specJoinEl.addEventListener("click", onJoinClick);
+      } else if (shouldRevealChoices && typeof correctIdx === "number") {
         const showFf = s.settings?.show_fun_fact !== false && Boolean(effectiveFunFact);
         let headline = "";
-        if (isPlaying && myAnswer !== null) {
+        if (myAnswer !== null) {
           const isPrev = Boolean(activeReveal?.already_answered);
           const bonusSuffix = earnedBonus > 0 ? ` (+${earnedBonus} speed)` : "";
           if (myAnswer === correctIdx) {
@@ -1688,7 +1708,7 @@
               ? "Previously Answered · Not Quite (0 pts)"
               : "Not Quite · 0 pts";
           }
-        } else if (isReveal && !hiddenMode && isPlaying && myAnswer === null) {
+        } else if (isReveal && !hiddenMode) {
           headline = `Time's up — Correct answer: ${CHOICE_LABELS[correctIdx]}`;
         }
 
@@ -1732,11 +1752,13 @@
       const displaySeconds = Math.ceil(remaining);
 
       const numEl = $("countdown-number");
+      const overlayTimerEl = $("overlay-next-timer");
       const box = $("countdown-box");
       const fill = $("progress-fill");
       const label = $("countdown-label");
 
       if (numEl) numEl.textContent = String(displaySeconds);
+      if (overlayTimerEl) overlayTimerEl.textContent = String(displaySeconds);
       if (box) {
         box.classList.toggle("reveal", state.phase === "reveal");
         box.classList.toggle("urgent", state.phase === "question" && remaining <= 10);
@@ -1756,6 +1778,40 @@
         } else {
           label.textContent = "Seconds Left";
         }
+      }
+
+      // Live "Worth 10 pts +X speed bonus" & pool counter at top of Player sidebar / modal
+      const elapsedRatio = 1 - ratio;
+      const liveBonus = elapsedRatio <= 0.25 ? 5 : elapsedRatio <= 0.5 ? 3 : elapsedRatio <= 0.75 ? 1 : 0;
+      const poolText =
+        state.pool_size > 0 && state.pool_question_number > 0
+          ? `Q${state.pool_question_number}/${state.pool_size}`
+          : "";
+      let ptsBarText = "";
+      let ptsBarMode = "is-live";
+      if (state.phase === "question") {
+        ptsBarText = liveBonus > 0 ? `WORTH 10 PTS +${liveBonus} SPEED BONUS` : "WORTH 10 PTS";
+        ptsBarMode = "is-live";
+      } else if (state.phase === "reveal") {
+        ptsBarText = `ROUND COMPLETE · NEXT Q IN ${displaySeconds}S`;
+        ptsBarMode = "is-reveal";
+      } else {
+        ptsBarText = `NEXT ROUND IN ${displaySeconds}S`;
+        ptsBarMode = "is-reveal";
+      }
+      for (const [barId, txtId, poolId] of [
+        ["sidebar-points-bar", "sidebar-points-text", "sidebar-pool-count"],
+        ["modal-points-bar", "modal-points-text", "modal-pool-count"],
+      ]) {
+        const barEl = $(barId);
+        const txtEl = $(txtId);
+        const poolEl = $(poolId);
+        if (barEl) {
+          barEl.classList.toggle("is-live", ptsBarMode === "is-live");
+          barEl.classList.toggle("is-reveal", ptsBarMode === "is-reveal");
+        }
+        if (txtEl) txtEl.textContent = ptsBarText;
+        if (poolEl) poolEl.textContent = poolText;
       }
     }
   }
@@ -1928,13 +1984,18 @@
         if (centerTitle) centerTitle.classList.add("hidden");
         if (surfaceBadge) surfaceBadge.textContent = "Playing";
         if (quickJoinBtn) quickJoinBtn.classList.add("hidden");
-        $("play-brand-name").textContent = me?.name || playerName || prof?.name || "Player";
-        const score = me ? (me.total_score ?? me.score ?? 0) : (prof?.stats?.total_score ?? 0);
-        const correct = me ? (me.correct_count ?? 0) : (prof?.stats?.correct_count ?? 0);
-        const answered = me ? (me.answered_count ?? 0) : (prof?.stats?.answered_count ?? 0);
-        const bonus = me ? (me.time_bonus ?? 0) : (prof?.stats?.time_bonus ?? 0);
-        $("play-score-badge").textContent = `${score} pts`;
-        $("play-header-stats").textContent = `${correct}/${answered} right · +${bonus} spd`;
+        const brandEl = $("play-brand-name");
+        if (brandEl) brandEl.textContent = me?.name || playerName || prof?.name || "Player";
+        const scoreBadgeEl = $("play-score-badge");
+        const statsEl = $("play-header-stats");
+        if (scoreBadgeEl || statsEl) {
+          const score = me ? (me.total_score ?? me.score ?? 0) : (prof?.stats?.total_score ?? 0);
+          const correct = me ? (me.correct_count ?? 0) : (prof?.stats?.correct_count ?? 0);
+          const answered = me ? (me.answered_count ?? 0) : (prof?.stats?.answered_count ?? 0);
+          const bonus = me ? (me.time_bonus ?? 0) : (prof?.stats?.time_bonus ?? 0);
+          if (scoreBadgeEl) scoreBadgeEl.textContent = `${score} pts`;
+          if (statsEl) statsEl.textContent = `${correct}/${answered} right · +${bonus} spd`;
+        }
       } else if (mode === "spectating") {
         if (identityStrip) identityStrip.classList.add("hidden");
         if (centerTitle) {

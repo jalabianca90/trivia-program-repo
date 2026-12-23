@@ -490,6 +490,8 @@ class GameEngine:
 
         self._attract_deck: list[str] = []
         self._attract_minute: int = -1
+        self._attract_pool_pos: int = 0
+        self._attract_pool_size: int = 0
         self._custom_deck: list[Question] = []
         self._saved_attract_stats: dict[str, PlayerStatsSeed] = {}
         self.last_custom_summary: CustomGameSummary | None = None
@@ -503,11 +505,17 @@ class GameEngine:
     # Deck & clock helpers
     # ------------------------------------------------------------------
 
-    def _next_attract_question(self, exclude_id: str | None = None) -> Question:
+    def _get_attract_pool(self) -> list[Question]:
         pool = self.repo.get_active_pool(self.settings.disabled_categories)
         if self.ATTRACT_POOL_LIMIT > 0:
             pool = pool[: self.ATTRACT_POOL_LIMIT]
+        return pool
+
+    def _next_attract_question(self, exclude_id: str | None = None) -> Question:
+        pool = self._get_attract_pool()
         if not pool:
+            self._attract_pool_pos = 0
+            self._attract_pool_size = 0
             return FALLBACK_QUESTION
 
         pool_by_id = {q.id: q for q in pool}
@@ -521,6 +529,8 @@ class GameEngine:
             self._attract_deck = ids
 
         next_id = self._attract_deck.pop(0)
+        self._attract_pool_size = len(pool)
+        self._attract_pool_pos = max(1, len(pool) - len(self._attract_deck))
         return pool_by_id[next_id]
 
     def _reset_round_answers(self) -> None:
@@ -849,6 +859,16 @@ class GameEngine:
                 ]
                 buckets.append(AnswerBucket(choice_index=idx, count=len(voters), players=voters))
 
+        if self.mode == "attract":
+            active_pool = self._get_attract_pool()
+            active_pool_ids = {q.id for q in active_pool}
+            pool_size = len(active_pool)
+            pool_q_num = min(pool_size, self._attract_pool_pos) if pool_size > 0 else 0
+        else:
+            active_pool_ids = set()
+            pool_size = self.total_questions
+            pool_q_num = self.question_index
+
         public_players: list[PublicPlayer] = []
         locked_in_count = 0
         connected_count = 0
@@ -863,6 +883,11 @@ class GameEngine:
                 locked_in_count += 1
             if p.connected:
                 connected_count += 1
+            pool_answered = (
+                sum(1 for qid in active_pool_ids if qid in p.answer_history)
+                if self.mode == "attract"
+                else p.answered_count
+            )
             public_players.append(
                 PublicPlayer(
                     id=p.id,
@@ -891,6 +916,7 @@ class GameEngine:
                         if prev_rec is not None
                         else None
                     ),
+                    pool_answered_count=pool_answered,
                 )
             )
 
@@ -911,6 +937,8 @@ class GameEngine:
             remaining_seconds=remaining,
             question_index=self.question_index,
             total_questions=self.total_questions,
+            pool_question_number=pool_q_num,
+            pool_size=pool_size,
             question=public_question,
             answer_breakdown=buckets,
             players=public_players,

@@ -168,6 +168,7 @@ class PublicPlayer(BaseModel):
     locked_in: bool
     current_answer: int | None = None
     previous_answer: PreviousAnswerSummary | None = None
+    pool_answered_count: int = 0
 
 
 class PublicQuestion(BaseModel):
@@ -226,6 +227,8 @@ class StateSnapshot(BaseModel):
     remaining_seconds: float
     question_index: int
     total_questions: int
+    pool_question_number: int = 0
+    pool_size: int = 0
     question: PublicQuestion
     answer_breakdown: list[AnswerBucket] = Field(default_factory=list)
     players: list[PublicPlayer] = Field(default_factory=list)

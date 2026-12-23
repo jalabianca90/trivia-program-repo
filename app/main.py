@@ -66,12 +66,16 @@ app = FastAPI(
 
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
+DESIGN_DIR = Path(__file__).resolve().parent.parent / "design"
+if DESIGN_DIR.is_dir():
+    app.mount("/design", StaticFiles(directory=str(DESIGN_DIR), html=True), name="design")
+
 
 @app.middleware("http")
 async def add_cache_revalidation_headers(request: Request, call_next):
     response = await call_next(request)
     path = request.url.path
-    if path.startswith("/static/") or path in ("/", "/home", "/play", "/admin"):
+    if path.startswith("/static/") or path.startswith("/design/") or path in ("/", "/home", "/play", "/admin"):
         response.headers.setdefault("Cache-Control", "no-cache")
     return response
 
