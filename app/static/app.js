@@ -1648,8 +1648,9 @@
         }
         if (ptsEl && isPlaying && i === myAnswer) {
           if (myAnswer === correctIdx) {
+            const basePts = Math.max(0, earnedPts - earnedBonus);
             ptsEl.className = "choice-points-pill tabular is-correct";
-            ptsEl.textContent = earnedBonus > 0 ? `+${earnedPts} pts (+${earnedBonus} spd)` : `+${earnedPts} pts`;
+            ptsEl.textContent = earnedBonus > 0 ? `+${basePts} pts +${earnedBonus} speed bonus` : `+${basePts} pts`;
           } else {
             ptsEl.className = "choice-points-pill tabular is-wrong";
             ptsEl.textContent = "0 pts";
@@ -1704,12 +1705,13 @@
         let headline = "";
         if (myAnswer !== null) {
           const isPrev = Boolean(activeReveal?.already_answered);
-          const bonusSuffix = earnedBonus > 0 ? ` (+${earnedBonus} speed)` : "";
+          const basePts = Math.max(0, earnedPts - earnedBonus);
+          const bonusSuffix = earnedBonus > 0 ? ` +${earnedBonus} speed bonus` : "";
           if (myAnswer === correctIdx) {
             ffBanner.classList.add("is-correct");
             headline = isPrev
-              ? `Previously Answered · Correct! +${earnedPts} pts${bonusSuffix}`
-              : `Correct! +${earnedPts} pts${bonusSuffix}`;
+              ? `Previously Answered · Correct! +${basePts} pts${bonusSuffix}`
+              : `Correct! +${basePts} pts${bonusSuffix}`;
           } else {
             ffBanner.classList.add("is-wrong");
             headline = isPrev
