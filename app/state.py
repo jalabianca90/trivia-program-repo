@@ -888,6 +888,15 @@ class GameEngine:
                 if self.mode == "attract"
                 else p.answered_count
             )
+            current_res = (
+                PreviousAnswerSummary(
+                    correct=(p.current_answer == self.current_question.correct_index),
+                    points=p.last_points_earned,
+                    time_bonus=p.last_time_bonus,
+                )
+                if (is_reveal and locked and p.scored_round_id == self.round_id)
+                else None
+            )
             public_players.append(
                 PublicPlayer(
                     id=p.id,
@@ -916,6 +925,7 @@ class GameEngine:
                         if prev_rec is not None
                         else None
                     ),
+                    current_result=current_res,
                     pool_answered_count=pool_answered,
                 )
             )
@@ -1369,6 +1379,61 @@ class GameEngine:
     # Admin actions
     # ------------------------------------------------------------------
 
+    async def reset_question_pool(self) -> StateSnapshot:
+        """Reset Attract Mode deck to the top of the active pool in order and start Q1."""
+        now = time.time()
+        async with self._lock:
+            was_custom = self.mode == "custom"
+            self.mode = "attract"
+            self.custom_config = None
+            self._custom_deck = []
+            self._empty_since = None
+            if was_custom:
+                self._restore_attract_stats()
+
+            pool = self._get_attract_pool()
+            if pool:
+                self._attract_deck = [q.id for q in pool]
+                self.current_question = pool[0]
+                self._attract_deck.pop(0)
+                self._attract_pool_size = len(pool)
+                self._attract_pool_pos = 1
+            else:
+                self._attract_deck = []
+                self.current_question = FALLBACK_QUESTION
+                self._attract_pool_size = 0
+                self._attract_pool_pos = 0
+
+            cycle_sec = int(self.ATTRACT_CYCLE_SECONDS)
+            q_sec = int(self.ATTRACT_QUESTION_SECONDS)
+            cycle_index = int(now // cycle_sec)
+            cycle_start = cycle_index * float(cycle_sec)
+            self._attract_minute = cycle_index
+            self.question_index = 0
+            self.total_questions = 0
+            self.round_id = f"attract-{cycle_index}-r{int(now * 1000)}"
+            self._scored_round_id = None
+            self._reset_round_answers()
+            self.phase = "question" if (int(now) % cycle_sec) < q_sec else "reveal"
+            if self.phase == "question":
+                self.phase_started_at = cycle_start
+                self.phase_ends_at = cycle_start + self.ATTRACT_QUESTION_SECONDS
+                self.phase_duration = self.ATTRACT_QUESTION_SECONDS
+            else:
+                self.phase_started_at = cycle_start + self.ATTRACT_QUESTION_SECONDS
+                self.phase_ends_at = cycle_start + self.ATTRACT_CYCLE_SECONDS
+                self.phase_duration = self.ATTRACT_CYCLE_SECONDS - self.ATTRACT_QUESTION_SECONDS
+
+            snapshot = self.build_snapshot(now)
+            reveals_to_send = self._collect_reveal_messages()
+
+        await self.manager.broadcast(
+            {"type": "phase_change", "reason": "admin_reset_pool", "state": snapshot.model_dump()}
+        )
+        if reveals_to_send:
+            await self._send_reveal_messages(reveals_to_send)
+        return snapshot
+
     async def skip_question(self) -> StateSnapshot:
         now = time.time()
         async with self._lock:
@@ -1423,6 +1488,37 @@ class GameEngine:
         if reveals_to_send:
             await self._send_reveal_messages(reveals_to_send)
         return snapshot
+
+    async def reset_player_stats(self, player_id: str) -> bool:
+        """Wipe all scores, counts, and answer history for a player without removing them."""
+        now = time.time()
+        async with self._lock:
+            player = self.players.get(player_id)
+            if player is None:
+                return False
+            player.score = 0
+            player.total_score = 0
+            player.correct_count = 0
+            player.answered_count = 0
+            player.unanswered_count = 0
+            player.unanswered_offline_count = 0
+            player.time_bonus = 0
+            player.last_points_earned = 0
+            player.last_time_bonus = 0
+            player.streak = 0
+            player.current_answer = None
+            player.answered_round_id = None
+            player.scored_round_id = None
+            player.answered_at = None
+            player.answer_history = {}
+            self._saved_attract_stats.pop(player_id, None)
+            snapshot = self.build_snapshot(now).model_dump()
+
+        await self.manager.send_to_player(
+            player_id, {"type": "stats_reset", "reason": "Your stats were wiped by the host."}
+        )
+        await self.manager.broadcast({"type": "state_update", "state": snapshot})
+        return True
 
     async def kick_player(self, player_id: str, *, send_kicked_notice: bool = True) -> bool:
         now = time.time()

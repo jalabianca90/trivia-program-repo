@@ -465,6 +465,12 @@ async def admin_skip_question() -> dict[str, object]:
     return snapshot.model_dump()
 
 
+@app.post("/api/admin/session/pool/reset", dependencies=[Depends(verify_admin_pin)])
+async def admin_reset_question_pool() -> dict[str, object]:
+    snapshot = await engine.reset_question_pool()
+    return snapshot.model_dump()
+
+
 @app.post("/api/admin/session/attract", dependencies=[Depends(verify_admin_pin)])
 async def admin_force_attract() -> dict[str, object]:
     snapshot = await engine.force_attract_mode()
@@ -475,6 +481,14 @@ async def admin_force_attract() -> dict[str, object]:
 async def admin_clear_players() -> dict[str, object]:
     snapshot = await engine.clear_players()
     return snapshot.model_dump()
+
+
+@app.post("/api/admin/session/players/{player_id}/reset-stats", dependencies=[Depends(verify_admin_pin)])
+async def admin_reset_player_stats(player_id: str) -> dict[str, bool]:
+    ok = await engine.reset_player_stats(player_id)
+    if not ok:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Player not found.")
+    return {"ok": True}
 
 
 @app.delete("/api/admin/session/players/{player_id}", dependencies=[Depends(verify_admin_pin)])

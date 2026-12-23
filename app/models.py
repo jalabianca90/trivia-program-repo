@@ -168,6 +168,7 @@ class PublicPlayer(BaseModel):
     locked_in: bool
     current_answer: int | None = None
     previous_answer: PreviousAnswerSummary | None = None
+    current_result: PreviousAnswerSummary | None = None
     pool_answered_count: int = 0
 
 

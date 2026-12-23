@@ -23,7 +23,11 @@
               </button>
             </div>
 
-            <div class="wall-clock tabular" id="wall-clock">--:--<span class="wall-clock-ampm" id="wall-clock-ampm"></span></div>
+            <div class="pool-count-box tabular" id="header-pool-count" aria-label="Question pool progress">
+              <span class="pool-count-num" id="header-pool-num">—</span>
+              <span class="pool-count-divider" aria-hidden="true"></span>
+              <span class="pool-count-total" id="header-pool-total">—</span>
+            </div>
           </div>
 
           <div class="header-center">
@@ -113,7 +117,6 @@
         <div class="player-sidebar" id="display-player-sidebar">
           <div class="sidebar-points-bar is-live" id="sidebar-points-bar">
             <span id="sidebar-points-text">WORTH 10 PTS</span>
-            <span class="sidebar-pool-count" id="sidebar-pool-count"></span>
           </div>
           <div class="player-sidebar-header">
             <span>Players</span>
@@ -148,7 +151,6 @@
       <div class="player-sidebar players-modal-list-wrap">
         <div class="sidebar-points-bar is-live" id="modal-points-bar">
           <span id="modal-points-text">WORTH 10 PTS</span>
-          <span class="sidebar-pool-count" id="modal-pool-count"></span>
         </div>
         <div class="player-sidebar-header">
           <span>Active Players</span>
