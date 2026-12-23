@@ -462,9 +462,17 @@
         const score = p.total_score ?? p.score ?? 0;
         const classes = ["sidebar-player-row"];
         let statusHtml = "";
-        if (p.locked_in) {
+        if (p.current_result) {
+          if (p.current_result.correct) {
+            classes.push("prev-correct");
+            statusHtml = `<span class="prev-pill prev-pill-correct" title="Correct (+${p.current_result.points} pts)">✓ +${p.current_result.points}</span>`;
+          } else {
+            classes.push("prev-wrong");
+            statusHtml = `<span class="prev-pill prev-pill-wrong" title="Incorrect (0 pts)">✗ 0</span>`;
+          }
+        } else if (p.locked_in) {
           classes.push("locked");
-          statusHtml = `<span class="lock-pill" title="Answered this round">✓</span>`;
+          statusHtml = `<span class="lock-pill" title="Answered this round">Answered</span>`;
         } else if (p.previous_answer) {
           if (p.previous_answer.correct) {
             classes.push("prev-correct");
@@ -477,7 +485,7 @@
         if (!p.connected) classes.push("offline");
         const poolRatioHtml =
           poolSize > 0
-            ? `<span class="sidebar-player-answered" title="Questions answered in current pool">${p.pool_answered_count ?? 0}/${poolSize}</span>`
+            ? `<span class="sidebar-player-answered" title="Questions answered in current pool">A: ${p.pool_answered_count ?? 0}/${poolSize}</span>`
             : "";
         return `
         <div class="${classes.join(" ")}">
@@ -1780,13 +1788,20 @@
         }
       }
 
-      // Live "Worth 10 pts +X speed bonus" & pool counter at top of Player sidebar / modal
+      const poolNumEl = $("header-pool-num");
+      const poolTotalEl = $("header-pool-total");
+      if (poolNumEl && poolTotalEl) {
+        if (state.pool_size > 0 && state.pool_question_number > 0) {
+          poolNumEl.textContent = String(state.pool_question_number);
+          poolTotalEl.textContent = String(state.pool_size);
+        } else {
+          poolNumEl.textContent = "—";
+          poolTotalEl.textContent = "—";
+        }
+      }
+      // Live "Worth 10 pts +X speed bonus" at top of Player sidebar / modal
       const elapsedRatio = 1 - ratio;
       const liveBonus = elapsedRatio <= 0.25 ? 5 : elapsedRatio <= 0.5 ? 3 : elapsedRatio <= 0.75 ? 1 : 0;
-      const poolText =
-        state.pool_size > 0 && state.pool_question_number > 0
-          ? `Q${state.pool_question_number}/${state.pool_size}`
-          : "";
       let ptsBarText = "";
       let ptsBarMode = "is-live";
       if (state.phase === "question") {
@@ -1799,19 +1814,17 @@
         ptsBarText = `NEXT ROUND IN ${displaySeconds}S`;
         ptsBarMode = "is-reveal";
       }
-      for (const [barId, txtId, poolId] of [
-        ["sidebar-points-bar", "sidebar-points-text", "sidebar-pool-count"],
-        ["modal-points-bar", "modal-points-text", "modal-pool-count"],
+      for (const [barId, txtId] of [
+        ["sidebar-points-bar", "sidebar-points-text"],
+        ["modal-points-bar", "modal-points-text"],
       ]) {
         const barEl = $(barId);
         const txtEl = $(txtId);
-        const poolEl = $(poolId);
         if (barEl) {
           barEl.classList.toggle("is-live", ptsBarMode === "is-live");
           barEl.classList.toggle("is-reveal", ptsBarMode === "is-reveal");
         }
         if (txtEl) txtEl.textContent = ptsBarText;
-        if (poolEl) poolEl.textContent = poolText;
       }
     }
   }
@@ -2344,6 +2357,18 @@
         } else if (msg.type === "answer_ack") {
           localSelectedChoice = msg.choice_index;
           if (state) renderPlayState(state);
+        } else if (msg.type === "stats_reset") {
+          const prof = getActiveProfile();
+          if (prof && prof.id === playerId) {
+            prof.stats = emptyStats();
+            prof.answerHistory = {};
+            prof.dailyScore = 0;
+            prof.lastDailyScoredRoundId = null;
+            saveProfiles(profiles, activeId);
+          }
+          localSelectedChoice = null;
+          privateReveal = null;
+          showToast(msg.reason || "Your stats were wiped by the host.", "info");
         } else if (msg.type === "kicked") {
           playerId = null;
           showToast(msg.reason || "Removed from session.", "error");
@@ -2526,26 +2551,46 @@
                 ? ` · prev ✓ +${p.previous_answer.points}`
                 : ` · prev ✗ 0`
               : "";
+            const statusTag = p.connected ? "online" : "offline";
+            const statusStyle = p.connected ? "color: var(--success);" : "color: var(--text-dim);";
             return `
           <div class="player-item">
             <div style="min-width: 0;">
               <strong>${escapeHtml(p.name)}</strong>
+              <span style="font-size: 0.72rem; font-weight: 800; text-transform: uppercase; margin-left: 6px; ${statusStyle}">${statusTag}</span>
               <span style="color: var(--text-muted); font-size: 0.82rem; display: block;">
                 ${total} pts · ${correct}/${answered} right · +${bonus} spd · miss ${missOn}/${missOff}
-                ${p.locked_in ? " · locked" : prevLabel}${p.connected ? "" : " · offline"}
+                ${p.locked_in ? " · locked" : prevLabel}
               </span>
             </div>
-            <button type="button" class="btn btn-sm btn-danger" data-kick="${escapeHtml(p.id)}">Kick</button>
+            <div class="action-row" style="flex-shrink: 0; gap: 6px;">
+              <button type="button" class="btn btn-sm" data-wipe="${escapeHtml(p.id)}">Wipe Stats</button>
+              <button type="button" class="btn btn-sm btn-danger" data-kick="${escapeHtml(p.id)}">Delete</button>
+            </div>
           </div>`;
           })
           .join("");
+        pList.querySelectorAll("[data-wipe]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            if (!confirm("Wipe all scores and answer history for this player?")) return;
+            try {
+              await apiFetch(`/api/admin/session/players/${encodeURIComponent(btn.dataset.wipe)}/reset-stats`, {
+                method: "POST",
+              });
+              showToast("Player stats wiped.", "success");
+            } catch (err) {
+              showToast(err.message, "error");
+            }
+          });
+        });
         pList.querySelectorAll("[data-kick]").forEach((btn) => {
           btn.addEventListener("click", async () => {
+            if (!confirm("Delete this player profile from the session?")) return;
             try {
               await apiFetch(`/api/admin/session/players/${encodeURIComponent(btn.dataset.kick)}`, {
                 method: "DELETE",
               });
-              showToast("Player removed.", "success");
+              showToast("Player deleted.", "success");
             } catch (err) {
               showToast(err.message, "error");
             }
@@ -2747,6 +2792,15 @@
       try {
         await apiFetch("/api/admin/session/skip", { method: "POST" });
         showToast("Skipped question.", "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    });
+
+    $("reset-pool-btn").addEventListener("click", async () => {
+      try {
+        await apiFetch("/api/admin/session/pool/reset", { method: "POST" });
+        showToast("Question pool restarted at Q1.", "success");
       } catch (err) {
         showToast(err.message, "error");
       }
