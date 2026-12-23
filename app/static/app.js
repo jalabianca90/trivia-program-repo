@@ -1788,15 +1788,40 @@
         }
       }
 
+      const poolBoxEl = $("header-pool-count");
       const poolNumEl = $("header-pool-num");
+      const poolDividerEl = poolBoxEl ? poolBoxEl.querySelector(".pool-count-divider") : null;
       const poolTotalEl = $("header-pool-total");
-      if (poolNumEl && poolTotalEl) {
-        if (state.pool_size > 0 && state.pool_question_number > 0) {
-          poolNumEl.textContent = String(state.pool_question_number);
-          poolTotalEl.textContent = String(state.pool_size);
+      if (poolBoxEl && poolNumEl && poolTotalEl) {
+        const widget = state.settings?.header_widget || "pool_count";
+        poolBoxEl.classList.remove("hidden", "is-widget-category", "is-widget-clock");
+        if (poolDividerEl) poolDividerEl.classList.add("hidden");
+        poolTotalEl.classList.add("hidden");
+
+        if (widget === "none") {
+          poolBoxEl.classList.add("hidden");
+        } else if (widget === "category") {
+          poolBoxEl.classList.add("is-widget-category");
+          poolBoxEl.setAttribute("aria-label", "Question category");
+          const catText = state.question?.category || "Trivia";
+          poolNumEl.textContent = catText;
+        } else if (widget === "clock") {
+          poolBoxEl.classList.add("is-widget-clock");
+          poolBoxEl.setAttribute("aria-label", "Current time");
+          const fmt = state.settings?.clock_format || "12h";
+          const { main, ampm } = formatClockParts(serverNow * 1000, fmt);
+          poolNumEl.textContent = ampm ? `${main} ${ampm}` : main;
         } else {
-          poolNumEl.textContent = "—";
-          poolTotalEl.textContent = "—";
+          poolBoxEl.setAttribute("aria-label", "Question pool progress");
+          if (poolDividerEl) poolDividerEl.classList.remove("hidden");
+          poolTotalEl.classList.remove("hidden");
+          if (state.pool_size > 0 && state.pool_question_number > 0) {
+            poolNumEl.textContent = String(state.pool_question_number);
+            poolTotalEl.textContent = String(state.pool_size);
+          } else {
+            poolNumEl.textContent = "—";
+            poolTotalEl.textContent = "—";
+          }
         }
       }
       // Live "Worth 10 pts +X speed bonus" at top of Player sidebar / modal
@@ -2721,6 +2746,8 @@
       $("setting-hidden-answers").checked = Boolean(settings.hidden_answers);
       $("setting-reveal-on-answer").checked = Boolean(settings.reveal_on_answer);
       $("setting-early-reveal").checked = Boolean(settings.early_reveal);
+      const headerWidgetEl = $("setting-header-widget");
+      if (headerWidgetEl) headerWidgetEl.value = settings.header_widget || "pool_count";
     }
 
     async function loadAdminData() {
@@ -2838,6 +2865,7 @@
         hidden_answers: $("setting-hidden-answers").checked,
         reveal_on_answer: $("setting-reveal-on-answer").checked,
         early_reveal: $("setting-early-reveal").checked,
+        header_widget: $("setting-header-widget") ? $("setting-header-widget").value : "pool_count",
         disabled_categories: liveState?.settings?.disabled_categories || [],
       };
       try {

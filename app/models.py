@@ -10,6 +10,7 @@ GameMode = Literal["attract", "custom"]
 GamePhase = Literal["question", "reveal", "scoreboard"]
 ClockFormat = Literal["12h", "24h"]
 ThemeName = Literal["midnight", "amber-studio", "high-contrast"]
+HeaderWidget = Literal["pool_count", "category", "clock", "none"]
 
 
 def _validate_choices(values: list[str]) -> list[str]:
@@ -92,6 +93,7 @@ class AttractSettings(BaseModel):
     hidden_answers: bool = True
     reveal_on_answer: bool = False
     early_reveal: bool = False
+    header_widget: HeaderWidget = "pool_count"
     disabled_categories: list[str] = Field(default_factory=list)
 
 
