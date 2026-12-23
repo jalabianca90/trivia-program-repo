@@ -1,6 +1,6 @@
 [
   {
-    "category": "Early Arcade & 4th Gen",
+    "category": "VIDEO GAME HISTORY",
     "prompt": "Which 1972 Atari cabinet became the first commercially successful arcade video game, helping launch the industry?",
     "choices": [
       "Space Invaders",
@@ -14,7 +14,7 @@
     "id": "vgh-001"
   },
   {
-    "category": "Early Arcade & 4th Gen",
+    "category": "VIDEO GAME HISTORY",
     "prompt": "Which 1982 Atari 2600 adaptation is famously linked to the 1983 North American video game crash after being rushed out in just five weeks?",
     "choices": [
       "Pac-Man",
@@ -28,7 +28,7 @@
     "id": "vgh-002"
   },
   {
-    "category": "Early Arcade & 4th Gen",
+    "category": "VIDEO GAME HISTORY",
     "prompt": "At CES 1991, Sony briefly unveiled a CD-ROM console prototype built in partnership with which rival company before the deal famously collapsed?",
     "choices": [
       "Sega",
@@ -42,7 +42,7 @@
     "id": "vgh-003"
   },
   {
-    "category": "Early Arcade & 4th Gen",
+    "category": "VIDEO GAME HISTORY",
     "prompt": "Which marketing buzzword did Sega heavily promote in the early 1990s to highlight the Genesis's faster CPU clock speed over the Super Nintendo?",
     "choices": [
       "Hyper-Rendering",
@@ -56,7 +56,7 @@
     "id": "vgh-004"
   },
   {
-    "category": "5th Generation (PS1 / N64 / Saturn)",
+    "category": "VIDEO GAME HISTORY",
     "prompt": "On what date did the original Sony PlayStation launch in Japan?",
     "choices": [
       "December 3, 1994",
@@ -70,7 +70,7 @@
     "id": "vgh-005"
   },
   {
-    "category": "5th Generation (PS1 / N64 / Saturn)",
+    "category": "VIDEO GAME HISTORY",
     "prompt": "Which 1996 Nintendo 64 launch title set the blueprint for modern 3D platforming, analog movement, and dynamic camera control?",
     "choices": [
       "Banjo-Kazooie",
@@ -84,7 +84,7 @@
     "id": "vgh-006"
   },
   {
-    "category": "5th Generation (PS1 / N64 / Saturn)",
+    "category": "VIDEO GAME HISTORY",
     "prompt": "How many CD-ROM discs did Final Fantasy VII (1997) span on the original PlayStation?",
     "choices": [
       "2",
@@ -98,7 +98,7 @@
     "id": "vgh-007"
   },
   {
-    "category": "5th Generation (PS1 / N64 / Saturn)",
+    "category": "VIDEO GAME HISTORY",
     "prompt": "Which British studio developed the 1997 Nintendo 64 hit GoldenEye 007?",
     "choices": [
       "Bullfrog Productions",
@@ -112,7 +112,7 @@
     "id": "vgh-008"
   },
   {
-    "category": "5th Generation (PS1 / N64 / Saturn)",
+    "category": "VIDEO GAME HISTORY",
     "prompt": "At E3 1995, Sony famously undercut Sega Saturn's surprise $399 North American launch price with a speech consisting of just one number. What was it?",
     "choices": [
       "$199",
@@ -126,7 +126,7 @@
     "id": "vgh-009"
   },
   {
-    "category": "5th Generation (PS1 / N64 / Saturn)",
+    "category": "VIDEO GAME HISTORY",
     "prompt": "In Metal Gear Solid (1998), how do players bypass Psycho Mantis's ability to 'read' their controller inputs?",
     "choices": [
       "Hold the Reset button for 5 seconds",
@@ -140,7 +140,7 @@
     "id": "vgh-010"
   },
   {
-    "category": "6th Generation (PS2 / Xbox / GameCube)",
+    "category": "VIDEO GAME HISTORY",
     "prompt": "Which 6th-generation home console remains the best-selling video game console of all time, with over 160 million units sold?",
     "choices": [
       "Nintendo GameCube",
@@ -154,7 +154,7 @@
     "id": "vgh-011"
   },
   {
-    "category": "6th Generation (PS2 / Xbox / GameCube)",
+    "category": "VIDEO GAME HISTORY",
     "prompt": "Which console was the first to ship with a built-in modem for online play, launching in North America on 9/9/99?",
     "choices": [
       "PlayStation 2",
@@ -168,7 +168,7 @@
     "id": "vgh-012"
   },
   {
-    "category": "6th Generation (PS2 / Xbox / GameCube)",
+    "category": "VIDEO GAME HISTORY",
     "prompt": "Which studio developed Halo: Combat Evolved, the flagship 2001 launch title for the original Xbox?",
     "choices": [
       "Id Software",
@@ -182,7 +182,7 @@
     "id": "vgh-013"
   },
   {
-    "category": "6th Generation (PS2 / Xbox / GameCube)",
+    "category": "VIDEO GAME HISTORY",
     "prompt": "Which 2001 open-world game by DMA Design (later Rockstar North) popularized the modern 3D sandbox genre on PS2?",
     "choices": [
       "Driver 2",
@@ -196,7 +196,7 @@
     "id": "vgh-014"
   },
   {
-    "category": "6th Generation (PS2 / Xbox / GameCube)",
+    "category": "VIDEO GAME HISTORY",
     "prompt": "What proprietary optical disc format did the Nintendo GameCube use, holding roughly 1.5 GB of data?",
     "choices": [
       "UMD",
@@ -210,7 +210,7 @@
     "id": "vgh-015"
   },
   {
-    "category": "6th Generation (PS2 / Xbox / GameCube)",
+    "category": "VIDEO GAME HISTORY",
     "prompt": "Which PC digital distribution platform launched by Valve in September 2003 became mandatory to play Half-Life 2 the following year?",
     "choices": [
       "Origin",
@@ -224,7 +224,7 @@
     "id": "vgh-016"
   },
   {
-    "category": "7th Generation (Xbox 360 / PS3 / Wii)",
+    "category": "VIDEO GAME HISTORY",
     "prompt": "Which pack-in motion-control game helped turn the 2006 Nintendo Wii into a mainstream cultural phenomenon?",
     "choices": [
       "Wii Fit",
@@ -238,7 +238,7 @@
     "id": "vgh-017"
   },
   {
-    "category": "7th Generation (Xbox 360 / PS3 / Wii)",
+    "category": "VIDEO GAME HISTORY",
     "prompt": "What nickname was given to the widespread hardware failure signified by three flashing red lights on the Xbox 360 power ring?",
     "choices": [
       "Red Ring of Death",
@@ -252,7 +252,7 @@
     "id": "vgh-018"
   },
   {
-    "category": "7th Generation (Xbox 360 / PS3 / Wii)",
+    "category": "VIDEO GAME HISTORY",
     "prompt": "At E3 2006, Sony stunned attendees by announcing what launch price for the 60 GB PlayStation 3?",
     "choices": [
       "$399",
@@ -266,7 +266,7 @@
     "id": "vgh-019"
   },
   {
-    "category": "7th Generation (Xbox 360 / PS3 / Wii)",
+    "category": "VIDEO GAME HISTORY",
     "prompt": "Who originally created the indie sandbox phenomenon Minecraft, first publicly released in 2009?",
     "choices": [
       "Eric Barone",
@@ -280,7 +280,7 @@
     "id": "vgh-020"
   },
   {
-    "category": "7th Generation (Xbox 360 / PS3 / Wii)",
+    "category": "VIDEO GAME HISTORY",
     "prompt": "Which 2007 Infinity Ward shooter introduced prestige ranks and customizable Create-a-Class loadouts that reshaped online console FPS games?",
     "choices": [
       "Halo 3",
@@ -294,7 +294,7 @@
     "id": "vgh-021"
   },
   {
-    "category": "8th Generation (PS4 / Xbox One / Switch)",
+    "category": "VIDEO GAME HISTORY",
     "prompt": "Which game launched alongside the Nintendo Switch on March 3, 2017, redefining open-world design for its franchise?",
     "choices": [
       "Super Mario Odyssey",
@@ -308,7 +308,7 @@
     "id": "vgh-022"
   },
   {
-    "category": "8th Generation (PS4 / Xbox One / Switch)",
+    "category": "VIDEO GAME HISTORY",
     "prompt": "Which 2015 Polish-developed RPG won Game of the Year at The Game Awards 2015 and received acclaim for its expansions Hearts of Stone and Blood and Wine?",
     "choices": [
       "Bloodborne",
@@ -322,7 +322,7 @@
     "id": "vgh-023"
   },
   {
-    "category": "8th Generation (PS4 / Xbox One / Switch)",
+    "category": "VIDEO GAME HISTORY",
     "prompt": "At E3 2013, Sony poked fun at Xbox One's early used-game restrictions by releasing a short 'Official PlayStation Used Game Instructional Video.' What was Step 1?",
     "choices": [
       "Register the disc online",
@@ -336,7 +336,7 @@
     "id": "vgh-024"
   },
   {
-    "category": "8th Generation (PS4 / Xbox One / Switch)",
+    "category": "VIDEO GAME HISTORY",
     "prompt": "Which acclaimed 2015 indie RPG, known for its bullet-hell combat and 'no-kill' pacifist route, was created largely by solo developer Toby Fox?",
     "choices": [
       "Stardew Valley",
@@ -350,7 +350,7 @@
     "id": "vgh-025"
   },
   {
-    "category": "8th Generation (PS4 / Xbox One / Switch)",
+    "category": "VIDEO GAME HISTORY",
     "prompt": "In September 2017, Epic Games released a free-to-play battle royale spin-off of which existing co-op survival game?",
     "choices": [
       "Paragon",
@@ -364,7 +364,7 @@
     "id": "vgh-026"
   },
   {
-    "category": "9th Generation & Modern Era",
+    "category": "VIDEO GAME HISTORY",
     "prompt": "Which 2022 FromSoftware open-world action RPG featured worldbuilding co-created by author George R. R. Martin?",
     "choices": [
       "Sekiro: Shadows Die Twice",
@@ -378,7 +378,7 @@
     "id": "vgh-027"
   },
   {
-    "category": "9th Generation & Modern Era",
+    "category": "VIDEO GAME HISTORY",
     "prompt": "Which Belgian developer created Baldur's Gate 3 (2023), the first game to sweep Game of the Year at The Game Awards, BAFTA, DICE, GDC, and Golden Joysticks?",
     "choices": [
       "Obsidian Entertainment",
@@ -392,7 +392,7 @@
     "id": "vgh-028"
   },
   {
-    "category": "9th Generation & Modern Era",
+    "category": "VIDEO GAME HISTORY",
     "prompt": "Which handheld gaming PC did Valve launch in February 2022, helping ignite the modern wave of portable PC hardware?",
     "choices": [
       "ROG Ally",
@@ -406,7 +406,7 @@
     "id": "vgh-029"
   },
   {
-    "category": "9th Generation & Modern Era",
+    "category": "VIDEO GAME HISTORY",
     "prompt": "What is the name of the PlayStation 5's controller, introduced in 2020 with haptic feedback and adaptive triggers?",
     "choices": [
       "DualShock 5",
