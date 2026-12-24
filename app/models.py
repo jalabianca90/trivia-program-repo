@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from typing import Literal
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 GameMode = Literal["attract", "custom"]
@@ -22,13 +22,16 @@ ThemeName = Literal[
     "christmas-hearth",
     "christmas-aurora",
     "christmas-gingerbread",
+    "christmas-unified",
 ]
 ThemeFont = Literal["system", "geometric", "editorial", "arcade"]
 ThemeRadius = Literal["6px", "12px", "16px", "24px"]
 BackgroundEffect = Literal["none", "snow", "embers", "aurora"]
 ProgressStyle = Literal["default", "peppermint", "gold-ribbon", "aurora", "gingerbread"]
-QuestionFrame = Literal["default", "frost-vignette", "string-lights", "icing"]
-CardTrim = Literal["none", "snowdrifts", "frost", "icing"]
+CardFrame = Literal["default", "frost-vignette", "string-lights", "icing"]
+CardTopper = Literal["none", "snowdrifts", "frost", "icing"]
+QuestionFrame = CardFrame
+CardTrim = CardTopper
 ChoiceBadgeStyle = Literal["rounded", "ornaments-gold", "ornaments-silver"]
 HeaderWidget = Literal["pool_count", "category", "clock", "none"]
 
@@ -131,9 +134,21 @@ class ThemeConfig(BaseModel):
     radius_md: ThemeRadius = "16px"
     background_effect: BackgroundEffect = "none"
     progress_style: ProgressStyle = "default"
-    question_frame: QuestionFrame = "default"
-    card_trim: CardTrim = "none"
+    question_frame: CardFrame = "default"
+    question_topper: CardTopper = "none"
+    answer_frame: CardFrame = "default"
+    answer_topper: CardTopper = "none"
     choice_badges: ChoiceBadgeStyle = "rounded"
+
+    @model_validator(mode="before")
+    @classmethod
+    def migrate_legacy_fields(cls, data: object) -> object:
+        if isinstance(data, dict):
+            migrated = dict(data)
+            if "answer_topper" not in migrated and "card_trim" in migrated:
+                migrated["answer_topper"] = migrated.pop("card_trim")
+            return migrated
+        return data
 
     @field_validator("tokens")
     @classmethod

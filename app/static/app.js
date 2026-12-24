@@ -53,7 +53,7 @@
         "--text": "#f3f6ff", "--text-muted": "#9aa9c9", "--accent": "#38bdf8", "--accent-2": "#38bdf8",
         "--choice-a": "#3b82f6", "--choice-b": "#f59e0b", "--choice-c": "#10b981", "--choice-d": "#ec4899",
       },
-      effects: { background_effect: "none", progress_style: "default", question_frame: "default", card_trim: "none", choice_badges: "rounded" },
+      effects: { background_effect: "none", progress_style: "default", question_frame: "default", question_topper: "none", answer_frame: "default", answer_topper: "none", choice_badges: "rounded" },
     },
     "amber-studio": {
       label: "Amber Studio",
@@ -63,7 +63,7 @@
         "--text": "#fff7ed", "--text-muted": "#d6bda2", "--accent": "#fbbf24", "--accent-2": "#fbbf24",
         "--choice-a": "#60a5fa", "--choice-b": "#fbbf24", "--choice-c": "#34d399", "--choice-d": "#fb7185",
       },
-      effects: { background_effect: "none", progress_style: "default", question_frame: "default", card_trim: "none", choice_badges: "rounded" },
+      effects: { background_effect: "none", progress_style: "default", question_frame: "default", question_topper: "none", answer_frame: "default", answer_topper: "none", choice_badges: "rounded" },
     },
     "high-contrast": {
       label: "High Contrast",
@@ -73,7 +73,7 @@
         "--text": "#ffffff", "--text-muted": "#e5e5e5", "--accent": "#facc15", "--accent-2": "#facc15",
         "--choice-a": "#60a5fa", "--choice-b": "#facc15", "--choice-c": "#4ade80", "--choice-d": "#f472b6",
       },
-      effects: { background_effect: "none", progress_style: "default", question_frame: "default", card_trim: "none", choice_badges: "rounded" },
+      effects: { background_effect: "none", progress_style: "default", question_frame: "default", question_topper: "none", answer_frame: "default", answer_topper: "none", choice_badges: "rounded" },
     },
     "arcade-crt": {
       label: "Arcade Synth",
@@ -83,7 +83,7 @@
         "--text": "#faf5ff", "--text-muted": "#c4b5fd", "--accent": "#e879f9", "--accent-2": "#22d3ee",
         "--choice-a": "#22d3ee", "--choice-b": "#facc15", "--choice-c": "#4ade80", "--choice-d": "#f472b6",
       },
-      effects: { background_effect: "none", progress_style: "default", question_frame: "default", card_trim: "none", choice_badges: "rounded" },
+      effects: { background_effect: "none", progress_style: "default", question_frame: "default", question_topper: "none", answer_frame: "default", answer_topper: "none", choice_badges: "rounded" },
     },
     "emerald-pub": {
       label: "Emerald Pub",
@@ -93,7 +93,7 @@
         "--text": "#f0fdf4", "--text-muted": "#a7d7c5", "--accent": "#eab308", "--accent-2": "#34d399",
         "--choice-a": "#38bdf8", "--choice-b": "#eab308", "--choice-c": "#34d399", "--choice-d": "#fb7185",
       },
-      effects: { background_effect: "none", progress_style: "default", question_frame: "default", card_trim: "none", choice_badges: "rounded" },
+      effects: { background_effect: "none", progress_style: "default", question_frame: "default", question_topper: "none", answer_frame: "default", answer_topper: "none", choice_badges: "rounded" },
     },
     "cobalt-console": {
       label: "Cobalt Console",
@@ -103,7 +103,7 @@
         "--text": "#ffffff", "--text-muted": "#bfdbfe", "--accent": "#60a5fa", "--accent-2": "#93c5fd",
         "--choice-a": "#38bdf8", "--choice-b": "#fbbf24", "--choice-c": "#34d399", "--choice-d": "#f472b6",
       },
-      effects: { background_effect: "none", progress_style: "default", question_frame: "default", card_trim: "none", choice_badges: "rounded" },
+      effects: { background_effect: "none", progress_style: "default", question_frame: "default", question_topper: "none", answer_frame: "default", answer_topper: "none", choice_badges: "rounded" },
     },
     "daylight-paper": {
       label: "Daylight Paper",
@@ -113,7 +113,7 @@
         "--text": "#0f172a", "--text-muted": "#475569", "--accent": "#0284c7", "--accent-2": "#0369a1",
         "--choice-a": "#2563eb", "--choice-b": "#d97706", "--choice-c": "#059669", "--choice-d": "#db2777",
       },
-      effects: { background_effect: "none", progress_style: "default", question_frame: "default", card_trim: "none", choice_badges: "rounded" },
+      effects: { background_effect: "none", progress_style: "default", question_frame: "default", question_topper: "none", answer_frame: "default", answer_topper: "none", choice_badges: "rounded" },
     },
     "christmas-classic": {
       label: "North Pole Frost",
@@ -123,7 +123,7 @@
         "--text": "#f8fafc", "--text-muted": "#bae6fd", "--accent": "#ef4444", "--accent-2": "#fbbf24",
         "--choice-a": "#dc2626", "--choice-b": "#16a34a", "--choice-c": "#fbbf24", "--choice-d": "#7dd3fc",
       },
-      effects: { background_effect: "snow", progress_style: "peppermint", question_frame: "frost-vignette", card_trim: "snowdrifts", choice_badges: "ornaments-gold" },
+      effects: { background_effect: "snow", progress_style: "peppermint", question_frame: "frost-vignette", question_topper: "none", answer_frame: "default", answer_topper: "snowdrifts", choice_badges: "ornaments-gold" },
     },
     "christmas-hearth": {
       label: "Fireside Hearth",
@@ -133,7 +133,7 @@
         "--text": "#fff8eb", "--text-muted": "#fcd34d", "--accent": "#fbbf24", "--accent-2": "#f59e0b",
         "--choice-a": "#ef4444", "--choice-b": "#fbbf24", "--choice-c": "#10b981", "--choice-d": "#f9a8d4",
       },
-      effects: { background_effect: "embers", progress_style: "gold-ribbon", question_frame: "string-lights", card_trim: "none", choice_badges: "ornaments-gold" },
+      effects: { background_effect: "embers", progress_style: "gold-ribbon", question_frame: "string-lights", question_topper: "none", answer_frame: "default", answer_topper: "none", choice_badges: "ornaments-gold" },
     },
     "christmas-aurora": {
       label: "Silent Night Aurora",
@@ -143,7 +143,7 @@
         "--text": "#f1f5f9", "--text-muted": "#93c5fd", "--accent": "#34d399", "--accent-2": "#38bdf8",
         "--choice-a": "#38bdf8", "--choice-b": "#34d399", "--choice-c": "#a78bfa", "--choice-d": "#e2e8f0",
       },
-      effects: { background_effect: "aurora", progress_style: "aurora", question_frame: "frost-vignette", card_trim: "frost", choice_badges: "ornaments-silver" },
+      effects: { background_effect: "aurora", progress_style: "aurora", question_frame: "frost-vignette", question_topper: "none", answer_frame: "default", answer_topper: "frost", choice_badges: "ornaments-silver" },
     },
     "christmas-gingerbread": {
       label: "Gingerbread & Peppermint",
@@ -153,7 +153,25 @@
         "--text": "#fffdf7", "--text-muted": "#f5d0a9", "--accent": "#ef4444", "--accent-2": "#10b981",
         "--choice-a": "#ef4444", "--choice-b": "#10b981", "--choice-c": "#facc15", "--choice-d": "#f472b6",
       },
-      effects: { background_effect: "snow", progress_style: "gingerbread", question_frame: "icing", card_trim: "icing", choice_badges: "ornaments-gold" },
+      effects: { background_effect: "snow", progress_style: "gingerbread", question_frame: "icing", question_topper: "none", answer_frame: "default", answer_topper: "icing", choice_badges: "ornaments-gold" },
+    },
+    "christmas-unified": {
+      label: "Unified Christmas",
+      swatch: "#dc2626",
+      tokens: {
+        "--bg": "#061812", "--bg-elev": "#0b241b", "--bg-card": "#0f2d23", "--border-strong": "#4c8f77",
+        "--text": "#f8fafc", "--text-muted": "#bae6fd", "--accent": "#ef4444", "--accent-2": "#fbbf24",
+        "--choice-a": "#dc2626", "--choice-b": "#16a34a", "--choice-c": "#fbbf24", "--choice-d": "#7dd3fc",
+      },
+      effects: {
+        background_effect: "aurora",
+        progress_style: "peppermint",
+        question_frame: "string-lights",
+        question_topper: "frost",
+        answer_frame: "frost-vignette",
+        answer_topper: "snowdrifts",
+        choice_badges: "ornaments-gold",
+      },
     },
   };
 
@@ -228,7 +246,9 @@
       root.setAttribute("data-bg-effect", "none");
       root.setAttribute("data-progress-style", "default");
       root.setAttribute("data-question-frame", "default");
-      root.setAttribute("data-card-trim", "none");
+      root.setAttribute("data-question-topper", "none");
+      root.setAttribute("data-answer-frame", "default");
+      root.setAttribute("data-answer-topper", "none");
       root.setAttribute("data-choice-badges", "rounded");
       return;
     }
@@ -240,7 +260,9 @@
       root.setAttribute("data-bg-effect", cfg.background_effect || "none");
       root.setAttribute("data-progress-style", cfg.progress_style || "default");
       root.setAttribute("data-question-frame", cfg.question_frame || "default");
-      root.setAttribute("data-card-trim", cfg.card_trim || "none");
+      root.setAttribute("data-question-topper", cfg.question_topper || "none");
+      root.setAttribute("data-answer-frame", cfg.answer_frame || "default");
+      root.setAttribute("data-answer-topper", cfg.answer_topper || cfg.card_trim || "none");
       root.setAttribute("data-choice-badges", cfg.choice_badges || "rounded");
       if (cfg.radius_md) root.style.setProperty("--radius-md", cfg.radius_md);
       if (cfg.font && THEME_FONT_STACKS[cfg.font]) {
@@ -258,7 +280,9 @@
       root.setAttribute("data-bg-effect", "none");
       root.setAttribute("data-progress-style", "default");
       root.setAttribute("data-question-frame", "default");
-      root.setAttribute("data-card-trim", "none");
+      root.setAttribute("data-question-topper", "none");
+      root.setAttribute("data-answer-frame", "default");
+      root.setAttribute("data-answer-topper", "none");
       root.setAttribute("data-choice-badges", "rounded");
     }
   }
@@ -1964,7 +1988,7 @@
       if (fill) {
         fill.classList.toggle("reveal", state.phase === "reveal");
         fill.classList.toggle("urgent", state.phase === "question" && remaining <= 10);
-        fill.style.transform = `scaleX(${ratio})`;
+        fill.style.clipPath = `inset(0 0 0 ${((1 - ratio) * 100).toFixed(3)}% round 999px)`;
       }
       if (label) {
         if (state.phase === "reveal") {
@@ -2933,7 +2957,9 @@
       background_effect: "none",
       progress_style: "default",
       question_frame: "default",
-      card_trim: "none",
+      question_topper: "none",
+      answer_frame: "default",
+      answer_topper: "none",
       choice_badges: "rounded",
     };
 
@@ -2950,6 +2976,11 @@
       shell.style.setProperty("--ts-accent", merged["--accent"]);
       shell.style.setProperty("--ts-radius", studioThemeConfig.radius_md || "16px");
       shell.style.fontFamily = THEME_FONT_STACKS[studioThemeConfig.font] || THEME_FONT_STACKS.system;
+      shell.setAttribute("data-bg-effect", studioThemeConfig.background_effect || "none");
+      shell.setAttribute("data-question-frame", studioThemeConfig.question_frame || "default");
+      shell.setAttribute("data-question-topper", studioThemeConfig.question_topper || "none");
+      shell.setAttribute("data-answer-frame", studioThemeConfig.answer_frame || "default");
+      shell.setAttribute("data-answer-topper", studioThemeConfig.answer_topper || "none");
 
       const fill = $("ts-preview-progress-fill");
       if (fill) {
@@ -2959,24 +2990,6 @@
         else if (ps === "aurora") fill.style.background = "linear-gradient(90deg, #38bdf8, #34d399, #a78bfa)";
         else if (ps === "gingerbread") fill.style.background = "repeating-linear-gradient(-45deg, #ef4444 0 8px, #fffdf7 8px 14px, #10b981 14px 20px, #fffdf7 20px 26px)";
         else fill.style.background = merged["--accent"];
-      }
-
-      const qEl = $("ts-preview-question");
-      if (qEl) {
-        const qf = studioThemeConfig.question_frame;
-        if (qf === "frost-vignette") {
-          qEl.style.borderColor = "rgba(186, 230, 253, 0.7)";
-          qEl.style.boxShadow = "inset 0 0 22px rgba(186, 230, 253, 0.35)";
-        } else if (qf === "string-lights") {
-          qEl.style.borderColor = "#d97706";
-          qEl.style.boxShadow = "inset 0 0 0 3px rgba(251, 191, 36, 0.2)";
-        } else if (qf === "icing") {
-          qEl.style.borderColor = "#fff7ed";
-          qEl.style.boxShadow = "inset 0 4px 0 #fffdf7";
-        } else {
-          qEl.style.borderColor = merged["--border-strong"];
-          qEl.style.boxShadow = "none";
-        }
       }
 
       ["--choice-a", "--choice-b", "--choice-c", "--choice-d"].forEach((key, idx) => {
@@ -3060,7 +3073,9 @@
         "ts-bg-effect": "background_effect",
         "ts-progress-style": "progress_style",
         "ts-question-frame": "question_frame",
-        "ts-card-trim": "card_trim",
+        "ts-question-topper": "question_topper",
+        "ts-answer-frame": "answer_frame",
+        "ts-answer-topper": "answer_topper",
         "ts-choice-badges": "choice_badges",
         "ts-font": "font",
         "ts-radius": "radius_md",
@@ -3094,7 +3109,9 @@
           background_effect: settings.theme_config.background_effect || "none",
           progress_style: settings.theme_config.progress_style || "default",
           question_frame: settings.theme_config.question_frame || "default",
-          card_trim: settings.theme_config.card_trim || "none",
+          question_topper: settings.theme_config.question_topper || "none",
+          answer_frame: settings.theme_config.answer_frame || "default",
+          answer_topper: settings.theme_config.answer_topper || settings.theme_config.card_trim || "none",
           choice_badges: settings.theme_config.choice_badges || "rounded",
         };
       } else {
@@ -3255,7 +3272,9 @@
       ["ts-bg-effect", "background_effect"],
       ["ts-progress-style", "progress_style"],
       ["ts-question-frame", "question_frame"],
-      ["ts-card-trim", "card_trim"],
+      ["ts-question-topper", "question_topper"],
+      ["ts-answer-frame", "answer_frame"],
+      ["ts-answer-topper", "answer_topper"],
       ["ts-choice-badges", "choice_badges"],
       ["ts-font", "font"],
       ["ts-radius", "radius_md"],

@@ -1,11 +1,15 @@
 {
-  "preset": "midnight",
-  "tokens": {},
+  "preset": "christmas-unified",
+  "tokens": {
+    "--bg": "#040b1a"
+  },
   "font": "system",
   "radius_md": "16px",
-  "background_effect": "none",
-  "progress_style": "default",
-  "question_frame": "default",
-  "card_trim": "none",
-  "choice_badges": "rounded"
+  "background_effect": "aurora",
+  "progress_style": "peppermint",
+  "question_frame": "string-lights",
+  "question_topper": "snowdrifts",
+  "answer_frame": "frost-vignette",
+  "answer_topper": "frost",
+  "choice_badges": "ornaments-gold"
 }
