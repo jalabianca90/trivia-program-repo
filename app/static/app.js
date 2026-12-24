@@ -44,6 +44,16 @@
     ["--choice-d", "Choice D"],
   ];
 
+  const BANNER_EDITABLE_TOKENS = [
+    ["--banner-bg", "Banner BG"],
+    ["--banner-border", "Banner Border"],
+    ["--banner-heading", "Heading"],
+    ["--banner-fact-bg", "Fact Pill BG"],
+    ["--banner-fact-border", "Fact Pill Border"],
+    ["--banner-btn", "Join Button"],
+    ["--banner-btn-text", "Button Text"],
+  ];
+
   const THEME_PRESETS = {
     midnight: {
       label: "Midnight",
@@ -53,7 +63,7 @@
         "--text": "#f3f6ff", "--text-muted": "#9aa9c9", "--accent": "#38bdf8", "--accent-2": "#38bdf8",
         "--choice-a": "#3b82f6", "--choice-b": "#f59e0b", "--choice-c": "#10b981", "--choice-d": "#ec4899",
       },
-      effects: { background_effect: "none", progress_style: "default", question_frame: "default", question_topper: "none", answer_frame: "default", answer_topper: "none", choice_badges: "rounded" },
+      effects: { background_effect: "none", progress_style: "default", question_frame: "default", question_topper: "none", answer_frame: "default", answer_topper: "none", banner_frame: "default", banner_topper: "none", choice_badges: "rounded" },
     },
     "amber-studio": {
       label: "Amber Studio",
@@ -63,7 +73,7 @@
         "--text": "#fff7ed", "--text-muted": "#d6bda2", "--accent": "#fbbf24", "--accent-2": "#fbbf24",
         "--choice-a": "#60a5fa", "--choice-b": "#fbbf24", "--choice-c": "#34d399", "--choice-d": "#fb7185",
       },
-      effects: { background_effect: "none", progress_style: "default", question_frame: "default", question_topper: "none", answer_frame: "default", answer_topper: "none", choice_badges: "rounded" },
+      effects: { background_effect: "none", progress_style: "default", question_frame: "default", question_topper: "none", answer_frame: "default", answer_topper: "none", banner_frame: "default", banner_topper: "none", choice_badges: "rounded" },
     },
     "high-contrast": {
       label: "High Contrast",
@@ -73,7 +83,7 @@
         "--text": "#ffffff", "--text-muted": "#e5e5e5", "--accent": "#facc15", "--accent-2": "#facc15",
         "--choice-a": "#60a5fa", "--choice-b": "#facc15", "--choice-c": "#4ade80", "--choice-d": "#f472b6",
       },
-      effects: { background_effect: "none", progress_style: "default", question_frame: "default", question_topper: "none", answer_frame: "default", answer_topper: "none", choice_badges: "rounded" },
+      effects: { background_effect: "none", progress_style: "default", question_frame: "default", question_topper: "none", answer_frame: "default", answer_topper: "none", banner_frame: "default", banner_topper: "none", choice_badges: "rounded" },
     },
     "arcade-crt": {
       label: "Arcade Synth",
@@ -83,7 +93,7 @@
         "--text": "#faf5ff", "--text-muted": "#c4b5fd", "--accent": "#e879f9", "--accent-2": "#22d3ee",
         "--choice-a": "#22d3ee", "--choice-b": "#facc15", "--choice-c": "#4ade80", "--choice-d": "#f472b6",
       },
-      effects: { background_effect: "none", progress_style: "default", question_frame: "default", question_topper: "none", answer_frame: "default", answer_topper: "none", choice_badges: "rounded" },
+      effects: { background_effect: "none", progress_style: "default", question_frame: "default", question_topper: "none", answer_frame: "default", answer_topper: "none", banner_frame: "default", banner_topper: "none", choice_badges: "rounded" },
     },
     "emerald-pub": {
       label: "Emerald Pub",
@@ -93,7 +103,7 @@
         "--text": "#f0fdf4", "--text-muted": "#a7d7c5", "--accent": "#eab308", "--accent-2": "#34d399",
         "--choice-a": "#38bdf8", "--choice-b": "#eab308", "--choice-c": "#34d399", "--choice-d": "#fb7185",
       },
-      effects: { background_effect: "none", progress_style: "default", question_frame: "default", question_topper: "none", answer_frame: "default", answer_topper: "none", choice_badges: "rounded" },
+      effects: { background_effect: "none", progress_style: "default", question_frame: "default", question_topper: "none", answer_frame: "default", answer_topper: "none", banner_frame: "default", banner_topper: "none", choice_badges: "rounded" },
     },
     "cobalt-console": {
       label: "Cobalt Console",
@@ -103,7 +113,7 @@
         "--text": "#ffffff", "--text-muted": "#bfdbfe", "--accent": "#60a5fa", "--accent-2": "#93c5fd",
         "--choice-a": "#38bdf8", "--choice-b": "#fbbf24", "--choice-c": "#34d399", "--choice-d": "#f472b6",
       },
-      effects: { background_effect: "none", progress_style: "default", question_frame: "default", question_topper: "none", answer_frame: "default", answer_topper: "none", choice_badges: "rounded" },
+      effects: { background_effect: "none", progress_style: "default", question_frame: "default", question_topper: "none", answer_frame: "default", answer_topper: "none", banner_frame: "default", banner_topper: "none", choice_badges: "rounded" },
     },
     "daylight-paper": {
       label: "Daylight Paper",
@@ -113,7 +123,7 @@
         "--text": "#0f172a", "--text-muted": "#475569", "--accent": "#0284c7", "--accent-2": "#0369a1",
         "--choice-a": "#2563eb", "--choice-b": "#d97706", "--choice-c": "#059669", "--choice-d": "#db2777",
       },
-      effects: { background_effect: "none", progress_style: "default", question_frame: "default", question_topper: "none", answer_frame: "default", answer_topper: "none", choice_badges: "rounded" },
+      effects: { background_effect: "none", progress_style: "default", question_frame: "default", question_topper: "none", answer_frame: "default", answer_topper: "none", banner_frame: "default", banner_topper: "none", choice_badges: "rounded" },
     },
     "christmas-classic": {
       label: "North Pole Frost",
@@ -123,7 +133,7 @@
         "--text": "#f8fafc", "--text-muted": "#bae6fd", "--accent": "#ef4444", "--accent-2": "#fbbf24",
         "--choice-a": "#dc2626", "--choice-b": "#16a34a", "--choice-c": "#fbbf24", "--choice-d": "#7dd3fc",
       },
-      effects: { background_effect: "snow", progress_style: "peppermint", question_frame: "frost-vignette", question_topper: "none", answer_frame: "default", answer_topper: "snowdrifts", choice_badges: "ornaments-gold" },
+      effects: { background_effect: "snow", progress_style: "peppermint", question_frame: "frost-vignette", question_topper: "none", answer_frame: "default", answer_topper: "snowdrifts", banner_frame: "default", banner_topper: "none", choice_badges: "ornaments-gold" },
     },
     "christmas-hearth": {
       label: "Fireside Hearth",
@@ -133,7 +143,7 @@
         "--text": "#fff8eb", "--text-muted": "#fcd34d", "--accent": "#fbbf24", "--accent-2": "#f59e0b",
         "--choice-a": "#ef4444", "--choice-b": "#fbbf24", "--choice-c": "#10b981", "--choice-d": "#f9a8d4",
       },
-      effects: { background_effect: "embers", progress_style: "gold-ribbon", question_frame: "string-lights", question_topper: "none", answer_frame: "default", answer_topper: "none", choice_badges: "ornaments-gold" },
+      effects: { background_effect: "embers", progress_style: "gold-ribbon", question_frame: "string-lights", question_topper: "none", answer_frame: "default", answer_topper: "none", banner_frame: "default", banner_topper: "none", choice_badges: "ornaments-gold" },
     },
     "christmas-aurora": {
       label: "Silent Night Aurora",
@@ -143,7 +153,7 @@
         "--text": "#f1f5f9", "--text-muted": "#93c5fd", "--accent": "#34d399", "--accent-2": "#38bdf8",
         "--choice-a": "#38bdf8", "--choice-b": "#34d399", "--choice-c": "#a78bfa", "--choice-d": "#e2e8f0",
       },
-      effects: { background_effect: "aurora", progress_style: "aurora", question_frame: "frost-vignette", question_topper: "none", answer_frame: "default", answer_topper: "frost", choice_badges: "ornaments-silver" },
+      effects: { background_effect: "aurora", progress_style: "aurora", question_frame: "frost-vignette", question_topper: "none", answer_frame: "default", answer_topper: "frost", banner_frame: "default", banner_topper: "none", choice_badges: "ornaments-silver" },
     },
     "christmas-gingerbread": {
       label: "Gingerbread & Peppermint",
@@ -153,7 +163,7 @@
         "--text": "#fffdf7", "--text-muted": "#f5d0a9", "--accent": "#ef4444", "--accent-2": "#10b981",
         "--choice-a": "#ef4444", "--choice-b": "#10b981", "--choice-c": "#facc15", "--choice-d": "#f472b6",
       },
-      effects: { background_effect: "snow", progress_style: "gingerbread", question_frame: "icing", question_topper: "none", answer_frame: "default", answer_topper: "icing", choice_badges: "ornaments-gold" },
+      effects: { background_effect: "snow", progress_style: "gingerbread", question_frame: "icing", question_topper: "none", answer_frame: "default", answer_topper: "icing", banner_frame: "default", banner_topper: "none", choice_badges: "ornaments-gold" },
     },
     "christmas-unified": {
       label: "Unified Christmas",
@@ -170,6 +180,8 @@
         question_topper: "frost",
         answer_frame: "frost-vignette",
         answer_topper: "snowdrifts",
+        banner_frame: "default",
+        banner_topper: "none",
         choice_badges: "ornaments-gold",
       },
     },
@@ -249,6 +261,8 @@
       root.setAttribute("data-question-topper", "none");
       root.setAttribute("data-answer-frame", "default");
       root.setAttribute("data-answer-topper", "none");
+      root.setAttribute("data-banner-frame", "default");
+      root.setAttribute("data-banner-topper", "none");
       root.setAttribute("data-choice-badges", "rounded");
       return;
     }
@@ -263,6 +277,8 @@
       root.setAttribute("data-question-topper", cfg.question_topper || "none");
       root.setAttribute("data-answer-frame", cfg.answer_frame || "default");
       root.setAttribute("data-answer-topper", cfg.answer_topper || cfg.card_trim || "none");
+      root.setAttribute("data-banner-frame", cfg.banner_frame || "default");
+      root.setAttribute("data-banner-topper", cfg.banner_topper || "none");
       root.setAttribute("data-choice-badges", cfg.choice_badges || "rounded");
       if (cfg.radius_md) root.style.setProperty("--radius-md", cfg.radius_md);
       if (cfg.font && THEME_FONT_STACKS[cfg.font]) {
@@ -283,6 +299,8 @@
       root.setAttribute("data-question-topper", "none");
       root.setAttribute("data-answer-frame", "default");
       root.setAttribute("data-answer-topper", "none");
+      root.setAttribute("data-banner-frame", "default");
+      root.setAttribute("data-banner-topper", "none");
       root.setAttribute("data-choice-badges", "rounded");
     }
   }
@@ -2960,6 +2978,8 @@
       question_topper: "none",
       answer_frame: "default",
       answer_topper: "none",
+      banner_frame: "default",
+      banner_topper: "none",
       choice_badges: "rounded",
     };
 
@@ -2981,6 +3001,15 @@
       shell.setAttribute("data-question-topper", studioThemeConfig.question_topper || "none");
       shell.setAttribute("data-answer-frame", studioThemeConfig.answer_frame || "default");
       shell.setAttribute("data-answer-topper", studioThemeConfig.answer_topper || "none");
+      shell.setAttribute("data-banner-frame", studioThemeConfig.banner_frame || "default");
+      shell.setAttribute("data-banner-topper", studioThemeConfig.banner_topper || "none");
+
+      BANNER_EDITABLE_TOKENS.forEach(([varName]) => {
+        const previewVar = `--ts-${varName.slice(2)}`;
+        const val = studioThemeConfig.tokens?.[varName];
+        if (val) shell.style.setProperty(previewVar, val);
+        else shell.style.removeProperty(previewVar);
+      });
 
       const fill = $("ts-preview-progress-fill");
       if (fill) {
@@ -3066,6 +3095,51 @@
         });
         grid.appendChild(field);
       });
+
+      const bannerGrid = $("ts-banner-token-grid");
+      if (bannerGrid) {
+        bannerGrid.innerHTML = "";
+        const bannerDefaults = {
+          "--banner-bg": merged["--bg-card"] || "#131c33",
+          "--banner-border": "#f59e0b",
+          "--banner-heading": "#fbbf24",
+          "--banner-fact-bg": "#0c2538",
+          "--banner-fact-border": "#38bdf8",
+          "--banner-btn": "#f59e0b",
+          "--banner-btn-text": "#1c1002",
+        };
+        BANNER_EDITABLE_TOKENS.forEach(([varName, label]) => {
+          const val = studioThemeConfig.tokens?.[varName] || bannerDefaults[varName] || "#000000";
+          const field = document.createElement("label");
+          field.className = "ts-token-field";
+          field.innerHTML = `
+            <span>${escapeHtml(label)}</span>
+            <div class="ts-token-row">
+              <input type="color" value="${escapeHtml(/^#[0-9a-fA-F]{6}$/.test(val) ? val : "#000000")}" />
+              <input type="text" value="${escapeHtml(val)}" />
+            </div>`;
+          const colorIn = field.querySelector('input[type="color"]');
+          const textIn = field.querySelector('input[type="text"]');
+          colorIn.addEventListener("input", () => {
+            textIn.value = colorIn.value;
+            studioThemeConfig.tokens = { ...(studioThemeConfig.tokens || {}), [varName]: colorIn.value };
+            renderStudioPreview();
+          });
+          textIn.addEventListener("change", () => {
+            const clean = textIn.value.trim();
+            const nextTokens = { ...(studioThemeConfig.tokens || {}) };
+            if (!clean) {
+              delete nextTokens[varName];
+            } else {
+              if (/^#[0-9a-fA-F]{6}$/.test(clean)) colorIn.value = clean;
+              nextTokens[varName] = clean;
+            }
+            studioThemeConfig.tokens = nextTokens;
+            renderStudioPreview();
+          });
+          bannerGrid.appendChild(field);
+        });
+      }
     }
 
     function syncStudioControls() {
@@ -3076,6 +3150,8 @@
         "ts-question-topper": "question_topper",
         "ts-answer-frame": "answer_frame",
         "ts-answer-topper": "answer_topper",
+        "ts-banner-frame": "banner_frame",
+        "ts-banner-topper": "banner_topper",
         "ts-choice-badges": "choice_badges",
         "ts-font": "font",
         "ts-radius": "radius_md",
@@ -3112,6 +3188,8 @@
           question_topper: settings.theme_config.question_topper || "none",
           answer_frame: settings.theme_config.answer_frame || "default",
           answer_topper: settings.theme_config.answer_topper || settings.theme_config.card_trim || "none",
+          banner_frame: settings.theme_config.banner_frame || "default",
+          banner_topper: settings.theme_config.banner_topper || "none",
           choice_badges: settings.theme_config.choice_badges || "rounded",
         };
       } else {
@@ -3275,6 +3353,8 @@
       ["ts-question-topper", "question_topper"],
       ["ts-answer-frame", "answer_frame"],
       ["ts-answer-topper", "answer_topper"],
+      ["ts-banner-frame", "banner_frame"],
+      ["ts-banner-topper", "banner_topper"],
       ["ts-choice-badges", "choice_badges"],
       ["ts-font", "font"],
       ["ts-radius", "radius_md"],

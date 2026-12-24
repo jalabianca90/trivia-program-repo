@@ -1,7 +1,11 @@
 {
   "preset": "christmas-unified",
   "tokens": {
-    "--bg": "#040b1a"
+    "--bg": "#040b1a",
+    "--banner-btn": "#0f2d23",
+    "--banner-btn-text": "#f8fafc",
+    "--accent-2": "#ef4444",
+    "--banner-heading": "#ef4444"
   },
   "font": "system",
   "radius_md": "16px",
@@ -11,5 +15,7 @@
   "question_topper": "snowdrifts",
   "answer_frame": "frost-vignette",
   "answer_topper": "frost",
+  "banner_frame": "default",
+  "banner_topper": "none",
   "choice_badges": "ornaments-gold"
 }

@@ -3606,10 +3606,10 @@ body[data-view="home"] {
   gap: 12px;
   padding: 22px 26px;
   border-radius: var(--radius-md);
-  background:
+  background: var(--banner-bg,
     radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.16), transparent 68%),
-    var(--bg-card);
-  border: 1px solid rgba(245, 158, 11, 0.48);
+    var(--bg-card));
+  border: 1px solid var(--banner-border, rgba(245, 158, 11, 0.48));
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
 }
 
@@ -3623,15 +3623,15 @@ body[data-view="home"] {
   font-weight: 900;
   letter-spacing: -0.015em;
   line-height: 1.1;
-  color: var(--warning);
+  color: var(--banner-heading, var(--warning));
 }
 
 .spec-banner-fact {
   max-width: 680px;
   padding: 10px 16px;
   border-radius: var(--radius-sm);
-  background: rgba(56, 189, 248, 0.12);
-  border: 1px solid rgba(56, 189, 248, 0.38);
+  background: var(--banner-fact-bg, rgba(56, 189, 248, 0.12));
+  border: 1px solid var(--banner-fact-border, rgba(56, 189, 248, 0.38));
   font-size: clamp(0.95rem, 1.4vw, 1.12rem);
   line-height: 1.42;
   color: var(--text);
@@ -3663,9 +3663,9 @@ body[data-view="home"] {
   margin-top: 2px;
   padding: 13px 28px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+  background: var(--banner-btn, linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%));
   border: 1px solid rgba(255, 255, 255, 0.25);
-  color: #1c1002;
+  color: var(--banner-btn-text, #1c1002);
   font-size: 0.98rem;
   font-weight: 900;
   letter-spacing: 0.01em;
@@ -4022,7 +4022,9 @@ html[data-question-frame="frost-vignette"] .question-card,
 }
 
 html[data-answer-frame="frost-vignette"] .display-choice,
-.ts-preview-shell[data-answer-frame="frost-vignette"] .ts-preview-choice {
+html[data-banner-frame="frost-vignette"] .fun-fact-banner.spec-persistent-banner,
+.ts-preview-shell[data-answer-frame="frost-vignette"] .ts-preview-choice,
+.ts-preview-shell[data-banner-frame="frost-vignette"] .ts-preview-banner {
   border-color: rgba(186, 230, 253, 0.62);
   box-shadow:
     inset 0 0 22px rgba(186, 230, 253, 0.32),
@@ -4032,8 +4034,10 @@ html[data-answer-frame="frost-vignette"] .display-choice,
 
 html[data-question-frame="string-lights"] .question-card,
 html[data-answer-frame="string-lights"] .display-choice,
+html[data-banner-frame="string-lights"] .fun-fact-banner.spec-persistent-banner,
 .ts-preview-shell[data-question-frame="string-lights"] .ts-preview-question,
-.ts-preview-shell[data-answer-frame="string-lights"] .ts-preview-choice {
+.ts-preview-shell[data-answer-frame="string-lights"] .ts-preview-choice,
+.ts-preview-shell[data-banner-frame="string-lights"] .ts-preview-banner {
   position: relative;
   overflow: visible;
   border: 2.5px solid #14532d;
@@ -4045,8 +4049,10 @@ html[data-answer-frame="string-lights"] .display-choice,
 
 html[data-question-frame="string-lights"] .question-card::after,
 html[data-answer-frame="string-lights"] .display-choice::after,
+html[data-banner-frame="string-lights"] .fun-fact-banner.spec-persistent-banner::after,
 .ts-preview-shell[data-question-frame="string-lights"] .ts-preview-question::after,
-.ts-preview-shell[data-answer-frame="string-lights"] .ts-preview-choice::after {
+.ts-preview-shell[data-answer-frame="string-lights"] .ts-preview-choice::after,
+.ts-preview-shell[data-banner-frame="string-lights"] .ts-preview-banner::after {
   content: "";
   position: absolute;
   top: -4px;
@@ -4069,8 +4075,10 @@ html[data-answer-frame="string-lights"] .display-choice::after,
 
 html[data-question-frame="icing"] .question-card,
 html[data-answer-frame="icing"] .display-choice,
+html[data-banner-frame="icing"] .fun-fact-banner.spec-persistent-banner,
 .ts-preview-shell[data-question-frame="icing"] .ts-preview-question,
-.ts-preview-shell[data-answer-frame="icing"] .ts-preview-choice {
+.ts-preview-shell[data-answer-frame="icing"] .ts-preview-choice,
+.ts-preview-shell[data-banner-frame="icing"] .ts-preview-banner {
   position: relative;
   overflow: visible;
   border-color: #fff7ed;
@@ -4079,8 +4087,10 @@ html[data-answer-frame="icing"] .display-choice,
 
 html[data-question-frame="icing"] .question-card::after,
 html[data-answer-frame="icing"] .display-choice::after,
+html[data-banner-frame="icing"] .fun-fact-banner.spec-persistent-banner::after,
 .ts-preview-shell[data-question-frame="icing"] .ts-preview-question::after,
-.ts-preview-shell[data-answer-frame="icing"] .ts-preview-choice::after {
+.ts-preview-shell[data-answer-frame="icing"] .ts-preview-choice::after,
+.ts-preview-shell[data-banner-frame="icing"] .ts-preview-banner::after {
   content: "";
   position: absolute;
   top: -5px;
@@ -4102,20 +4112,28 @@ html[data-question-topper="icing"] .question-card,
 html[data-answer-topper="snowdrifts"] .display-choice,
 html[data-answer-topper="frost"] .display-choice,
 html[data-answer-topper="icing"] .display-choice,
+html[data-banner-topper="snowdrifts"] .fun-fact-banner.spec-persistent-banner,
+html[data-banner-topper="frost"] .fun-fact-banner.spec-persistent-banner,
+html[data-banner-topper="icing"] .fun-fact-banner.spec-persistent-banner,
 .ts-preview-shell[data-question-topper="snowdrifts"] .ts-preview-question,
 .ts-preview-shell[data-question-topper="frost"] .ts-preview-question,
 .ts-preview-shell[data-question-topper="icing"] .ts-preview-question,
 .ts-preview-shell[data-answer-topper="snowdrifts"] .ts-preview-choice,
 .ts-preview-shell[data-answer-topper="frost"] .ts-preview-choice,
-.ts-preview-shell[data-answer-topper="icing"] .ts-preview-choice {
+.ts-preview-shell[data-answer-topper="icing"] .ts-preview-choice,
+.ts-preview-shell[data-banner-topper="snowdrifts"] .ts-preview-banner,
+.ts-preview-shell[data-banner-topper="frost"] .ts-preview-banner,
+.ts-preview-shell[data-banner-topper="icing"] .ts-preview-banner {
   position: relative;
   overflow: visible;
 }
 
 html[data-question-topper="snowdrifts"] .question-card::before,
 html[data-answer-topper="snowdrifts"] .display-choice::before,
+html[data-banner-topper="snowdrifts"] .fun-fact-banner.spec-persistent-banner::before,
 .ts-preview-shell[data-question-topper="snowdrifts"] .ts-preview-question::before,
-.ts-preview-shell[data-answer-topper="snowdrifts"] .ts-preview-choice::before {
+.ts-preview-shell[data-answer-topper="snowdrifts"] .ts-preview-choice::before,
+.ts-preview-shell[data-banner-topper="snowdrifts"] .ts-preview-banner::before {
   content: "";
   position: absolute;
   top: -13px;
@@ -4132,8 +4150,10 @@ html[data-answer-topper="snowdrifts"] .display-choice::before,
 
 html[data-question-topper="frost"] .question-card::before,
 html[data-answer-topper="frost"] .display-choice::before,
+html[data-banner-topper="frost"] .fun-fact-banner.spec-persistent-banner::before,
 .ts-preview-shell[data-question-topper="frost"] .ts-preview-question::before,
-.ts-preview-shell[data-answer-topper="frost"] .ts-preview-choice::before {
+.ts-preview-shell[data-answer-topper="frost"] .ts-preview-choice::before,
+.ts-preview-shell[data-banner-topper="frost"] .ts-preview-banner::before {
   content: "";
   position: absolute;
   top: -10px;
@@ -4149,8 +4169,10 @@ html[data-answer-topper="frost"] .display-choice::before,
 
 html[data-question-topper="icing"] .question-card::before,
 html[data-answer-topper="icing"] .display-choice::before,
+html[data-banner-topper="icing"] .fun-fact-banner.spec-persistent-banner::before,
 .ts-preview-shell[data-question-topper="icing"] .ts-preview-question::before,
-.ts-preview-shell[data-answer-topper="icing"] .ts-preview-choice::before {
+.ts-preview-shell[data-answer-topper="icing"] .ts-preview-choice::before,
+.ts-preview-shell[data-banner-topper="icing"] .ts-preview-banner::before {
   content: "";
   position: absolute;
   top: -10px;
@@ -4231,7 +4253,8 @@ html[data-reduced-motion="true"] .snow-overlay::after,
 html[data-reduced-motion="true"] .progress-fill,
 html[data-reduced-motion="true"] .question-card::before,
 html[data-reduced-motion="true"] .question-card::after,
-html[data-reduced-motion="true"] .display-choice::after {
+html[data-reduced-motion="true"] .display-choice::after,
+html[data-reduced-motion="true"] .fun-fact-banner.spec-persistent-banner::after {
   animation: none !important;
 }
 
@@ -4448,4 +4471,71 @@ html[data-reduced-motion="true"] .display-choice::after {
   font-weight: 900;
   color: #070b16;
   flex: 0 0 auto;
+}
+
+.ts-subsection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.ts-subsection-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.ts-preview-banner {
+  position: relative;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 12px 14px;
+  border-radius: var(--ts-radius, 16px);
+  background: var(--ts-banner-bg,
+    radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.16), transparent 68%),
+    var(--ts-bg-card, var(--bg-card)));
+  border: 1px solid var(--ts-banner-border, rgba(245, 158, 11, 0.48));
+}
+
+.ts-preview-banner-heading {
+  font-size: 0.92rem;
+  font-weight: 900;
+  color: var(--ts-banner-heading, var(--warning));
+}
+
+.ts-preview-banner-fact {
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--ts-banner-fact-bg, rgba(56, 189, 248, 0.12));
+  border: 1px solid var(--ts-banner-fact-border, rgba(56, 189, 248, 0.38));
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: var(--ts-text, var(--text));
+}
+
+.ts-preview-banner-fact strong {
+  color: var(--ts-accent, var(--accent));
+  text-transform: uppercase;
+  font-size: 0.85em;
+  margin-right: 4px;
+}
+
+.ts-preview-banner-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 14px;
+  border-radius: 8px;
+  background: var(--ts-banner-btn, linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%));
+  color: var(--ts-banner-btn-text, #1c1002);
+  font-size: 0.74rem;
+  font-weight: 900;
 }

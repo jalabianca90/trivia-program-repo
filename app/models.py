@@ -53,6 +53,13 @@ ALLOWED_THEME_TOKENS = frozenset(
         "--choice-b",
         "--choice-c",
         "--choice-d",
+        "--banner-bg",
+        "--banner-border",
+        "--banner-heading",
+        "--banner-fact-bg",
+        "--banner-fact-border",
+        "--banner-btn",
+        "--banner-btn-text",
     }
 )
 _COLOR_VALUE_RE = re.compile(r"^(?:#[0-9a-fA-F]{3,8}|rgba?\([0-9.,%\s/]+\))$")
@@ -138,6 +145,8 @@ class ThemeConfig(BaseModel):
     question_topper: CardTopper = "none"
     answer_frame: CardFrame = "default"
     answer_topper: CardTopper = "none"
+    banner_frame: CardFrame = "default"
+    banner_topper: CardTopper = "none"
     choice_badges: ChoiceBadgeStyle = "rounded"
 
     @model_validator(mode="before")

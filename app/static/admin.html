@@ -220,6 +220,31 @@
 
             <div class="ts-token-grid" id="ts-token-grid"></div>
 
+            <div class="ts-subsection">
+              <div class="ts-subsection-title">Spectator Fun Fact Banner</div>
+              <div class="ts-effects-grid">
+                <div>
+                  <label class="field-label" for="ts-banner-frame">Banner Frame</label>
+                  <select id="ts-banner-frame" class="select">
+                    <option value="default">Default</option>
+                    <option value="frost-vignette">Frost Vignette</option>
+                    <option value="string-lights">String Lights</option>
+                    <option value="icing">Royal Icing</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="ts-banner-topper">Banner Topper</label>
+                  <select id="ts-banner-topper" class="select">
+                    <option value="none">None</option>
+                    <option value="snowdrifts">Snowdrifts</option>
+                    <option value="frost">Glacier Frost</option>
+                    <option value="icing">Royal Icing</option>
+                  </select>
+                </div>
+              </div>
+              <div class="ts-token-grid" id="ts-banner-token-grid"></div>
+            </div>
+
             <div class="action-row">
               <button type="button" class="btn btn-primary" id="ts-apply-btn">Apply Theme to Live Screens</button>
               <button type="button" class="btn" id="ts-reset-btn">Reset to Preset</button>
@@ -240,6 +265,11 @@
               <div class="ts-preview-choice"><span class="ts-preview-tag" id="ts-tag-1">B</span><span>Psycho Mantis</span></div>
               <div class="ts-preview-choice"><span class="ts-preview-tag" id="ts-tag-2">C</span><span>Sniper Wolf</span></div>
               <div class="ts-preview-choice"><span class="ts-preview-tag" id="ts-tag-3">D</span><span>Revolver Ocelot</span></div>
+            </div>
+            <div class="ts-preview-banner" id="ts-preview-banner">
+              <div class="ts-preview-banner-heading">Spectating</div>
+              <div class="ts-preview-banner-fact"><strong>Fun Fact:</strong> Psycho Mantis reads your memory card saves!</div>
+              <span class="ts-preview-banner-btn">Join Game →</span>
             </div>
           </div>
         </div>
