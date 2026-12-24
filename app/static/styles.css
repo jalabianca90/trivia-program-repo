@@ -3761,16 +3761,14 @@ body[data-view="home"] {
   }
 }
 
-/* Balanced 2-row header on mobile (<= 640px) */
+/* Single-row header on mobile (<= 640px) with square pool count & timer boxes */
 @media (max-width: 640px) {
   .display-header {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto;
-    grid-template-areas:
-      "menu  title title     players"
-      "clock clock countdown countdown";
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "menu clock title countdown players";
     align-items: center;
-    gap: 14px 10px;
+    gap: 6px;
   }
   .header-left,
   .header-top-controls,
@@ -3785,16 +3783,27 @@ body[data-view="home"] {
     grid-area: title;
     justify-self: center;
     width: 100%;
+    min-width: 0;
+    overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 0;
+    padding: 0 2px;
+  }
+  .play-identity-strip {
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
   }
   .header-center-title,
   .play-identity-name {
-    font-size: 1.85rem;
+    font-size: clamp(1.05rem, 4.4vw, 1.45rem);
     line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
   }
   .rail-toggle-btn {
     grid-area: players;
@@ -3808,41 +3817,80 @@ body[data-view="home"] {
   .wall-clock {
     display: flex;
     align-items: center;
-    font-size: 2.15rem;
+    font-size: 1.2rem;
     line-height: 0.92;
   }
   .pool-count-box {
     grid-area: clock;
-    justify-self: stretch;
-    width: 100%;
-    padding: 8px 16px;
+    justify-self: center;
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    max-width: 46px;
+    padding: 4px;
+    gap: 2px;
+    border-radius: 12px;
   }
   .pool-count-num {
-    font-size: 1.4rem;
+    font-size: 0.92rem;
+    line-height: 1;
+  }
+  .pool-count-divider {
+    width: 70%;
+    height: 1.5px;
   }
   .pool-count-total {
-    font-size: 0.95rem;
+    font-size: 0.7rem;
+    line-height: 1;
+  }
+  .pool-count-box.is-widget-category {
+    min-width: 46px;
+    max-width: 46px;
+    padding: 3px;
+  }
+  .pool-count-box.is-widget-category .pool-count-num {
+    font-size: 0.56rem;
+    line-height: 1.05;
+  }
+  .pool-count-box.is-widget-clock {
+    min-width: 46px;
+    max-width: 46px;
+    padding: 3px;
+  }
+  .pool-count-box.is-widget-clock .pool-count-num {
+    font-size: 0.68rem;
   }
   .wall-clock-ampm {
-    font-size: 1.25rem;
-    margin-left: 6px;
+    font-size: 0.7rem;
+    margin-left: 3px;
   }
   .countdown-box {
     grid-area: countdown;
-    justify-self: stretch;
-    width: 100%;
-    padding: 8px 16px;
+    justify-self: center;
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    max-width: 46px;
+    padding: 4px;
+    border-radius: 12px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
   }
   .countdown-number {
-    font-size: 2.15rem;
+    font-size: 1.35rem;
+    line-height: 1;
   }
   .countdown-label {
-    font-size: 0.68rem;
+    display: none;
   }
   .hdr-icon-btn {
-    min-width: 46px;
-    min-height: 46px;
+    width: 42px;
+    min-width: 42px;
     height: 46px;
+    min-height: 46px;
+    padding: 0;
   }
   .hdr-icon {
     height: 58%;
