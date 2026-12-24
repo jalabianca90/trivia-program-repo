@@ -29,6 +29,7 @@ from app.models import (
     PlayerStatsSeed,
     QuestionCreate,
     QuestionUpdate,
+    ThemeConfig,
 )
 from app.state import GameEngine, NameConflictError
 
@@ -456,6 +457,17 @@ async def admin_get_settings() -> dict[str, object]:
 @app.put("/api/admin/settings", dependencies=[Depends(verify_admin_pin)])
 async def admin_update_settings(payload: AttractSettings) -> dict[str, object]:
     updated = await engine.update_settings(payload)
+    return updated.model_dump()
+
+
+@app.get("/api/admin/theme", dependencies=[Depends(verify_admin_pin)])
+async def admin_get_theme() -> dict[str, object]:
+    return engine.settings.theme_config.model_dump()
+
+
+@app.put("/api/admin/theme", dependencies=[Depends(verify_admin_pin)])
+async def admin_update_theme(payload: ThemeConfig) -> dict[str, object]:
+    updated = await engine.update_theme_config(payload)
     return updated.model_dump()
 
 

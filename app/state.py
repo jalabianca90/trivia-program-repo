@@ -39,11 +39,13 @@ from app.models import (
     QuestionUpdate,
     ScoreboardEntry,
     StateSnapshot,
+    ThemeConfig,
 )
 
 logger = logging.getLogger(__name__)
 
 DEFAULT_QUESTIONS_PATH = Path(__file__).resolve().parent.parent / "data" / "questions.json"
+DEFAULT_THEME_PATH = Path(__file__).resolve().parent.parent / "data" / "theme.json"
 
 GUEST_ADJECTIVES = (
     "Cosmic",
@@ -452,10 +454,13 @@ class GameEngine:
         self,
         repository: QuestionRepository | None = None,
         manager: ConnectionManager | None = None,
+        theme_path: Path | None = None,
     ) -> None:
         self.repo = repository or QuestionRepository()
         self.manager = manager or ConnectionManager()
+        self.theme_path = theme_path or DEFAULT_THEME_PATH
         self.settings = AttractSettings()
+        self._load_theme_config()
         self.players: dict[str, Player] = {}
 
         q_secs = max(5.0, float(os.getenv("ATTRACT_QUESTION_SECONDS", "45") or 45))
@@ -501,6 +506,45 @@ class GameEngine:
         self._empty_since: float | None = None
 
         self._sync_attract_clock(time.time(), force_new_round=True)
+
+    # ------------------------------------------------------------------
+    # Theme JSON persistence
+    # ------------------------------------------------------------------
+
+    def _load_theme_config(self) -> None:
+        if not self.theme_path.exists():
+            return
+        try:
+            raw = json.loads(self.theme_path.read_text(encoding="utf-8"))
+            cfg = ThemeConfig.model_validate(raw)
+            self.settings.theme_config = cfg
+            self.settings.theme = cfg.preset
+            logger.info("Loaded theme config (%s) from %s", cfg.preset, self.theme_path)
+        except Exception:
+            logger.exception("Failed to load theme config from %s", self.theme_path)
+
+    def _persist_theme_config(self) -> None:
+        """Atomically persist theme config to JSON; best-effort on read-only filesystems."""
+        try:
+            self.theme_path.parent.mkdir(parents=True, exist_ok=True)
+            data = json.dumps(
+                self.settings.theme_config.model_dump(),
+                indent=2,
+                ensure_ascii=False,
+            ) + "\n"
+            fd, tmp_name = tempfile.mkstemp(
+                prefix=".theme-", suffix=".tmp", dir=str(self.theme_path.parent)
+            )
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                    handle.write(data)
+                os.replace(tmp_name, self.theme_path)
+            except Exception:
+                if os.path.exists(tmp_name):
+                    os.unlink(tmp_name)
+                raise
+        except Exception as exc:
+            logger.warning("Could not persist theme config to %s: %s", self.theme_path, exc)
 
     # ------------------------------------------------------------------
     # Deck & clock helpers
@@ -1606,7 +1650,15 @@ class GameEngine:
         early_reveal_triggered = False
         reveals_to_send: list[tuple[str, dict[str, Any]]] = []
         async with self._lock:
-            self.settings = new_settings.model_copy(deep=True)
+            prev_theme = self.settings.theme
+            prev_preset = self.settings.theme_config.preset
+            updated = new_settings.model_copy(deep=True)
+            if updated.theme != prev_theme and updated.theme_config.preset == prev_preset:
+                updated.theme_config.preset = updated.theme
+            else:
+                updated.theme = updated.theme_config.preset
+            self.settings = updated
+            self._persist_theme_config()
             if self.mode == "attract" and self._should_early_reveal():
                 self._enter_early_reveal(now)
                 early_reveal_triggered = True
@@ -1622,6 +1674,17 @@ class GameEngine:
         if reveals_to_send:
             await self._send_reveal_messages(reveals_to_send)
         return self.settings
+
+    async def update_theme_config(self, config: ThemeConfig) -> ThemeConfig:
+        now = time.time()
+        async with self._lock:
+            cfg = config.model_copy(deep=True)
+            self.settings.theme_config = cfg
+            self.settings.theme = cfg.preset
+            self._persist_theme_config()
+            snapshot = self.build_snapshot(now)
+        await self.manager.broadcast({"type": "state_update", "state": snapshot.model_dump()})
+        return self.settings.theme_config
 
     async def toggle_category(self, category: str, enabled: bool) -> list[CategorySummary]:
         async with self._lock:

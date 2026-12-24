@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Literal
 from pydantic import BaseModel, Field, field_validator
 
@@ -9,8 +10,49 @@ from pydantic import BaseModel, Field, field_validator
 GameMode = Literal["attract", "custom"]
 GamePhase = Literal["question", "reveal", "scoreboard"]
 ClockFormat = Literal["12h", "24h"]
-ThemeName = Literal["midnight", "amber-studio", "high-contrast"]
+ThemeName = Literal[
+    "midnight",
+    "amber-studio",
+    "high-contrast",
+    "arcade-crt",
+    "emerald-pub",
+    "cobalt-console",
+    "daylight-paper",
+    "christmas-classic",
+    "christmas-hearth",
+    "christmas-aurora",
+    "christmas-gingerbread",
+]
+ThemeFont = Literal["system", "geometric", "editorial", "arcade"]
+ThemeRadius = Literal["6px", "12px", "16px", "24px"]
+BackgroundEffect = Literal["none", "snow", "embers", "aurora"]
+ProgressStyle = Literal["default", "peppermint", "gold-ribbon", "aurora", "gingerbread"]
+QuestionFrame = Literal["default", "frost-vignette", "string-lights", "icing"]
+CardTrim = Literal["none", "snowdrifts", "frost", "icing"]
+ChoiceBadgeStyle = Literal["rounded", "ornaments-gold", "ornaments-silver"]
 HeaderWidget = Literal["pool_count", "category", "clock", "none"]
+
+ALLOWED_THEME_TOKENS = frozenset(
+    {
+        "--bg",
+        "--bg-elev",
+        "--bg-card",
+        "--bg-card-hover",
+        "--border",
+        "--border-strong",
+        "--text",
+        "--text-muted",
+        "--accent",
+        "--accent-2",
+        "--success",
+        "--danger",
+        "--choice-a",
+        "--choice-b",
+        "--choice-c",
+        "--choice-d",
+    }
+)
+_COLOR_VALUE_RE = re.compile(r"^(?:#[0-9a-fA-F]{3,8}|rgba?\([0-9.,%\s/]+\))$")
 
 
 def _validate_choices(values: list[str]) -> list[str]:
@@ -82,9 +124,38 @@ class BulkImportRequest(BaseModel):
     content: str = Field(min_length=1)
 
 
+class ThemeConfig(BaseModel):
+    preset: ThemeName = "midnight"
+    tokens: dict[str, str] = Field(default_factory=dict)
+    font: ThemeFont = "system"
+    radius_md: ThemeRadius = "16px"
+    background_effect: BackgroundEffect = "none"
+    progress_style: ProgressStyle = "default"
+    question_frame: QuestionFrame = "default"
+    card_trim: CardTrim = "none"
+    choice_badges: ChoiceBadgeStyle = "rounded"
+
+    @field_validator("tokens")
+    @classmethod
+    def validate_tokens(cls, values: dict[str, str]) -> dict[str, str]:
+        cleaned: dict[str, str] = {}
+        for key, raw_val in (values or {}).items():
+            k = str(key).strip()
+            if k not in ALLOWED_THEME_TOKENS:
+                raise ValueError(f"Unsupported theme token: {k}")
+            v = str(raw_val).strip()
+            if not v:
+                continue
+            if not _COLOR_VALUE_RE.match(v):
+                raise ValueError(f"Invalid color value for {k}: {v}")
+            cleaned[k] = v
+        return cleaned
+
+
 class AttractSettings(BaseModel):
     clock_format: ClockFormat = "12h"
     theme: ThemeName = "midnight"
+    theme_config: ThemeConfig = Field(default_factory=ThemeConfig)
     show_fun_fact: bool = True
     show_player_guesses: bool = True
     show_qr_code: bool = True
