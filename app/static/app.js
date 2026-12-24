@@ -19,6 +19,143 @@
 
   let toastTimer = null;
   let lastHostTheme = "midnight";
+  let lastHostThemeConfig = null;
+  const APPLIED_THEME_TOKENS = [];
+
+  const THEME_FONT_STACKS = {
+    system: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif',
+    geometric: '"Avenir Next", "Century Gothic", "Trebuchet MS", "Segoe UI", sans-serif',
+    editorial: 'Georgia, "Times New Roman", serif',
+    arcade: '"Cascadia Mono", Consolas, "Courier New", monospace',
+  };
+
+  const THEME_EDITABLE_TOKENS = [
+    ["--bg", "Page BG"],
+    ["--bg-elev", "Elevated BG"],
+    ["--bg-card", "Card BG"],
+    ["--border-strong", "Border"],
+    ["--text", "Primary Text"],
+    ["--text-muted", "Muted Text"],
+    ["--accent", "Accent"],
+    ["--accent-2", "Accent 2"],
+    ["--choice-a", "Choice A"],
+    ["--choice-b", "Choice B"],
+    ["--choice-c", "Choice C"],
+    ["--choice-d", "Choice D"],
+  ];
+
+  const THEME_PRESETS = {
+    midnight: {
+      label: "Midnight",
+      swatch: "#38bdf8",
+      tokens: {
+        "--bg": "#070b16", "--bg-elev": "#0f1629", "--bg-card": "#131c33", "--border-strong": "#374b7d",
+        "--text": "#f3f6ff", "--text-muted": "#9aa9c9", "--accent": "#38bdf8", "--accent-2": "#38bdf8",
+        "--choice-a": "#3b82f6", "--choice-b": "#f59e0b", "--choice-c": "#10b981", "--choice-d": "#ec4899",
+      },
+      effects: { background_effect: "none", progress_style: "default", question_frame: "default", card_trim: "none", choice_badges: "rounded" },
+    },
+    "amber-studio": {
+      label: "Amber Studio",
+      swatch: "#fbbf24",
+      tokens: {
+        "--bg": "#110d09", "--bg-elev": "#1b140d", "--bg-card": "#241a11", "--border-strong": "#60452b",
+        "--text": "#fff7ed", "--text-muted": "#d6bda2", "--accent": "#fbbf24", "--accent-2": "#fbbf24",
+        "--choice-a": "#60a5fa", "--choice-b": "#fbbf24", "--choice-c": "#34d399", "--choice-d": "#fb7185",
+      },
+      effects: { background_effect: "none", progress_style: "default", question_frame: "default", card_trim: "none", choice_badges: "rounded" },
+    },
+    "high-contrast": {
+      label: "High Contrast",
+      swatch: "#facc15",
+      tokens: {
+        "--bg": "#000000", "--bg-elev": "#0a0a0a", "--bg-card": "#121212", "--border-strong": "#a3a3a3",
+        "--text": "#ffffff", "--text-muted": "#e5e5e5", "--accent": "#facc15", "--accent-2": "#facc15",
+        "--choice-a": "#60a5fa", "--choice-b": "#facc15", "--choice-c": "#4ade80", "--choice-d": "#f472b6",
+      },
+      effects: { background_effect: "none", progress_style: "default", question_frame: "default", card_trim: "none", choice_badges: "rounded" },
+    },
+    "arcade-crt": {
+      label: "Arcade Synth",
+      swatch: "#e879f9",
+      tokens: {
+        "--bg": "#090414", "--bg-elev": "#130a26", "--bg-card": "#1b1033", "--border-strong": "#7c3aed",
+        "--text": "#faf5ff", "--text-muted": "#c4b5fd", "--accent": "#e879f9", "--accent-2": "#22d3ee",
+        "--choice-a": "#22d3ee", "--choice-b": "#facc15", "--choice-c": "#4ade80", "--choice-d": "#f472b6",
+      },
+      effects: { background_effect: "none", progress_style: "default", question_frame: "default", card_trim: "none", choice_badges: "rounded" },
+    },
+    "emerald-pub": {
+      label: "Emerald Pub",
+      swatch: "#10b981",
+      tokens: {
+        "--bg": "#06120e", "--bg-elev": "#0b1f18", "--bg-card": "#102b21", "--border-strong": "#347a5e",
+        "--text": "#f0fdf4", "--text-muted": "#a7d7c5", "--accent": "#eab308", "--accent-2": "#34d399",
+        "--choice-a": "#38bdf8", "--choice-b": "#eab308", "--choice-c": "#34d399", "--choice-d": "#fb7185",
+      },
+      effects: { background_effect: "none", progress_style: "default", question_frame: "default", card_trim: "none", choice_badges: "rounded" },
+    },
+    "cobalt-console": {
+      label: "Cobalt Console",
+      swatch: "#2563eb",
+      tokens: {
+        "--bg": "#040b24", "--bg-elev": "#081542", "--bg-card": "#0c1f5c", "--border-strong": "#3b82f6",
+        "--text": "#ffffff", "--text-muted": "#bfdbfe", "--accent": "#60a5fa", "--accent-2": "#93c5fd",
+        "--choice-a": "#38bdf8", "--choice-b": "#fbbf24", "--choice-c": "#34d399", "--choice-d": "#f472b6",
+      },
+      effects: { background_effect: "none", progress_style: "default", question_frame: "default", card_trim: "none", choice_badges: "rounded" },
+    },
+    "daylight-paper": {
+      label: "Daylight Paper",
+      swatch: "#f8fafc",
+      tokens: {
+        "--bg": "#f1f5f9", "--bg-elev": "#ffffff", "--bg-card": "#ffffff", "--border-strong": "#94a3b8",
+        "--text": "#0f172a", "--text-muted": "#475569", "--accent": "#0284c7", "--accent-2": "#0369a1",
+        "--choice-a": "#2563eb", "--choice-b": "#d97706", "--choice-c": "#059669", "--choice-d": "#db2777",
+      },
+      effects: { background_effect: "none", progress_style: "default", question_frame: "default", card_trim: "none", choice_badges: "rounded" },
+    },
+    "christmas-classic": {
+      label: "North Pole Frost",
+      swatch: "#dc2626",
+      tokens: {
+        "--bg": "#061812", "--bg-elev": "#0b241b", "--bg-card": "#0f2d23", "--border-strong": "#4c8f77",
+        "--text": "#f8fafc", "--text-muted": "#bae6fd", "--accent": "#ef4444", "--accent-2": "#fbbf24",
+        "--choice-a": "#dc2626", "--choice-b": "#16a34a", "--choice-c": "#fbbf24", "--choice-d": "#7dd3fc",
+      },
+      effects: { background_effect: "snow", progress_style: "peppermint", question_frame: "frost-vignette", card_trim: "snowdrifts", choice_badges: "ornaments-gold" },
+    },
+    "christmas-hearth": {
+      label: "Fireside Hearth",
+      swatch: "#fbbf24",
+      tokens: {
+        "--bg": "#1a090d", "--bg-elev": "#250d13", "--bg-card": "#2e1118", "--border-strong": "#b45309",
+        "--text": "#fff8eb", "--text-muted": "#fcd34d", "--accent": "#fbbf24", "--accent-2": "#f59e0b",
+        "--choice-a": "#ef4444", "--choice-b": "#fbbf24", "--choice-c": "#10b981", "--choice-d": "#f9a8d4",
+      },
+      effects: { background_effect: "embers", progress_style: "gold-ribbon", question_frame: "string-lights", card_trim: "none", choice_badges: "ornaments-gold" },
+    },
+    "christmas-aurora": {
+      label: "Silent Night Aurora",
+      swatch: "#34d399",
+      tokens: {
+        "--bg": "#040b1a", "--bg-elev": "#08142b", "--bg-card": "#0b1c38", "--border-strong": "#38bdf8",
+        "--text": "#f1f5f9", "--text-muted": "#93c5fd", "--accent": "#34d399", "--accent-2": "#38bdf8",
+        "--choice-a": "#38bdf8", "--choice-b": "#34d399", "--choice-c": "#a78bfa", "--choice-d": "#e2e8f0",
+      },
+      effects: { background_effect: "aurora", progress_style: "aurora", question_frame: "frost-vignette", card_trim: "frost", choice_badges: "ornaments-silver" },
+    },
+    "christmas-gingerbread": {
+      label: "Gingerbread & Peppermint",
+      swatch: "#10b981",
+      tokens: {
+        "--bg": "#1b1009", "--bg-elev": "#23140c", "--bg-card": "#2b190f", "--border-strong": "#9c5e3a",
+        "--text": "#fffdf7", "--text-muted": "#f5d0a9", "--accent": "#ef4444", "--accent-2": "#10b981",
+        "--choice-a": "#ef4444", "--choice-b": "#10b981", "--choice-c": "#facc15", "--choice-d": "#f472b6",
+      },
+      effects: { background_effect: "snow", progress_style: "gingerbread", question_frame: "icing", card_trim: "icing", choice_badges: "ornaments-gold" },
+    },
+  };
 
   function $(id) {
     return document.getElementById(id);
@@ -49,7 +186,7 @@
   function loadDeviceSettings() {
     try {
       const parsed = JSON.parse(localStorage.getItem(STORAGE_DEVICE_SETTINGS) || "{}");
-      const validThemes = new Set(["host", "midnight", "amber-studio", "high-contrast"]);
+      const validThemes = new Set(["host", ...Object.keys(THEME_PRESETS)]);
       return {
         themeOverride: validThemes.has(parsed?.themeOverride) ? parsed.themeOverride : "host",
         reducedMotion: Boolean(parsed?.reducedMotion),
@@ -67,12 +204,63 @@
     }
   }
 
-  function applyEffectiveTheme(hostTheme) {
+  function clearInlineThemeTokens() {
+    const root = document.documentElement;
+    while (APPLIED_THEME_TOKENS.length) {
+      root.style.removeProperty(APPLIED_THEME_TOKENS.pop());
+    }
+    root.style.removeProperty("--radius-md");
+    root.style.removeProperty("font-family");
+  }
+
+  function applyEffectiveTheme(hostTheme, hostThemeConfig) {
     if (hostTheme) lastHostTheme = hostTheme;
+    if (hostThemeConfig && typeof hostThemeConfig === "object") {
+      lastHostThemeConfig = hostThemeConfig;
+    }
     const ds = loadDeviceSettings();
-    const effective = ds.themeOverride !== "host" ? ds.themeOverride : lastHostTheme || "midnight";
-    document.documentElement.setAttribute("data-theme", effective);
-    document.documentElement.setAttribute("data-reduced-motion", ds.reducedMotion ? "true" : "false");
+    const root = document.documentElement;
+    root.setAttribute("data-reduced-motion", ds.reducedMotion ? "true" : "false");
+
+    clearInlineThemeTokens();
+    if (ds.themeOverride !== "host") {
+      root.setAttribute("data-theme", ds.themeOverride);
+      root.setAttribute("data-bg-effect", "none");
+      root.setAttribute("data-progress-style", "default");
+      root.setAttribute("data-question-frame", "default");
+      root.setAttribute("data-card-trim", "none");
+      root.setAttribute("data-choice-badges", "rounded");
+      return;
+    }
+
+    const cfg = lastHostThemeConfig;
+    const preset = cfg?.preset || lastHostTheme || "midnight";
+    root.setAttribute("data-theme", preset);
+    if (cfg) {
+      root.setAttribute("data-bg-effect", cfg.background_effect || "none");
+      root.setAttribute("data-progress-style", cfg.progress_style || "default");
+      root.setAttribute("data-question-frame", cfg.question_frame || "default");
+      root.setAttribute("data-card-trim", cfg.card_trim || "none");
+      root.setAttribute("data-choice-badges", cfg.choice_badges || "rounded");
+      if (cfg.radius_md) root.style.setProperty("--radius-md", cfg.radius_md);
+      if (cfg.font && THEME_FONT_STACKS[cfg.font]) {
+        root.style.setProperty("font-family", THEME_FONT_STACKS[cfg.font]);
+      }
+      if (cfg.tokens && typeof cfg.tokens === "object") {
+        Object.entries(cfg.tokens).forEach(([k, v]) => {
+          if (v) {
+            root.style.setProperty(k, v);
+            APPLIED_THEME_TOKENS.push(k);
+          }
+        });
+      }
+    } else {
+      root.setAttribute("data-bg-effect", "none");
+      root.setAttribute("data-progress-style", "default");
+      root.setAttribute("data-question-frame", "default");
+      root.setAttribute("data-card-trim", "none");
+      root.setAttribute("data-choice-badges", "rounded");
+    }
   }
 
   // ------------------------------------------------------------------
@@ -1871,7 +2059,7 @@
 
     function renderState(s) {
       state = s;
-      applyEffectiveTheme(s.settings?.theme || "midnight");
+      applyEffectiveTheme(s.settings?.theme || "midnight", s.settings?.theme_config);
       if (s.round_id !== lastRoundId) {
         lastRoundId = s.round_id;
         localSelectedChoice = null;
@@ -2236,7 +2424,7 @@
 
     function renderPlayState(s) {
       state = s;
-      applyEffectiveTheme(s.settings?.theme || "midnight");
+      applyEffectiveTheme(s.settings?.theme || "midnight", s.settings?.theme_config);
 
       if (s.round_id !== lastRoundId) {
         lastRoundId = s.round_id;
@@ -2551,7 +2739,7 @@
 
     function renderLiveState(s) {
       liveState = s;
-      applyEffectiveTheme(s.settings?.theme || "midnight");
+      applyEffectiveTheme(s.settings?.theme || "midnight", s.settings?.theme_config);
       menu.setState(s);
 
       $("admin-mode-badge").textContent =
@@ -2737,6 +2925,152 @@
       });
     }
 
+    let studioThemeConfig = {
+      preset: "midnight",
+      tokens: {},
+      font: "system",
+      radius_md: "16px",
+      background_effect: "none",
+      progress_style: "default",
+      question_frame: "default",
+      card_trim: "none",
+      choice_badges: "rounded",
+    };
+
+    function renderStudioPreview() {
+      const shell = $("ts-live-preview");
+      if (!shell) return;
+      const preset = THEME_PRESETS[studioThemeConfig.preset] || THEME_PRESETS.midnight;
+      const merged = { ...preset.tokens, ...(studioThemeConfig.tokens || {}) };
+      shell.style.setProperty("--ts-bg", merged["--bg"]);
+      shell.style.setProperty("--ts-bg-elev", merged["--bg-elev"]);
+      shell.style.setProperty("--ts-bg-card", merged["--bg-card"]);
+      shell.style.setProperty("--ts-border-strong", merged["--border-strong"]);
+      shell.style.setProperty("--ts-text", merged["--text"]);
+      shell.style.setProperty("--ts-accent", merged["--accent"]);
+      shell.style.setProperty("--ts-radius", studioThemeConfig.radius_md || "16px");
+      shell.style.fontFamily = THEME_FONT_STACKS[studioThemeConfig.font] || THEME_FONT_STACKS.system;
+
+      const fill = $("ts-preview-progress-fill");
+      if (fill) {
+        const ps = studioThemeConfig.progress_style;
+        if (ps === "peppermint") fill.style.background = "repeating-linear-gradient(-45deg, #dc2626 0 10px, #fff 10px 20px)";
+        else if (ps === "gold-ribbon") fill.style.background = "repeating-linear-gradient(-45deg, #991b1b 0 12px, #fbbf24 12px 20px)";
+        else if (ps === "aurora") fill.style.background = "linear-gradient(90deg, #38bdf8, #34d399, #a78bfa)";
+        else if (ps === "gingerbread") fill.style.background = "repeating-linear-gradient(-45deg, #ef4444 0 8px, #fffdf7 8px 14px, #10b981 14px 20px, #fffdf7 20px 26px)";
+        else fill.style.background = merged["--accent"];
+      }
+
+      const qEl = $("ts-preview-question");
+      if (qEl) {
+        const qf = studioThemeConfig.question_frame;
+        if (qf === "frost-vignette") {
+          qEl.style.borderColor = "rgba(186, 230, 253, 0.7)";
+          qEl.style.boxShadow = "inset 0 0 22px rgba(186, 230, 253, 0.35)";
+        } else if (qf === "string-lights") {
+          qEl.style.borderColor = "#d97706";
+          qEl.style.boxShadow = "inset 0 0 0 3px rgba(251, 191, 36, 0.2)";
+        } else if (qf === "icing") {
+          qEl.style.borderColor = "#fff7ed";
+          qEl.style.boxShadow = "inset 0 4px 0 #fffdf7";
+        } else {
+          qEl.style.borderColor = merged["--border-strong"];
+          qEl.style.boxShadow = "none";
+        }
+      }
+
+      ["--choice-a", "--choice-b", "--choice-c", "--choice-d"].forEach((key, idx) => {
+        const tag = $(`ts-tag-${idx}`);
+        if (!tag) return;
+        tag.style.backgroundColor = merged[key];
+        const isOrn = studioThemeConfig.choice_badges.startsWith("ornaments-");
+        tag.style.borderRadius = isOrn ? "50%" : "7px";
+        tag.style.color = isOrn ? "#ffffff" : "#070b16";
+        tag.style.backgroundImage = isOrn
+          ? "radial-gradient(circle at 32% 26%, rgba(255,255,255,0.6), rgba(0,0,0,0) 58%, rgba(0,0,0,0.35))"
+          : "none";
+      });
+
+      const badge = $("ts-active-preset-badge");
+      if (badge) badge.textContent = studioThemeConfig.preset;
+    }
+
+    function renderStudioChips() {
+      const wrap = $("ts-preset-chips");
+      if (!wrap) return;
+      wrap.innerHTML = "";
+      Object.entries(THEME_PRESETS).forEach(([id, preset]) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ts-chip" + (studioThemeConfig.preset === id ? " active" : "");
+        btn.innerHTML = `<span class="ts-swatch" style="background:${preset.swatch}"></span><span>${escapeHtml(preset.label)}</span>`;
+        btn.addEventListener("click", () => {
+          studioThemeConfig = {
+            preset: id,
+            tokens: {},
+            font: studioThemeConfig.font || "system",
+            radius_md: studioThemeConfig.radius_md || "16px",
+            ...preset.effects,
+          };
+          if ($("setting-theme")) $("setting-theme").value = id;
+          syncStudioControls();
+          renderStudioChips();
+          renderStudioTokens();
+          renderStudioPreview();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderStudioTokens() {
+      const grid = $("ts-token-grid");
+      if (!grid) return;
+      grid.innerHTML = "";
+      const preset = THEME_PRESETS[studioThemeConfig.preset] || THEME_PRESETS.midnight;
+      const merged = { ...preset.tokens, ...(studioThemeConfig.tokens || {}) };
+      THEME_EDITABLE_TOKENS.forEach(([varName, label]) => {
+        const val = merged[varName] || "#000000";
+        const field = document.createElement("label");
+        field.className = "ts-token-field";
+        field.innerHTML = `
+          <span>${escapeHtml(label)}</span>
+          <div class="ts-token-row">
+            <input type="color" value="${escapeHtml(/^#[0-9a-fA-F]{6}$/.test(val) ? val : "#000000")}" />
+            <input type="text" value="${escapeHtml(val)}" />
+          </div>`;
+        const colorIn = field.querySelector('input[type="color"]');
+        const textIn = field.querySelector('input[type="text"]');
+        colorIn.addEventListener("input", () => {
+          textIn.value = colorIn.value;
+          studioThemeConfig.tokens = { ...(studioThemeConfig.tokens || {}), [varName]: colorIn.value };
+          renderStudioPreview();
+        });
+        textIn.addEventListener("change", () => {
+          const clean = textIn.value.trim();
+          if (/^#[0-9a-fA-F]{6}$/.test(clean)) colorIn.value = clean;
+          studioThemeConfig.tokens = { ...(studioThemeConfig.tokens || {}), [varName]: clean };
+          renderStudioPreview();
+        });
+        grid.appendChild(field);
+      });
+    }
+
+    function syncStudioControls() {
+      const map = {
+        "ts-bg-effect": "background_effect",
+        "ts-progress-style": "progress_style",
+        "ts-question-frame": "question_frame",
+        "ts-card-trim": "card_trim",
+        "ts-choice-badges": "choice_badges",
+        "ts-font": "font",
+        "ts-radius": "radius_md",
+      };
+      Object.entries(map).forEach(([elId, key]) => {
+        const el = $(elId);
+        if (el && studioThemeConfig[key]) el.value = studioThemeConfig[key];
+      });
+    }
+
     function populateSettingsForm(settings) {
       $("setting-clock-format").value = settings.clock_format || "12h";
       $("setting-theme").value = settings.theme || "midnight";
@@ -2750,6 +3084,28 @@
       $("setting-early-reveal").checked = Boolean(settings.early_reveal);
       const headerWidgetEl = $("setting-header-widget");
       if (headerWidgetEl) headerWidgetEl.value = settings.header_widget || "pool_count";
+
+      if (settings.theme_config && typeof settings.theme_config === "object") {
+        studioThemeConfig = {
+          preset: settings.theme_config.preset || settings.theme || "midnight",
+          tokens: { ...(settings.theme_config.tokens || {}) },
+          font: settings.theme_config.font || "system",
+          radius_md: settings.theme_config.radius_md || "16px",
+          background_effect: settings.theme_config.background_effect || "none",
+          progress_style: settings.theme_config.progress_style || "default",
+          question_frame: settings.theme_config.question_frame || "default",
+          card_trim: settings.theme_config.card_trim || "none",
+          choice_badges: settings.theme_config.choice_badges || "rounded",
+        };
+      } else {
+        const presetId = settings.theme || "midnight";
+        const preset = THEME_PRESETS[presetId] || THEME_PRESETS.midnight;
+        studioThemeConfig = { preset: presetId, tokens: {}, font: "system", radius_md: "16px", ...preset.effects };
+      }
+      renderStudioChips();
+      syncStudioControls();
+      renderStudioTokens();
+      renderStudioPreview();
     }
 
     async function loadAdminData() {
@@ -2856,9 +3212,21 @@
     });
 
     $("save-settings-btn").addEventListener("click", async () => {
+      const selectedTheme = $("setting-theme").value;
+      const syncedThemeConfig =
+        selectedTheme !== studioThemeConfig.preset
+          ? {
+              preset: selectedTheme,
+              tokens: {},
+              font: studioThemeConfig.font || "system",
+              radius_md: studioThemeConfig.radius_md || "16px",
+              ...(THEME_PRESETS[selectedTheme]?.effects || THEME_PRESETS.midnight.effects),
+            }
+          : studioThemeConfig;
       const payload = {
         clock_format: $("setting-clock-format").value,
-        theme: $("setting-theme").value,
+        theme: selectedTheme,
+        theme_config: syncedThemeConfig,
         show_fun_fact: $("setting-show-fun-fact").checked,
         show_player_guesses: $("setting-show-guesses").checked,
         show_qr_code: $("setting-show-qr").checked,
@@ -2871,15 +3239,137 @@
         disabled_categories: liveState?.settings?.disabled_categories || [],
       };
       try {
-        await apiFetch("/api/admin/settings", {
+        const saved = await apiFetch("/api/admin/settings", {
           method: "PUT",
           body: JSON.stringify(payload),
         });
+        populateSettingsForm(saved);
         showToast("Display settings saved.", "success");
       } catch (err) {
         showToast(err.message, "error");
       }
     });
+
+    // Theme Studio bindings
+    [
+      ["ts-bg-effect", "background_effect"],
+      ["ts-progress-style", "progress_style"],
+      ["ts-question-frame", "question_frame"],
+      ["ts-card-trim", "card_trim"],
+      ["ts-choice-badges", "choice_badges"],
+      ["ts-font", "font"],
+      ["ts-radius", "radius_md"],
+    ].forEach(([elId, key]) => {
+      const el = $(elId);
+      if (el) {
+        el.addEventListener("change", () => {
+          studioThemeConfig[key] = el.value;
+          renderStudioPreview();
+        });
+      }
+    });
+
+    const tsApplyBtn = $("ts-apply-btn");
+    if (tsApplyBtn) {
+      tsApplyBtn.addEventListener("click", async () => {
+        try {
+          const updated = await apiFetch("/api/admin/theme", {
+            method: "PUT",
+            body: JSON.stringify(studioThemeConfig),
+          });
+          studioThemeConfig = updated;
+          if ($("setting-theme")) $("setting-theme").value = updated.preset;
+          renderStudioChips();
+          renderStudioPreview();
+          showToast("Theme applied to live screens & saved to theme.json!", "success");
+        } catch (err) {
+          showToast(err.message, "error");
+        }
+      });
+    }
+
+    const tsResetBtn = $("ts-reset-btn");
+    if (tsResetBtn) {
+      tsResetBtn.addEventListener("click", () => {
+        const presetId = studioThemeConfig.preset || "midnight";
+        const preset = THEME_PRESETS[presetId] || THEME_PRESETS.midnight;
+        studioThemeConfig = {
+          preset: presetId,
+          tokens: {},
+          font: "system",
+          radius_md: "16px",
+          ...preset.effects,
+        };
+        syncStudioControls();
+        renderStudioTokens();
+        renderStudioPreview();
+        showToast(`Reset studio to ${preset.label} defaults.`, "info");
+      });
+    }
+
+    const tsExportBtn = $("ts-export-btn");
+    if (tsExportBtn) {
+      tsExportBtn.addEventListener("click", async () => {
+        const jsonText = JSON.stringify(studioThemeConfig, null, 2) + "\n";
+        try {
+          const blob = new Blob([jsonText], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "theme.json";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        } catch {
+          // ignore download errors
+        }
+        try {
+          await navigator.clipboard.writeText(jsonText);
+          showToast("Exported theme.json & copied to clipboard.", "success");
+        } catch {
+          showToast("Downloaded theme.json.", "success");
+        }
+      });
+    }
+
+    const tsImportBtn = $("ts-import-btn");
+    const themeImportModal = $("theme-import-modal");
+    if (tsImportBtn && themeImportModal) {
+      tsImportBtn.addEventListener("click", () => {
+        $("theme-import-content").value = JSON.stringify(studioThemeConfig, null, 2);
+        $("theme-import-file").value = "";
+        themeImportModal.classList.remove("hidden");
+      });
+      $("close-theme-import-modal-btn").addEventListener("click", () => {
+        themeImportModal.classList.add("hidden");
+      });
+      $("theme-import-file").addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        $("theme-import-content").value = await file.text();
+      });
+      $("theme-import-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          const parsed = JSON.parse($("theme-import-content").value);
+          const updated = await apiFetch("/api/admin/theme", {
+            method: "PUT",
+            body: JSON.stringify(parsed),
+          });
+          studioThemeConfig = updated;
+          if ($("setting-theme")) $("setting-theme").value = updated.preset;
+          renderStudioChips();
+          syncStudioControls();
+          renderStudioTokens();
+          renderStudioPreview();
+          themeImportModal.classList.add("hidden");
+          showToast("Theme JSON imported & applied live!", "success");
+        } catch (err) {
+          showToast(err.message || "Invalid theme JSON", "error");
+        }
+      });
+    }
 
     $("question-search-input").addEventListener("input", renderQuestionsTable);
     $("question-category-filter").addEventListener("change", renderQuestionsTable);
@@ -2996,7 +3486,7 @@
     function renderHomeState(nextState) {
       state = nextState;
       if (state.settings?.theme) {
-        applyEffectiveTheme(state.settings.theme);
+        applyEffectiveTheme(state.settings.theme, state.settings.theme_config);
       }
       unifiedMenu.setState(state);
 

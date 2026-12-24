@@ -1,0 +1,11 @@
+{
+  "preset": "midnight",
+  "tokens": {},
+  "font": "system",
+  "radius_md": "16px",
+  "background_effect": "none",
+  "progress_style": "default",
+  "question_frame": "default",
+  "card_trim": "none",
+  "choice_badges": "rounded"
+}

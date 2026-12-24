@@ -4,10 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Persistent Trivia — Spectator Display</title>
-  <link rel="stylesheet" href="/static/styles.css?v=0.7.0" />
+  <link rel="stylesheet" href="/static/styles.css?v=0.8.0" />
 </head>
 <body data-view="display" data-surface="spectate">
   <main class="display-shell">
+    <div class="snow-overlay" aria-hidden="true"></div>
     <section class="display-layout-grid" id="display-layout-grid">
       <div class="display-main">
         <!-- Unified Header -->
@@ -171,6 +172,6 @@
   </div>
 
   <div class="toast hidden" id="toast"></div>
-  <script src="/static/app.js?v=0.7.0"></script>
+  <script src="/static/app.js?v=0.8.0"></script>
 </body>
 </html>

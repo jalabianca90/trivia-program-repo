@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Trivia Admin — Control Panel</title>
-  <link rel="stylesheet" href="/static/styles.css?v=0.7.0" />
+  <link rel="stylesheet" href="/static/styles.css?v=0.8.0" />
 </head>
 <body data-view="admin">
   <main class="admin-shell">
@@ -62,6 +62,14 @@
                 <option value="midnight">Midnight</option>
                 <option value="amber-studio">Amber Studio</option>
                 <option value="high-contrast">High Contrast</option>
+                <option value="arcade-crt">Arcade Synth</option>
+                <option value="emerald-pub">Emerald Pub</option>
+                <option value="cobalt-console">Cobalt Console</option>
+                <option value="daylight-paper">Daylight Paper</option>
+                <option value="christmas-classic">North Pole Frost (Xmas)</option>
+                <option value="christmas-hearth">Fireside Hearth (Xmas)</option>
+                <option value="christmas-aurora">Silent Night Aurora (Xmas)</option>
+                <option value="christmas-gingerbread">Gingerbread &amp; Peppermint (Xmas)</option>
               </select>
             </div>
           </div>
@@ -113,6 +121,111 @@
         </div>
       </section>
     </div>
+
+    <!-- Theme Studio (Live JSON-backed Theme Customizer) -->
+    <details class="card theme-studio-card" id="theme-studio-card">
+      <summary class="theme-studio-summary">
+        <span>Theme Studio (Live Customize &amp; Theme JSON)</span>
+        <span class="badge accent" id="ts-active-preset-badge">midnight</span>
+      </summary>
+      <div class="theme-studio-body">
+        <div class="ts-preset-chips" id="ts-preset-chips" aria-label="Theme presets"></div>
+
+        <div class="theme-studio-grid">
+          <div class="ts-controls-col">
+            <div class="ts-effects-grid">
+              <div>
+                <label class="field-label" for="ts-bg-effect">Background Motion</label>
+                <select id="ts-bg-effect" class="select">
+                  <option value="none">None</option>
+                  <option value="snow">Snowfall</option>
+                  <option value="embers">Rising Embers</option>
+                  <option value="aurora">Aurora + Snow</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="ts-progress-style">Progress Bar</label>
+                <select id="ts-progress-style" class="select">
+                  <option value="default">Default</option>
+                  <option value="peppermint">Peppermint</option>
+                  <option value="gold-ribbon">Gold Ribbon</option>
+                  <option value="aurora">Aurora</option>
+                  <option value="gingerbread">Gingerbread</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="ts-question-frame">Question Frame</label>
+                <select id="ts-question-frame" class="select">
+                  <option value="default">Default</option>
+                  <option value="frost-vignette">Frost Vignette</option>
+                  <option value="string-lights">String Lights</option>
+                  <option value="icing">Royal Icing</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="ts-card-trim">Answer Card Trim</label>
+                <select id="ts-card-trim" class="select">
+                  <option value="none">None</option>
+                  <option value="snowdrifts">Snowdrifts</option>
+                  <option value="frost">Glacier Frost</option>
+                  <option value="icing">Royal Icing</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="ts-choice-badges">Choice Badges</label>
+                <select id="ts-choice-badges" class="select">
+                  <option value="rounded">Standard Rounded</option>
+                  <option value="ornaments-gold">Gold Ornaments</option>
+                  <option value="ornaments-silver">Silver Ornaments</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="ts-font">Font Stack</label>
+                <select id="ts-font" class="select">
+                  <option value="system">System Sans</option>
+                  <option value="geometric">Geometric Display</option>
+                  <option value="editorial">Editorial Serif</option>
+                  <option value="arcade">Tech / Arcade Mono</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="ts-radius">Card Radius</label>
+                <select id="ts-radius" class="select">
+                  <option value="6px">Sharp (6px)</option>
+                  <option value="12px">Crisp (12px)</option>
+                  <option value="16px">Default (16px)</option>
+                  <option value="24px">Soft (24px)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="ts-token-grid" id="ts-token-grid"></div>
+
+            <div class="action-row">
+              <button type="button" class="btn btn-primary" id="ts-apply-btn">Apply Theme to Live Screens</button>
+              <button type="button" class="btn" id="ts-reset-btn">Reset to Preset</button>
+              <button type="button" class="btn" id="ts-export-btn">Export Theme JSON</button>
+              <button type="button" class="btn" id="ts-import-btn">Import Theme JSON</button>
+            </div>
+          </div>
+
+          <div class="ts-preview-shell" id="ts-live-preview" aria-label="Live theme preview">
+            <div class="ts-preview-progress">
+              <div class="ts-preview-progress-fill" id="ts-preview-progress-fill"></div>
+            </div>
+            <div class="ts-preview-question" id="ts-preview-question">
+              Which 1998 PlayStation boss breaks the fourth wall by reading your memory card?
+            </div>
+            <div class="ts-preview-choices" id="ts-preview-choices">
+              <div class="ts-preview-choice"><span class="ts-preview-tag" id="ts-tag-0">A</span><span>Liquid Snake</span></div>
+              <div class="ts-preview-choice"><span class="ts-preview-tag" id="ts-tag-1">B</span><span>Psycho Mantis</span></div>
+              <div class="ts-preview-choice"><span class="ts-preview-tag" id="ts-tag-2">C</span><span>Sniper Wolf</span></div>
+              <div class="ts-preview-choice"><span class="ts-preview-tag" id="ts-tag-3">D</span><span>Revolver Ocelot</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </details>
 
     <!-- Categories -->
     <section class="card">
@@ -262,7 +375,31 @@
     </div>
   </div>
 
+  <!-- Theme JSON Import Modal -->
+  <div class="modal-backdrop hidden" id="theme-import-modal">
+    <div class="modal-card">
+      <h2 style="margin: 0 0 10px;">Import Theme JSON</h2>
+      <p style="margin: 0 0 12px; color: var(--text-muted); font-size: 0.88rem;">
+        Upload a saved <code>theme.json</code> file or paste JSON below to preview and apply it live.
+      </p>
+      <form id="theme-import-form" class="form-grid">
+        <div>
+          <label class="field-label" for="theme-import-file">Upload JSON File (optional)</label>
+          <input id="theme-import-file" class="input" type="file" accept=".json,application/json" />
+        </div>
+        <div>
+          <label class="field-label" for="theme-import-content">Theme JSON Content</label>
+          <textarea id="theme-import-content" class="textarea" rows="8" required placeholder='{"preset": "christmas-classic", ...}'></textarea>
+        </div>
+        <div class="action-row" style="justify-content: flex-end;">
+          <button type="button" class="btn" id="close-theme-import-modal-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Load &amp; Apply Theme</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div class="toast hidden" id="toast"></div>
-  <script src="/static/app.js?v=0.7.0"></script>
+  <script src="/static/app.js?v=0.8.0"></script>
 </body>
 </html>
