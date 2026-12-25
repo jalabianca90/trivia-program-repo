@@ -1,422 +1,422 @@
 [
   {
-    "category": "VIDEO GAME HISTORY",
-    "prompt": "Which 1972 Atari cabinet became the first commercially successful arcade video game, helping launch the industry?",
+    "category": "Christmas",
+    "prompt": "In the 1990 film Home Alone, where is the McCallister family flying when they accidentally leave Kevin behind?",
     "choices": [
-      "Space Invaders",
-      "Pong",
-      "Asteroids",
-      "Breakout"
+      "London",
+      "Paris",
+      "Miami",
+      "Rome"
     ],
     "correct_index": 1,
-    "fun_fact": "Designed by Allan Alcorn as a training exercise, Pong proved so profitable that its first test cabinet in a Sunnyvale tavern jammed with quarters.",
+    "fun_fact": "The McCallister family home used for exterior filming is a real Georgian-style house in Winnetka, Illinois, while most interior scenes were shot on a soundstage built inside an abandoned high school gym.",
     "enabled": true,
-    "id": "vgh-001"
+    "id": "xmas-001"
   },
   {
-    "category": "VIDEO GAME HISTORY",
-    "prompt": "Which 1982 Atari 2600 adaptation is famously linked to the 1983 North American video game crash after being rushed out in just five weeks?",
+    "category": "Christmas",
+    "prompt": "In the 1964 Rankin/Bass TV special Rudolph the Red-Nosed Reindeer, what profession does the misfit elf Hermey dream of pursuing instead of making toys?",
     "choices": [
-      "Pac-Man",
-      "Raiders of the Lost Ark",
-      "E.T. the Extra-Terrestrial",
-      "Superman"
+      "Baker",
+      "Clockmaker",
+      "Dentist",
+      "Tailor"
     ],
     "correct_index": 2,
-    "fun_fact": "Unsold copies of E.T. and other Atari titles were buried in a New Mexico landfill in 1983, a legend confirmed by an excavation in 2014.",
+    "fun_fact": "Originally sponsored by General Electric, the 1964 stop-motion special has aired on network television every Christmas season since its debut, making it the longest-running holiday TV special in U.S. history.",
     "enabled": true,
-    "id": "vgh-002"
+    "id": "xmas-002"
   },
   {
-    "category": "VIDEO GAME HISTORY",
-    "prompt": "At CES 1991, Sony briefly unveiled a CD-ROM console prototype built in partnership with which rival company before the deal famously collapsed?",
+    "category": "Christmas",
+    "prompt": "In the 2003 comedy Elf, what are the four main food groups according to Buddy the Elf?",
     "choices": [
-      "Sega",
-      "Nintendo",
-      "Atari",
-      "NEC"
-    ],
-    "correct_index": 1,
-    "fun_fact": "The day after Sony announced the 'Play Station' SNES add-on, Nintendo revealed it was partnering with Philips instead—prompting Sony to build its own standalone console.",
-    "enabled": true,
-    "id": "vgh-003"
-  },
-  {
-    "category": "VIDEO GAME HISTORY",
-    "prompt": "Which marketing buzzword did Sega heavily promote in the early 1990s to highlight the Genesis's faster CPU clock speed over the Super Nintendo?",
-    "choices": [
-      "Hyper-Rendering",
-      "Turbo Shading",
-      "Blast Processing",
-      "Mode 7"
-    ],
-    "correct_index": 2,
-    "fun_fact": "While 'Blast Processing' was largely a clever ad slogan, it became one of the defining phrases of the 16-bit console wars.",
-    "enabled": true,
-    "id": "vgh-004"
-  },
-  {
-    "category": "VIDEO GAME HISTORY",
-    "prompt": "On what date did the original Sony PlayStation launch in Japan?",
-    "choices": [
-      "December 3, 1994",
-      "September 9, 1995",
-      "June 23, 1996",
-      "November 22, 1994"
+      "Candy, candy canes, candy corns, and syrup",
+      "Cookies, cocoa, gingerbread, and frosting",
+      "Sugar, peppermint, marshmallows, and fudge",
+      "Candy, cookies, eggnog, and maple syrup"
     ],
     "correct_index": 0,
-    "fun_fact": "Sony chose December 3, 1994 (12-3-94) so the Japanese launch would be easy to remember—it launched in North America nine months later on September 9, 1995.",
+    "fun_fact": "During the famous spaghetti breakfast scene, Will Ferrell actually ate real spaghetti topped with maple syrup and candy, later joking that the sugar rush made it tough to sleep.",
     "enabled": true,
-    "id": "vgh-005"
+    "id": "xmas-003"
   },
   {
-    "category": "VIDEO GAME HISTORY",
-    "prompt": "Which 1996 Nintendo 64 launch title set the blueprint for modern 3D platforming, analog movement, and dynamic camera control?",
+    "category": "Christmas",
+    "prompt": "In A Charlie Brown Christmas (1965), which character recites the biblical story of the Nativity onstage to explain the true meaning of Christmas?",
     "choices": [
-      "Banjo-Kazooie",
-      "Super Mario 64",
-      "Crash Bandicoot",
-      "Spyro the Dragon"
-    ],
-    "correct_index": 1,
-    "fun_fact": "The Nintendo 64 controller's analog stick was designed specifically alongside Super Mario 64 to allow full 360-degree movement.",
-    "enabled": true,
-    "id": "vgh-006"
-  },
-  {
-    "category": "VIDEO GAME HISTORY",
-    "prompt": "How many CD-ROM discs did Final Fantasy VII (1997) span on the original PlayStation?",
-    "choices": [
-      "2",
-      "3",
-      "4",
-      "5"
-    ],
-    "correct_index": 1,
-    "fun_fact": "Squaresoft moved Final Fantasy VII from Nintendo's cartridges to Sony's CD-ROMs largely to fit its pre-rendered backgrounds and full-motion cutscenes.",
-    "enabled": true,
-    "id": "vgh-007"
-  },
-  {
-    "category": "VIDEO GAME HISTORY",
-    "prompt": "Which British studio developed the 1997 Nintendo 64 hit GoldenEye 007?",
-    "choices": [
-      "Bullfrog Productions",
-      "Psygnosis",
-      "Rare",
-      "Lionhead Studios"
+      "Charlie Brown",
+      "Schroeder",
+      "Linus van Pelt",
+      "Pig-Pen"
     ],
     "correct_index": 2,
-    "fun_fact": "GoldenEye 007's iconic four-player split-screen multiplayer mode was added late in development by a single programmer, Steve Ellis.",
+    "fun_fact": "CBS executives initially worried that the slow pacing, jazz score by Vince Guaraldi, and Scripture reading would flop, yet nearly half of all U.S. televisions tuned in for its 1965 premiere.",
     "enabled": true,
-    "id": "vgh-008"
+    "id": "xmas-004"
   },
   {
-    "category": "VIDEO GAME HISTORY",
-    "prompt": "At E3 1995, Sony famously undercut Sega Saturn's surprise $399 North American launch price with a speech consisting of just one number. What was it?",
+    "category": "Christmas",
+    "prompt": "In Frank Capra's 1946 classic It's a Wonderful Life, what is the name of the guardian angel sent to help George Bailey?",
     "choices": [
-      "$199",
-      "$249",
-      "$299",
-      "$349"
-    ],
-    "correct_index": 2,
-    "fun_fact": "SCEA president Steve Race simply walked onstage, said '299,' and walked off to thunderous applause.",
-    "enabled": true,
-    "id": "vgh-009"
-  },
-  {
-    "category": "VIDEO GAME HISTORY",
-    "prompt": "In Metal Gear Solid (1998), how do players bypass Psycho Mantis's ability to 'read' their controller inputs?",
-    "choices": [
-      "Hold the Reset button for 5 seconds",
-      "Plug the controller into Port 2",
-      "Delete their memory card save",
-      "Play with the analog stick disabled"
+      "Gabriel",
+      "Clarence Odbody",
+      "Joseph",
+      "Barnaby"
     ],
     "correct_index": 1,
-    "fun_fact": "Psycho Mantis also broke the fourth wall by commenting on other Konami games saved on the player's PlayStation memory card.",
+    "fun_fact": "It's a Wonderful Life underperformed at the box office in 1946 and only became a beloved holiday staple in the 1970s after a copyright renewal lapse put it in the public domain for TV stations to air freely.",
     "enabled": true,
-    "id": "vgh-010"
+    "id": "xmas-005"
   },
   {
-    "category": "VIDEO GAME HISTORY",
-    "prompt": "Which 6th-generation home console remains the best-selling video game console of all time, with over 160 million units sold?",
+    "category": "Christmas",
+    "prompt": "In the 1983 film A Christmas Story, what specific gift does nine-year-old Ralphie Parker desperately want for Christmas?",
     "choices": [
-      "Nintendo GameCube",
-      "Xbox",
-      "Sega Dreamcast",
-      "PlayStation 2"
+      "A Lionel electric train set",
+      "A Schwinn Phantom bicycle",
+      "A Little Orphan Annie decoder ring",
+      "A Red Ryder BB gun"
     ],
     "correct_index": 3,
-    "fun_fact": "A huge driver of the PS2's early success was its built-in DVD player, which cost less than many standalone DVD players in 2000.",
+    "fun_fact": "The movie is based on semi-autobiographical stories by humorist Jean Shepherd, who also narrates the film as the voice of adult Ralphie.",
     "enabled": true,
-    "id": "vgh-011"
+    "id": "xmas-006"
   },
   {
-    "category": "VIDEO GAME HISTORY",
-    "prompt": "Which console was the first to ship with a built-in modem for online play, launching in North America on 9/9/99?",
+    "category": "Christmas",
+    "prompt": "Which classic holiday song was originally written by James Lord Pierpont in 1857 under the title \"The One Horse Open Sleigh\" and never actually mentions Christmas?",
     "choices": [
-      "PlayStation 2",
-      "Sega Dreamcast",
-      "Xbox",
-      "Nintendo GameCube"
+      "Sleigh Ride",
+      "Jingle Bells",
+      "Winter Wonderland",
+      "Deck the Halls"
     ],
     "correct_index": 1,
-    "fun_fact": "Despite being ahead of its time with titles like Phantasy Star Online, Sega discontinued the Dreamcast in 2001 and exited the console hardware market.",
+    "fun_fact": "On December 16, 1965, Gemini 6A astronauts Wally Schirra and Thomas Stafford played \"Jingle Bells\" on a smuggled harmonica and sleigh bells, making it the first song ever broadcast from space.",
     "enabled": true,
-    "id": "vgh-012"
+    "id": "xmas-007"
   },
   {
-    "category": "VIDEO GAME HISTORY",
-    "prompt": "Which studio developed Halo: Combat Evolved, the flagship 2001 launch title for the original Xbox?",
+    "category": "Christmas",
+    "prompt": "According to Guinness World Records, which 1942 Bing Crosby recording remains the best-selling physical single of all time?",
     "choices": [
-      "Id Software",
-      "Bungie",
-      "343 Industries",
-      "Epic Games"
-    ],
-    "correct_index": 1,
-    "fun_fact": "Halo originally began as a real-time strategy game for Mac and Windows before Microsoft acquired Bungie in 2000 and pivoted it to an Xbox FPS.",
-    "enabled": true,
-    "id": "vgh-013"
-  },
-  {
-    "category": "VIDEO GAME HISTORY",
-    "prompt": "Which 2001 open-world game by DMA Design (later Rockstar North) popularized the modern 3D sandbox genre on PS2?",
-    "choices": [
-      "Driver 2",
-      "Grand Theft Auto III",
-      "Mafia",
-      "Shenmue"
-    ],
-    "correct_index": 1,
-    "fun_fact": "Grand Theft Auto III took the series from a top-down 2D perspective into a fully realized 3D city, Liberty City.",
-    "enabled": true,
-    "id": "vgh-014"
-  },
-  {
-    "category": "VIDEO GAME HISTORY",
-    "prompt": "What proprietary optical disc format did the Nintendo GameCube use, holding roughly 1.5 GB of data?",
-    "choices": [
-      "UMD",
-      "GD-ROM",
-      "Nintendo Optical Disc (miniDVD)",
-      "HD DVD"
-    ],
-    "correct_index": 2,
-    "fun_fact": "Nintendo chose smaller 8 cm discs partly to discourage piracy and avoid DVD licensing fees, though larger games had to span two discs.",
-    "enabled": true,
-    "id": "vgh-015"
-  },
-  {
-    "category": "VIDEO GAME HISTORY",
-    "prompt": "Which PC digital distribution platform launched by Valve in September 2003 became mandatory to play Half-Life 2 the following year?",
-    "choices": [
-      "Origin",
-      "Battle.net",
-      "GOG",
-      "Steam"
-    ],
-    "correct_index": 3,
-    "fun_fact": "Though initially criticized by some PC gamers during its rocky launch, Steam eventually grew into the dominant digital storefront for PC gaming.",
-    "enabled": true,
-    "id": "vgh-016"
-  },
-  {
-    "category": "VIDEO GAME HISTORY",
-    "prompt": "Which pack-in motion-control game helped turn the 2006 Nintendo Wii into a mainstream cultural phenomenon?",
-    "choices": [
-      "Wii Fit",
-      "Wii Sports",
-      "Super Mario Galaxy",
-      "Mario Kart Wii"
-    ],
-    "correct_index": 1,
-    "fun_fact": "Bundled with the Wii in most regions outside Japan, Wii Sports sold over 82 million copies, making it one of the best-selling games in history.",
-    "enabled": true,
-    "id": "vgh-017"
-  },
-  {
-    "category": "VIDEO GAME HISTORY",
-    "prompt": "What nickname was given to the widespread hardware failure signified by three flashing red lights on the Xbox 360 power ring?",
-    "choices": [
-      "Red Ring of Death",
-      "Crimson Error Loop",
-      "Red Screen of Doom",
-      "Triple Red Fault"
+      "White Christmas",
+      "Silent Night",
+      "The Christmas Song",
+      "Have Yourself a Merry Little Christmas"
     ],
     "correct_index": 0,
-    "fun_fact": "Microsoft extended the Xbox 360 warranty to three years for the defect, a move that reportedly cost the company over $1 billion.",
+    "fun_fact": "Bing Crosby's 1942 master recording was pressed so many times that the metal stampers wore out, forcing him to re-record the song in 1947—the version most people hear today.",
     "enabled": true,
-    "id": "vgh-018"
+    "id": "xmas-008"
   },
   {
-    "category": "VIDEO GAME HISTORY",
-    "prompt": "At E3 2006, Sony stunned attendees by announcing what launch price for the 60 GB PlayStation 3?",
+    "category": "Christmas",
+    "prompt": "If you receive every single gift mentioned across all twelve verses of \"The Twelve Days of Christmas,\" how many total gifts do you end up with?",
     "choices": [
-      "$399",
-      "$499",
-      "$599",
-      "$699"
+      "78",
+      "144",
+      "364",
+      "365"
     ],
     "correct_index": 2,
-    "fun_fact": "The PS3 included a built-in Blu-ray drive and custom Cell Broadband Engine processor, making it expensive to manufacture at launch.",
+    "fun_fact": "Adding up the gifts repeated on each day (1 + 3 + 6 + ... + 78) equals 364—nearly one gift for every single day of the year.",
     "enabled": true,
-    "id": "vgh-019"
+    "id": "xmas-009"
   },
   {
-    "category": "VIDEO GAME HISTORY",
-    "prompt": "Who originally created the indie sandbox phenomenon Minecraft, first publicly released in 2009?",
+    "category": "Christmas",
+    "prompt": "In what year did Mariah Carey originally release her modern holiday anthem \"All I Want for Christmas Is You\"?",
     "choices": [
-      "Eric Barone",
-      "Markus 'Notch' Persson",
-      "Lucas Pope",
-      "Edmund McMillen"
+      "1990",
+      "1994",
+      "1998",
+      "2001"
     ],
     "correct_index": 1,
-    "fun_fact": "Microsoft acquired Minecraft's studio, Mojang, in 2014 for $2.5 billion, and Minecraft went on to become the best-selling video game ever.",
+    "fun_fact": "Co-written by Mariah Carey and Walter Afanasieff, the song took 25 years to reach No. 1 on the Billboard Hot 100, finally hitting the top spot in December 2019.",
     "enabled": true,
-    "id": "vgh-020"
+    "id": "xmas-010"
   },
   {
-    "category": "VIDEO GAME HISTORY",
-    "prompt": "Which 2007 Infinity Ward shooter introduced prestige ranks and customizable Create-a-Class loadouts that reshaped online console FPS games?",
+    "category": "Christmas",
+    "prompt": "In which European country was the beloved carol \"Silent Night\" (\"Stille Nacht\") first performed on Christmas Eve in 1818?",
     "choices": [
-      "Halo 3",
-      "Battlefield: Bad Company",
-      "Call of Duty 4: Modern Warfare",
-      "Gears of War"
+      "Germany",
+      "Switzerland",
+      "Austria",
+      "Czechia"
     ],
     "correct_index": 2,
-    "fun_fact": "By moving away from World War II to a contemporary setting, Call of Duty 4 turned the franchise into an annual blockbuster juggernaut.",
+    "fun_fact": "Originally performed with guitar accompaniment in Oberndorf bei Salzburg, \"Silent Night\" has been translated into over 300 languages and was named Intangible Cultural Heritage by UNESCO in 2011.",
     "enabled": true,
-    "id": "vgh-021"
+    "id": "xmas-011"
   },
   {
-    "category": "VIDEO GAME HISTORY",
-    "prompt": "Which game launched alongside the Nintendo Switch on March 3, 2017, redefining open-world design for its franchise?",
+    "category": "Christmas",
+    "prompt": "Which composer wrote the iconic ballet The Nutcracker, which premiered in St. Petersburg in December 1892?",
     "choices": [
-      "Super Mario Odyssey",
-      "The Legend of Zelda: Breath of the Wild",
-      "Splatoon 2",
-      "Mario Kart 8 Deluxe"
+      "Johann Strauss II",
+      "Sergei Prokofiev",
+      "Igor Stravinsky",
+      "Pyotr Ilyich Tchaikovsky"
     ],
-    "correct_index": 1,
-    "fun_fact": "Breath of the Wild was the final first-party game released on the Wii U as well as the flagship launch title for the Switch.",
+    "correct_index": 3,
+    "fun_fact": "For the \"Dance of the Sugar Plum Fairy,\" Tchaikovsky secretly imported a newly invented French keyboard instrument called the celesta so rival composers wouldn't use its shimmering sound first.",
     "enabled": true,
-    "id": "vgh-022"
+    "id": "xmas-012"
   },
   {
-    "category": "VIDEO GAME HISTORY",
-    "prompt": "Which 2015 Polish-developed RPG won Game of the Year at The Game Awards 2015 and received acclaim for its expansions Hearts of Stone and Blood and Wine?",
+    "category": "Christmas",
+    "prompt": "In Japan, eating a Christmas Eve meal from which American fast-food chain has been a hugely popular holiday tradition since the 1970s?",
     "choices": [
-      "Bloodborne",
-      "Fallout 4",
-      "The Witcher 3: Wild Hunt",
-      "Dragon Age: Inquisition"
+      "KFC",
+      "McDonald's",
+      "Pizza Hut",
+      "Domino's"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Sparked by a wildly successful 1974 marketing campaign called \"Kentucky for Christmas,\" millions of Japanese families still pre-order festive KFC party barrels weeks in advance.",
+    "enabled": true,
+    "id": "xmas-013"
+  },
+  {
+    "category": "Christmas",
+    "prompt": "In the Swedish town of Gävle, what giant Christmas symbol made of straw is erected every Advent—and has famously been targeted by arsonists dozens of times?",
+    "choices": [
+      "A reindeer",
+      "A snowman",
+      "A star",
+      "A goat"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Standing over 40 feet tall since 1966, the Gävle Yule Goat is now guarded by security cameras, fencing, and round-the-clock patrols—and even has its own livestream.",
+    "enabled": true,
+    "id": "xmas-014"
+  },
+  {
+    "category": "Christmas",
+    "prompt": "In Ukrainian folklore, decorating a Christmas tree with ornaments shaped like what unusual creature and its creation is considered a symbol of good luck?",
+    "choices": [
+      "A spider and its web",
+      "A cricket and a lantern",
+      "An owl and a nest",
+      "A fox and a burrow"
+    ],
+    "correct_index": 0,
+    "fun_fact": "According to the Legend of the Christmas Spider, spiders spun webs across a poor family's bare tree on Christmas Eve, and the morning sunlight turned the strands into shimmering silver and gold.",
+    "enabled": true,
+    "id": "xmas-015"
+  },
+  {
+    "category": "Christmas",
+    "prompt": "In Iceland, instead of just one Santa Claus, how many mischievous Yule Lads (Jólasveinar) visit children on the nights leading up to Christmas?",
+    "choices": [
+      "7",
+      "10",
+      "13",
+      "24"
     ],
     "correct_index": 2,
-    "fun_fact": "Developed by CD Projekt Red, The Witcher 3 has sold over 50 million copies worldwide.",
+    "fun_fact": "Iceland's 13 Yule Lads have wonderfully literal names like Spoon-Licker, Door-Slammer, and Sausage-Swiper, and they leave either small treats or a rotten potato in children's shoes.",
     "enabled": true,
-    "id": "vgh-023"
+    "id": "xmas-016"
   },
   {
-    "category": "VIDEO GAME HISTORY",
-    "prompt": "At E3 2013, Sony poked fun at Xbox One's early used-game restrictions by releasing a short 'Official PlayStation Used Game Instructional Video.' What was Step 1?",
+    "category": "Christmas",
+    "prompt": "In the Philippines, which celebrates one of the world's longest Christmas seasons starting in September, what is the traditional star-shaped holiday lantern called?",
     "choices": [
-      "Register the disc online",
-      "Hand the game to a friend",
-      "Pay a $5 transfer fee",
-      "Connect to PlayStation Network"
+      "Piñata",
+      "Farolillo",
+      "Luminaria",
+      "Parol"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Traditionally crafted from bamboo and colorful paper or capiz shells, parols represent the Star of Bethlehem and are celebrated each December at the Giant Lantern Festival in San Fernando.",
+    "enabled": true,
+    "id": "xmas-017"
+  },
+  {
+    "category": "Christmas",
+    "prompt": "In Catalonia, Spain, what cheerful smiling log wearing a red cap do children \"feed\" throughout December before tapping it with sticks on Christmas Eve to release treats?",
+    "choices": [
+      "Tió de Nadal",
+      "El Gordo",
+      "Befana",
+      "Krampus"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Also affectionately known as \"Caga Tió,\" the log is kept warm under a blanket and fed orange peels and nuts until Christmas Eve, when children sing a traditional song while tapping it for candies and nougat.",
+    "enabled": true,
+    "id": "xmas-018"
+  },
+  {
+    "category": "Christmas",
+    "prompt": "The traditional French Christmas dessert known as a bûche de Noël is baked and frosted to resemble what object?",
+    "choices": [
+      "A snow-covered pine tree",
+      "A Yule log",
+      "A church bell",
+      "A wrapped gift box"
     ],
     "correct_index": 1,
-    "fun_fact": "The 22-second video showed Shuhei Yoshida simply handing a disc to Adam Boyes—and quickly went viral as one of E3's most memorable moments.",
+    "fun_fact": "Parisian pastry chefs popularized the sponge-cake roll in the late 19th century as a sweet homage to the centuries-old European custom of burning a real Yule log in the hearth.",
     "enabled": true,
-    "id": "vgh-024"
+    "id": "xmas-019"
   },
   {
-    "category": "VIDEO GAME HISTORY",
-    "prompt": "Which acclaimed 2015 indie RPG, known for its bullet-hell combat and 'no-kill' pacifist route, was created largely by solo developer Toby Fox?",
+    "category": "Christmas",
+    "prompt": "Which tall, dome-shaped Italian sweet bread studded with candied fruit and raisins originated in Milan and is a centerpiece of Italian Christmas celebrations?",
     "choices": [
-      "Stardew Valley",
-      "Celeste",
-      "Undertale",
-      "Hollow Knight"
+      "Stollen",
+      "Kugelhopf",
+      "Panettone",
+      "Brioche"
     ],
     "correct_index": 2,
-    "fun_fact": "Toby Fox also composed Undertale's hugely popular soundtrack, including the viral boss theme 'Megalovania.'",
+    "fun_fact": "After baking, authentic panettone is pierced with skewers and hung upside down for hours to cool so its airy, dome-shaped crumb doesn't collapse under its own weight.",
     "enabled": true,
-    "id": "vgh-025"
+    "id": "xmas-020"
   },
   {
-    "category": "VIDEO GAME HISTORY",
-    "prompt": "In September 2017, Epic Games released a free-to-play battle royale spin-off of which existing co-op survival game?",
+    "category": "Christmas",
+    "prompt": "Despite its name, what was the main ingredient that modern British mince pies stopped regularly containing in the 19th century, leaving today's sweet spiced-fruit filling?",
     "choices": [
-      "Paragon",
-      "Fortnite: Save the World",
-      "Unreal Tournament",
-      "Gears of War 4"
+      "Chopped meat",
+      "Roasted chestnuts",
+      "Barley malt",
+      "Crushed almonds"
     ],
-    "correct_index": 1,
-    "fun_fact": "Fortnite Battle Royale was built in about two months and exploded into a global cross-platform phenomenon with live in-game concerts and events.",
+    "correct_index": 0,
+    "fun_fact": "Medieval English mince pies were filled with minced mutton or beef mixed with dried fruit and spices—the spices and alcohol acted as preservatives before refrigeration.",
     "enabled": true,
-    "id": "vgh-026"
+    "id": "xmas-021"
   },
   {
-    "category": "VIDEO GAME HISTORY",
-    "prompt": "Which 2022 FromSoftware open-world action RPG featured worldbuilding co-created by author George R. R. Martin?",
+    "category": "Christmas",
+    "prompt": "Which European monarch is widely credited with popularizing gingerbread men in the 16th century by having royal bakers shape gingerbread figures to resemble visiting dignitaries?",
     "choices": [
-      "Sekiro: Shadows Die Twice",
-      "Elden Ring",
-      "Armored Core VI",
-      "Dark Souls III"
+      "King Louis XIV",
+      "Queen Elizabeth I",
+      "Queen Victoria",
+      "King Henry VIII"
     ],
     "correct_index": 1,
-    "fun_fact": "George R. R. Martin wrote the foundational mythos and history of the Lands Between, while Hidetaka Miyazaki and his team built the game's present-day story.",
+    "fun_fact": "Gingerbread houses gained widespread popularity much later in 19th-century Germany, inspired in part by the Brothers Grimm fairy tale \"Hansel and Gretel.\"",
     "enabled": true,
-    "id": "vgh-027"
+    "id": "xmas-022"
   },
   {
-    "category": "VIDEO GAME HISTORY",
-    "prompt": "Which Belgian developer created Baldur's Gate 3 (2023), the first game to sweep Game of the Year at The Game Awards, BAFTA, DICE, GDC, and Golden Joysticks?",
+    "category": "Christmas",
+    "prompt": "In traditional British Christmas puddings (figgy pudding), what lucky hidden token was historically stirred into the batter for one diner to find on their plate?",
     "choices": [
-      "Obsidian Entertainment",
-      "Larian Studios",
-      "Owlcat Games",
-      "BioWare"
+      "A whole walnut",
+      "A cinnamon stick",
+      "A dried clove",
+      "A silver sixpence coin"
     ],
-    "correct_index": 1,
-    "fun_fact": "Built on Dungeons & Dragons 5th Edition rules, Baldur's Gate 3 spent nearly three years in Early Access shaped heavily by player feedback.",
+    "correct_index": 3,
+    "fun_fact": "Traditional Christmas pudding is made weeks ahead on \"Stir-up Sunday\" in late November, when every family member takes a turn stirring the batter from east to west while making a wish.",
     "enabled": true,
-    "id": "vgh-028"
+    "id": "xmas-023"
   },
   {
-    "category": "VIDEO GAME HISTORY",
-    "prompt": "Which handheld gaming PC did Valve launch in February 2022, helping ignite the modern wave of portable PC hardware?",
+    "category": "Christmas",
+    "prompt": "Which creamy, rum-spiked coconut holiday drink is a beloved Christmas staple in Puerto Rico, often called \"Puerto Rican eggnog\" even though many recipes leave out eggs?",
     "choices": [
-      "ROG Ally",
-      "Steam Deck",
-      "Legion Go",
-      "Steam Machine"
+      "Horchata",
+      "Coquito",
+      "Ponche Navideño",
+      "Sorrel"
     ],
     "correct_index": 1,
-    "fun_fact": "Powered by Linux-based SteamOS and the Proton compatibility layer, the Steam Deck let players run thousands of Windows PC games on the go.",
+    "fun_fact": "Meaning \"little coconut\" in Spanish, coquito blends coconut cream, condensed milk, evaporated milk, warm spices, and Puerto Rican rum—and almost every family guards its own secret recipe.",
     "enabled": true,
-    "id": "vgh-029"
+    "id": "xmas-024"
   },
   {
-    "category": "VIDEO GAME HISTORY",
-    "prompt": "What is the name of the PlayStation 5's controller, introduced in 2020 with haptic feedback and adaptive triggers?",
+    "category": "Christmas",
+    "prompt": "What 1823 poem—originally published anonymously in a New York newspaper as \"A Visit from St. Nicholas\"—gave Santa's eight original reindeer their names?",
     "choices": [
-      "DualShock 5",
-      "DualSense",
-      "PulseSense",
-      "Sixaxis Pro"
+      "'Twas the Night Before Christmas",
+      "A Christmas Carol",
+      "The Legend of St. Nicholas",
+      "Old Santeclaus with Much Delight"
+    ],
+    "correct_index": 0,
+    "fun_fact": "In the original 1823 printing, the final two reindeer were spelled \"Dunder\" and \"Blixem\"—Dutch words for thunder and lightning—before evolving into Donner and Blitzen.",
+    "enabled": true,
+    "id": "xmas-025"
+  },
+  {
+    "category": "Christmas",
+    "prompt": "Rudolph the Red-Nosed Reindeer was originally created in 1939 by copywriter Robert L. May as a free coloring-book giveaway for which American department store?",
+    "choices": [
+      "Macy's",
+      "Sears",
+      "Montgomery Ward",
+      "Gimbel's"
+    ],
+    "correct_index": 2,
+    "fun_fact": "Montgomery Ward handed out 2.4 million copies of the booklet in its first year and later generously transferred the copyright back to Robert L. May, making him a millionaire.",
+    "enabled": true,
+    "id": "xmas-026"
+  },
+  {
+    "category": "Christmas",
+    "prompt": "During World War I, soldiers on the Western Front spontaneously laid down their weapons, sang carols, and even played soccer during the famous Christmas Truce of what year?",
+    "choices": [
+      "1914",
+      "1915",
+      "1916",
+      "1917"
+    ],
+    "correct_index": 0,
+    "fun_fact": "Along parts of the Western Front in December 1914, British and German troops climbed out of their trenches to exchange tobacco, rations, and buttons—before commanders strictly forbade future truces.",
+    "enabled": true,
+    "id": "xmas-027"
+  },
+  {
+    "category": "Christmas",
+    "prompt": "Which ancient Roman mid-December festival of feasting, gift-giving, and role reversal influenced many later European winter holiday customs?",
+    "choices": [
+      "Lupercalia",
+      "Bacchanalia",
+      "Flora",
+      "Saturnalia"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Celebrated in honor of the agricultural god Saturn, Saturnalia featured candlelit banquets, small gag gifts called sigillaria, and a temporary pause on everyday social hierarchies.",
+    "enabled": true,
+    "id": "xmas-028"
+  },
+  {
+    "category": "Christmas",
+    "prompt": "In the early 1840s, which royal couple helped popularize indoor decorated Christmas trees across Britain and North America after an 1848 illustration showed them gathered around one at Windsor Castle?",
+    "choices": [
+      "King George III and Queen Charlotte",
+      "Queen Victoria and Prince Albert",
+      "King Edward VII and Queen Alexandra",
+      "King George V and Queen Mary"
     ],
     "correct_index": 1,
-    "fun_fact": "The DualSense marked the first time Sony retired the 'DualShock' branding for its flagship PlayStation controller since 1997.",
+    "fun_fact": "When the Illustrated London News published the Windsor Castle engraving in 1848, an American magazine quickly reprinted it—removing Victoria's crown and Albert's mustache so they looked like an everyday family.",
     "enabled": true,
-    "id": "vgh-030"
+    "id": "xmas-029"
+  },
+  {
+    "category": "Christmas",
+    "prompt": "Why does the common abbreviation \"Xmas\" begin with the letter X?",
+    "choices": [
+      "Victorian printers used it to save ink",
+      "It was invented by 1920s newspaper headline writers",
+      "It represents the crossroads of winter solstice",
+      "It comes from Chi, the first letter of Christ in Greek"
+    ],
+    "correct_index": 3,
+    "fun_fact": "Far from being a modern secular shortcut, the abbreviation dates back centuries to Greek manuscripts where the letter Chi (Χ) served as a reverent shorthand for Christos (Christ).",
+    "enabled": true,
+    "id": "xmas-030"
   }
 ]
